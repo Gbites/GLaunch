@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Layers, Package, Settings, ChevronUp, Plus, Trash2, Check } from 'lucide-react';
 import PlayerAvatar from './PlayerAvatar';
+import InstanceIcon from './InstanceIcon';
 
 const NAV_ITEMS = [
   { id: 'play', label: 'Play', icon: Play },
@@ -108,7 +109,14 @@ export default function Sidebar({
                       : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]'
                   }`}
                 >
-                  <span className="text-[12px] truncate">{ver.name}</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <InstanceIcon
+                      iconUrl={ver.iconUrl || config.profileOverrides?.[ver.id]?.iconUrl}
+                      name={ver.name}
+                      size={16}
+                    />
+                    <span className="text-[12px] truncate">{ver.name}</span>
+                  </div>
                   <span className="font-mono text-[10px] text-zinc-500 shrink-0">
                     {ver.mcVersion}
                   </span>

@@ -3,7 +3,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawn, execFile } = require('node:child_process');
 const { promisify } = require('node:util');
-const { app, BrowserWindow, ipcMain, dialog, shell, session } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, nativeImage } = require('electron');
 const { ConfigStore, makeOfflineAccount } = require('./services/configStore.cjs');
 const {
   scanJavaRuntimes,
@@ -298,13 +298,14 @@ app.whenReady().then(() => {
   });
 
   // Named Instances
-  ipcMain.handle('instances:create', async (_, { name, versionId, copyFromGameDir = '' }) => {
+  ipcMain.handle('instances:create', async (_, { name, versionId, copyFromGameDir = '', iconUrl = '' }) => {
     const config = configStore.get();
     const cleanName = (name || versionId || 'Instance').trim();
     const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
     const id = `inst-${slug}-${Date.now().toString(36).slice(-4)}`;
     const gameDir = path.join(config.minecraftDir, 'instances', id);
     fs.mkdirSync(gameDir, { recursive: true });
+    fs.mkdirSync(path.join(gameDir, 'mods'), { recursive: true });
 
     if (copyFromGameDir && fs.existsSync(copyFromGameDir)) {
       for (const sub of ['mods', 'config', 'resourcepacks', 'shaderpacks']) {
@@ -320,6 +321,7 @@ app.whenReady().then(() => {
       name: cleanName,
       versionId,
       gameDir,
+      iconUrl: iconUrl || 'block:grass',
       ramMb: null,
       javaPath: '',
       jvmArgs: '',
@@ -329,6 +331,26 @@ app.whenReady().then(() => {
     const nextInstances = [newInst, ...(config.instances || [])];
     configStore.update({ instances: nextInstances, selectedVersionId: id });
     return buildFullState(false);
+  });
+
+  ipcMain.handle('instances:pickIcon', async () => {
+    const pick = await dialog.showOpenDialog(mainWindow, {
+      title: 'Select Instance Icon Image',
+      filters: [{ name: 'Image Files', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }],
+      properties: ['openFile']
+    });
+    if (pick.canceled || pick.filePaths.length === 0) return null;
+
+    const img = nativeImage.createFromPath(pick.filePaths[0]);
+    if (img.isEmpty()) {
+      throw new Error('Could not read the selected image file.');
+    }
+    const sz = img.getSize();
+    const resized =
+      sz.width > 96 || sz.height > 96
+        ? img.resize({ width: 96, height: 96, quality: 'good' })
+        : img;
+    return `data:image/png;base64,${resized.toPNG().toString('base64')}`;
   });
 
   ipcMain.handle('instances:update', async (_, { id, patch }) => {
@@ -595,6 +617,22 @@ app.whenReady().then(() => {
   ipcMain.handle('content:delete', async (_, payload) =>
     modrinthService.deleteContent(payload.targetDir, payload.fileName, payload.projectType)
   );
+  ipcMain.handle('content:addLocal', async (_, { targetDir, projectType = 'mod' }) => {
+    const filterMap = {
+      mod: { name: 'Mod JAR Files', extensions: ['jar'] },
+      shader: { name: 'Shader Packs (.zip)', extensions: ['zip'] },
+      resourcepack: { name: 'Resource Packs (.zip)', extensions: ['zip'] }
+    };
+    const filter = filterMap[projectType] || filterMap.mod;
+    const pick = await dialog.showOpenDialog(mainWindow, {
+      title: `Add Local ${filter.name}`,
+      filters: [filter],
+      properties: ['openFile', 'multiSelections']
+    });
+    if (pick.canceled || pick.filePaths.length === 0) return { canceled: true };
+    const result = modrinthService.addLocalContent(targetDir, pick.filePaths, projectType);
+    return { canceled: false, ...result };
+  });
   ipcMain.handle('content:checkUpdates', async (_, payload) =>
     modrinthService.checkContentUpdates(payload)
   );

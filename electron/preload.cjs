@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('glaunch', {
   createInstance: (payload) => ipcRenderer.invoke('instances:create', payload),
   updateInstance: (payload) => ipcRenderer.invoke('instances:update', payload),
   deleteInstance: (payload) => ipcRenderer.invoke('instances:delete', payload),
+  pickInstanceIcon: () => ipcRenderer.invoke('instances:pickIcon'),
   exportInstance: (targetId) => ipcRenderer.invoke('instances:export', targetId),
   importMrpack: () => ipcRenderer.invoke('instances:importMrpack'),
 
@@ -37,6 +38,7 @@ contextBridge.exposeInMainWorld('glaunch', {
   listInstalledContent: (payload) => ipcRenderer.invoke('content:list', payload),
   toggleContent: (payload) => ipcRenderer.invoke('content:toggle', payload),
   deleteContent: (payload) => ipcRenderer.invoke('content:delete', payload),
+  addLocalContent: (payload) => ipcRenderer.invoke('content:addLocal', payload),
   checkContentUpdates: (payload) => ipcRenderer.invoke('content:checkUpdates', payload),
   applyContentUpdates: (payload) => ipcRenderer.invoke('content:applyUpdates', payload),
   installModpack: (payload) => ipcRenderer.invoke('content:installModpack', payload),

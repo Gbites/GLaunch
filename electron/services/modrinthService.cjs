@@ -252,6 +252,28 @@ function deleteContent(targetDir, fileName, projectType = 'mod') {
   return listInstalledContent(targetDir, projectType);
 }
 
+function addLocalContent(targetDir, filePaths = [], projectType = 'mod') {
+  if (!targetDir) throw new Error('Target directory is required.');
+  fs.mkdirSync(targetDir, { recursive: true });
+  const ext = (CONTENT_CONFIG[projectType] || CONTENT_CONFIG.mod).ext;
+  let addedCount = 0;
+
+  for (const srcPath of filePaths || []) {
+    if (!srcPath || !fs.existsSync(srcPath)) continue;
+    const baseName = path.basename(srcPath);
+    if (!baseName.toLowerCase().endsWith(ext) && !baseName.toLowerCase().endsWith(`${ext}.disabled`)) {
+      continue;
+    }
+    fs.copyFileSync(srcPath, path.join(targetDir, baseName));
+    addedCount++;
+  }
+
+  return {
+    addedCount,
+    items: listInstalledContent(targetDir, projectType)
+  };
+}
+
 async function searchContent({
   query = '',
   projectType = 'mod',
@@ -815,6 +837,7 @@ module.exports = {
   listInstalledContent,
   toggleContent,
   deleteContent,
+  addLocalContent,
   checkContentUpdates,
   applyContentUpdates,
   installModpack,

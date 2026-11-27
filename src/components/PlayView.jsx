@@ -14,8 +14,11 @@ import {
   AlertTriangle,
   Globe,
   Server,
-  Trash2
+  Trash2,
+  Package,
+  Image as ImageIcon
 } from 'lucide-react';
+import InstanceIcon, { DEFAULT_BLOCK_ICON, InstanceIconPicker } from './InstanceIcon';
 
 function formatRelativeTime(iso) {
   if (!iso) return 'Never';
@@ -48,17 +51,26 @@ export default function PlayView({
   onUpdateInstance,
   onDeleteInstance,
   onExportInstance,
+  onPickInstanceIcon,
+  onOpenMods,
   onOpenFolder
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [modsOpen, setModsOpen] = useState(false);
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [newInstName, setNewInstName] = useState('');
   const [newInstBase, setNewInstBase] = useState('');
+  const [newInstIcon, setNewInstIcon] = useState(DEFAULT_BLOCK_ICON);
   const [cloneFromCurrent, setCloneFromCurrent] = useState(false);
   const [exportNotice, setExportNotice] = useState('');
   const [confirmDeleteInst, setConfirmDeleteInst] = useState(false);
+
+  const [instanceMods, setInstanceMods] = useState([]);
+  const [modsLoading, setModsLoading] = useState(false);
+  const [modFilter, setModFilter] = useState('');
 
   const [quickPlayTargets, setQuickPlayTargets] = useState({ worlds: [], servers: [] });
   const [quickPlayValue, setQuickPlayValue] = useState(''); // '' | 'world:<folder>' | 'server:<ip>'
@@ -89,6 +101,27 @@ export default function PlayView({
   const effectiveRamMb = selectedInstance?.ramMb || override.ramMb || config.ramMb || 4096;
   const effectiveJavaPath = selectedInstance?.javaPath || override.javaPath || '';
   const effectiveJvmArgs = selectedInstance?.jvmArgs ?? override.jvmArgs ?? '';
+  const effectiveIconUrl = selectedInstance?.iconUrl || override.iconUrl || DEFAULT_BLOCK_ICON;
+  const instanceModsDir = effectiveGameDir ? `${effectiveGameDir}\\mods` : '';
+
+  const loadInstanceMods = async () => {
+    if (!instanceModsDir) {
+      setInstanceMods([]);
+      return;
+    }
+    setModsLoading(true);
+    try {
+      const list = await window.glaunch.listInstalledContent({
+        targetDir: instanceModsDir,
+        projectType: 'mod'
+      });
+      setInstanceMods(list || []);
+    } catch {
+      setInstanceMods([]);
+    } finally {
+      setModsLoading(false);
+    }
+  };
 
   useEffect(() => {
     const onDocClick = (e) => {
@@ -102,6 +135,8 @@ export default function PlayView({
 
   useEffect(() => {
     setQuickPlayValue('');
+    setModFilter('');
+    loadInstanceMods();
     if (!effectiveGameDir) return;
     window.glaunch
       .listQuickPlay(effectiveGameDir)
@@ -186,12 +221,62 @@ export default function PlayView({
     await onCreateInstance({
       name: newInstName.trim() || `${baseVer} Instance`,
       versionId: baseVer,
-      copyFromGameDir: cloneFromCurrent ? effectiveGameDir : ''
+      copyFromGameDir: cloneFromCurrent ? effectiveGameDir : '',
+      iconUrl: newInstIcon || DEFAULT_BLOCK_ICON
     });
     setNewInstName('');
+    setNewInstIcon(DEFAULT_BLOCK_ICON);
     setCloneFromCurrent(false);
     setCreateOpen(false);
   };
+
+  const handlePickCustomIcon = async (applyFn) => {
+    try {
+      const dataUrl = await onPickInstanceIcon?.();
+      if (dataUrl) applyFn(dataUrl);
+    } catch {
+      // Ignore canceled/unreadable image
+    }
+  };
+
+  const handleAddLocalMods = async () => {
+    if (!instanceModsDir) return;
+    const res = await window.glaunch.addLocalContent({
+      targetDir: instanceModsDir,
+      projectType: 'mod'
+    });
+    if (!res?.canceled && res?.items) {
+      setInstanceMods(res.items);
+    }
+  };
+
+  const handleToggleInstanceMod = async (fileName) => {
+    const next = await window.glaunch.toggleContent({
+      targetDir: instanceModsDir,
+      fileName,
+      projectType: 'mod'
+    });
+    setInstanceMods(next || []);
+  };
+
+  const handleDeleteInstanceMod = async (fileName) => {
+    const next = await window.glaunch.deleteContent({
+      targetDir: instanceModsDir,
+      fileName,
+      projectType: 'mod'
+    });
+    setInstanceMods(next || []);
+  };
+
+  const filteredInstanceMods = useMemo(() => {
+    const q = modFilter.trim().toLowerCase();
+    if (!q) return instanceMods;
+    return instanceMods.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.fileName.toLowerCase().includes(q)
+    );
+  }, [instanceMods, modFilter]);
 
   const handleTriggerLaunch = () => {
     let quickPlay = null;
@@ -268,6 +353,8 @@ export default function PlayView({
             onClick={() => {
               setOverrideOpen((v) => !v);
               setCreateOpen(false);
+              setModsOpen(false);
+              setIconPickerOpen(false);
             }}
             title="Instance & JVM overrides"
             className={`p-2 rounded-[4px] border transition-colors ${overrideOpen
@@ -282,14 +369,60 @@ export default function PlayView({
 
       {/* Hero Centerpiece */}
       <div className="my-auto py-5 space-y-5 max-w-2xl">
-        <div className="space-y-1.5">
-          <h1 className="text-[32px] md:text-[36px] font-semibold tracking-[-0.03em] text-zinc-50 leading-tight truncate">
-            {displayName}
-          </h1>
-          <p className="text-[12.5px] text-zinc-400 font-mono truncate">
-            Game Dir · {effectiveGameDir}
-          </p>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              setIconPickerOpen((v) => !v);
+              setCreateOpen(false);
+              setOverrideOpen(false);
+              setModsOpen(false);
+            }}
+            title="Change instance block icon or image"
+            className="group relative rounded-[6px] shrink-0 focus:outline-none"
+          >
+            <InstanceIcon
+              iconUrl={effectiveIconUrl}
+              name={displayName}
+              size={54}
+              className="rounded-[6px] border border-white/15 group-hover:border-white/40 transition-colors"
+            />
+            <span className="absolute inset-0 rounded-[6px] bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <ImageIcon className="w-4 h-4 text-zinc-100" />
+            </span>
+          </button>
+
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-[32px] md:text-[36px] font-semibold tracking-[-0.03em] text-zinc-50 leading-tight truncate">
+              {displayName}
+            </h1>
+            <p className="text-[12.5px] text-zinc-400 font-mono truncate">
+              Game Dir · {effectiveGameDir}
+            </p>
+          </div>
         </div>
+
+        {iconPickerOpen && (
+          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/15 space-y-3 max-w-lg animate-dropdown-in">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 uppercase">
+                Instance Icon · {displayName}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIconPickerOpen(false)}
+                className="text-zinc-500 hover:text-zinc-200"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <InstanceIconPicker
+              value={effectiveIconUrl}
+              onChange={(iconUrl) => updateOverride({ iconUrl })}
+              onPickCustom={() => handlePickCustomIcon((iconUrl) => updateOverride({ iconUrl }))}
+            />
+          </div>
+        )}
 
         {/* Version / Instance Switcher + New Instance */}
         <div className="flex items-center gap-2 max-w-lg" ref={pickerRef}>
@@ -301,7 +434,7 @@ export default function PlayView({
               className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[5px] bg-[#111113] border border-white/10 hover:border-white/25 transition-colors disabled:opacity-50"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-1.5 h-1.5 rounded-full accent-bar shrink-0" />
+                <InstanceIcon iconUrl={effectiveIconUrl} name={displayName} size={20} />
                 <span className="text-[13px] font-medium text-zinc-100 truncate">
                   {displayName}
                 </span>
@@ -353,7 +486,10 @@ export default function PlayView({
                       className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${inst.id === selectedId ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/[0.04]'
                         }`}
                     >
-                      <span className="text-[12.5px] font-medium truncate">{inst.name}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <InstanceIcon iconUrl={inst.iconUrl} name={inst.name} size={20} />
+                        <span className="text-[12.5px] font-medium truncate">{inst.name}</span>
+                      </div>
                       <span className="font-mono text-[10px] text-zinc-500 uppercase ml-3 shrink-0">
                         {inst.loader} · {inst.mcVersion}
                       </span>
@@ -377,7 +513,14 @@ export default function PlayView({
                       className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${ver.id === selectedId ? 'bg-white/10 text-white' : 'text-zinc-300 hover:bg-white/[0.04]'
                         }`}
                     >
-                      <span className="text-[12.5px] font-medium truncate">{ver.name}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <InstanceIcon
+                          iconUrl={config.profileOverrides?.[ver.id]?.iconUrl}
+                          name={ver.name}
+                          size={20}
+                        />
+                        <span className="text-[12.5px] font-medium truncate">{ver.name}</span>
+                      </div>
                       <span className="font-mono text-[10px] text-zinc-500 uppercase ml-3 shrink-0">
                         {ver.loader} · {ver.mcVersion}
                       </span>
@@ -400,6 +543,9 @@ export default function PlayView({
             onClick={() => {
               setCreateOpen((v) => !v);
               setOverrideOpen(false);
+              setModsOpen(false);
+              setIconPickerOpen(false);
+              setNewInstIcon(DEFAULT_BLOCK_ICON);
               setNewInstBase(selectedVersion?.id || versions[0]?.id || '');
             }}
             title="Create new isolated instance"
@@ -458,6 +604,14 @@ export default function PlayView({
                 </select>
               </div>
             </div>
+            <div className="pt-1 border-t border-white/[0.06]">
+              <label className="block text-[11px] text-zinc-400 mb-1.5">Instance Icon</label>
+              <InstanceIconPicker
+                value={newInstIcon}
+                onChange={setNewInstIcon}
+                onPickCustom={() => handlePickCustomIcon(setNewInstIcon)}
+              />
+            </div>
             <div className="flex items-center justify-between pt-1">
               <label className="flex items-center gap-2 text-[11.5px] text-zinc-400 cursor-pointer select-none">
                 <input
@@ -505,6 +659,15 @@ export default function PlayView({
                 />
               </div>
             )}
+
+            <div className="pt-1 border-t border-white/[0.06]">
+              <label className="block text-[11px] text-zinc-400 mb-1.5">Instance Icon</label>
+              <InstanceIconPicker
+                value={effectiveIconUrl}
+                onChange={(iconUrl) => updateOverride({ iconUrl })}
+                onPickCustom={() => handlePickCustomIcon((iconUrl) => updateOverride({ iconUrl }))}
+              />
+            </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -699,6 +862,23 @@ export default function PlayView({
 
             <button
               type="button"
+              onClick={() => {
+                setModsOpen((v) => !v);
+                setCreateOpen(false);
+                setOverrideOpen(false);
+                setIconPickerOpen(false);
+              }}
+              className={`h-11 px-4 rounded-[5px] border text-[12px] font-medium flex items-center gap-2 transition-colors ${modsOpen
+                ? 'accent-border accent-bg-soft text-zinc-100'
+                : 'bg-[#111113] border-white/[0.08] text-zinc-300 hover:text-zinc-100 hover:border-white/20'
+                }`}
+            >
+              <Package className="w-3.5 h-3.5" />
+              <span>Mods ({instanceMods.length})</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onToggleConsole}
               className={`h-11 px-4 rounded-[5px] border text-[12px] font-medium flex items-center gap-2 transition-colors ${consoleOpen
                 ? 'bg-white/[0.08] border-white/25 text-zinc-100'
@@ -709,6 +889,154 @@ export default function PlayView({
               <span>Console</span>
             </button>
           </div>
+
+          {modsOpen && (
+            <div className="p-4 rounded-[6px] bg-[#111113] border border-white/15 space-y-3 max-w-xl animate-dropdown-in">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <InstanceIcon iconUrl={effectiveIconUrl} name={displayName} size={22} />
+                  <div className="min-w-0">
+                    <div className="text-[12.5px] font-medium text-zinc-100 truncate">
+                      {displayName} · Mod List ({instanceMods.length})
+                    </div>
+                    <div className="font-mono text-[10px] text-zinc-500 truncate">
+                      {instanceModsDir}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFolder(instanceModsDir)}
+                    title="Open mods folder"
+                    className="p-1.5 rounded-[4px] border border-white/10 text-zinc-400 hover:text-zinc-100"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModsOpen(false)}
+                    className="p-1.5 text-zinc-500 hover:text-zinc-200"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] bg-[#09090B] border border-white/10 flex-1 min-w-0">
+                  <Search className="w-3 h-3 text-zinc-500 shrink-0" />
+                  <input
+                    type="text"
+                    value={modFilter}
+                    onChange={(e) => setModFilter(e.target.value)}
+                    placeholder="Filter instance mods..."
+                    className="w-full bg-transparent text-[11.5px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddLocalMods}
+                  className="px-2.5 py-1.5 rounded-[4px] border border-white/15 bg-[#09090B] hover:bg-white/[0.06] text-[11.5px] font-medium text-zinc-200 flex items-center gap-1 shrink-0"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add .jar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenMods?.(selectedId, 'browse')}
+                  className="px-2.5 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold flex items-center gap-1 shrink-0"
+                >
+                  <span>Browse Modrinth</span>
+                </button>
+              </div>
+
+              <div className="max-h-52 overflow-y-auto rounded-[4px] bg-[#09090B] border border-white/[0.08] divide-y divide-white/[0.06]">
+                {modsLoading && instanceMods.length === 0 ? (
+                  <div className="py-6 text-center font-mono text-[11px] text-zinc-500">
+                    Scanning instance mods...
+                  </div>
+                ) : filteredInstanceMods.length === 0 ? (
+                  <div className="py-6 px-4 text-center text-[11.5px] text-zinc-500">
+                    {instanceMods.length === 0
+                      ? 'No mods installed in this instance yet. Add a .jar file or browse Modrinth.'
+                      : 'No mods match your search.'}
+                  </div>
+                ) : (
+                  filteredInstanceMods.map((mod) => (
+                    <div
+                      key={mod.fileName}
+                      className="px-3 py-2 flex items-center justify-between gap-3 hover:bg-white/[0.02]"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {mod.iconUrl ? (
+                          <img
+                            src={mod.iconUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className={`w-7 h-7 rounded-[4px] border border-white/10 object-cover shrink-0 ${
+                              mod.enabled ? '' : 'opacity-40 grayscale'
+                            }`}
+                          />
+                        ) : (
+                          <div className="w-7 h-7 rounded-[4px] border border-white/10 bg-[#111113] flex items-center justify-center shrink-0">
+                            <Package className="w-3.5 h-3.5 text-zinc-500" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[12px] font-medium truncate ${
+                                mod.enabled ? 'text-zinc-100' : 'text-zinc-500 line-through'
+                              }`}
+                            >
+                              {mod.name}
+                            </span>
+                            {mod.version && (
+                              <span className="font-mono text-[10px] text-zinc-500 shrink-0">
+                                {mod.version}
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-mono text-[10px] text-zinc-500 truncate">
+                            {mod.fileName}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleInstanceMod(mod.fileName)}
+                          title={mod.enabled ? 'Disable mod' : 'Enable mod'}
+                          className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                            mod.enabled ? 'accent-bg' : 'bg-zinc-800'
+                          }`}
+                        >
+                          <span
+                            style={{ backgroundColor: mod.enabled ? 'var(--accent-fg)' : undefined }}
+                            className={`w-4 h-4 rounded-full transition-transform ${
+                              mod.enabled ? 'translate-x-4' : 'bg-zinc-500 translate-x-0'
+                            }`}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteInstanceMod(mod.fileName)}
+                          title={`Remove ${mod.fileName}`}
+                          aria-label={`Remove ${mod.name}`}
+                          className="p-1 rounded text-zinc-500 hover:text-red-400 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
 
           {(isBusy || (progress && progress.percent > 0 && progress.percent < 100)) && (
             <div className="max-w-md space-y-1.5 pt-1 animate-view-enter">

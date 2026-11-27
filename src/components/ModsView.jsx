@@ -14,6 +14,7 @@ import {
 import { useAppearance } from '../utils/appearance';
 import { getListContainerClass, getListItemClass } from '../utils/listLayout';
 import ListLayoutSwitcher from './ListLayoutSwitcher';
+import InstanceIcon from './InstanceIcon';
 
 const CONTENT_TYPES = [
   { id: 'mod', label: 'Mods', subdir: 'mods' },
@@ -42,7 +43,9 @@ export default function ModsView({
   progress,
   initialQuery = '',
   initialSubTab = 'browse',
+  initialTargetId = '',
   onClearInitialQuery,
+  onClearInitialTarget,
   onStateUpdated,
   onOpenFolder,
   onJumpToPlay
@@ -54,7 +57,9 @@ export default function ModsView({
 
   const [contentType, setContentType] = useState('mod'); // 'mod' | 'shader' | 'resourcepack' | 'modpack'
   const [subTab, setSubTab] = useState(initialSubTab); // 'browse' | 'installed'
-  const [targetId, setTargetId] = useState(() => config.selectedVersionId || instances[0]?.id || versions[0]?.id || '');
+  const [targetId, setTargetId] = useState(
+    () => initialTargetId || config.selectedVersionId || instances[0]?.id || versions[0]?.id || ''
+  );
 
   const targets = useMemo(() => {
     const instList = (instances || []).map((i) => ({
@@ -62,6 +67,7 @@ export default function ModsView({
       name: `${i.name} (Instance)`,
       mcVersion: i.mcVersion,
       loader: i.loader,
+      iconUrl: i.iconUrl || '',
       gameDir: i.gameDir
     }));
     const verList = (versions || []).map((v) => ({
@@ -69,6 +75,7 @@ export default function ModsView({
       name: `${v.name} (${v.loader})`,
       mcVersion: v.mcVersion,
       loader: v.loader,
+      iconUrl: config.profileOverrides?.[v.id]?.iconUrl || '',
       gameDir: config.profileOverrides?.[v.id]?.gameDir || v.gameDir || config.minecraftDir
     }));
     return [...instList, ...verList];
@@ -123,6 +130,14 @@ export default function ModsView({
       onClearInitialQuery?.();
     }
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (initialTargetId) {
+      setContentType('mod');
+      setTargetId(initialTargetId);
+      onClearInitialTarget?.();
+    }
+  }, [initialTargetId]);
 
   const loadInstalled = async () => {
     if (contentType === 'modpack') {
@@ -340,6 +355,19 @@ export default function ModsView({
     setConfirmDeleteFile('');
   };
 
+  const handleAddLocal = async () => {
+    const res = await window.glaunch.addLocalContent({
+      targetDir,
+      projectType: contentType
+    });
+    if (!res?.canceled && res?.items) {
+      setInstalledItems(res.items);
+      if (res.addedCount > 0) {
+        setNotice(`Added ${res.addedCount} local ${activeMeta.label.toLowerCase().slice(0, -1)} file(s).`);
+      }
+    }
+  };
+
   const iconSizeClass = isLarge ? 'w-11 h-11' : isBlock ? 'w-10 h-10' : 'w-9 h-9';
 
   return (
@@ -430,6 +458,7 @@ export default function ModsView({
             <span className="font-mono text-[10px] tracking-[0.12em] text-zinc-500 uppercase shrink-0">
               Target
             </span>
+            <InstanceIcon iconUrl={target?.iconUrl} name={target?.name || 'Target'} size={22} />
             <select
               value={target?.id || ''}
               onChange={(e) => setTargetId(e.target.value)}
@@ -516,6 +545,13 @@ export default function ModsView({
         ) : (
           <div className="flex items-center gap-2 shrink-0">
             <ListLayoutSwitcher />
+            <button
+              type="button"
+              onClick={handleAddLocal}
+              className="px-2.5 py-1.5 rounded-[4px] border border-white/15 bg-[#111113] hover:bg-white/[0.06] text-[11.5px] text-zinc-200 font-medium"
+            >
+              + Add File
+            </button>
             {updates.length > 0 && (
               <button
                 type="button"

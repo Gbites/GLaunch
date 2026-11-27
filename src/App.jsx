@@ -25,6 +25,7 @@ export default function App() {
   const [crashReport, setCrashReport] = useState(null);
   const [modsInitialQuery, setModsInitialQuery] = useState('');
   const [modsInitialSubTab, setModsInitialSubTab] = useState('browse');
+  const [modsInitialTargetId, setModsInitialTargetId] = useState('');
   const [skinAccount, setSkinAccount] = useState(null);
 
   const logBufferRef = useRef([]);
@@ -284,6 +285,12 @@ export default function App() {
               onUpdateInstance={handleUpdateInstance}
               onDeleteInstance={handleDeleteInstance}
               onExportInstance={(id) => window.glaunch.exportInstance(id)}
+              onPickInstanceIcon={() => window.glaunch.pickInstanceIcon()}
+              onOpenMods={(profileId, subTab = 'browse') => {
+                setModsInitialTargetId(profileId);
+                setModsInitialSubTab(subTab);
+                setActiveTab('mods');
+              }}
               onOpenFolder={(p) => window.glaunch.openFolder(p)}
             />
           )}
@@ -321,7 +328,9 @@ export default function App() {
               progress={progress}
               initialQuery={modsInitialQuery}
               initialSubTab={modsInitialSubTab}
+              initialTargetId={modsInitialTargetId}
               onClearInitialQuery={() => setModsInitialQuery('')}
+              onClearInitialTarget={() => setModsInitialTargetId('')}
               onStateUpdated={setState}
               onOpenFolder={(p) => window.glaunch.openFolder(p)}
               onJumpToPlay={() => setActiveTab('play')}

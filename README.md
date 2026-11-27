@@ -8,6 +8,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ### Game & Profile Management
 - **Auto-Discovery & Isolated Instances**: Scans existing `.minecraft/versions` (Vanilla, Snapshot, Fabric, OptiFine, Forge, NeoForge) and lets you install official Mojang versions (with optional **Fabric Loader** checkbox) or create isolated per-instance directories with **Export / Import `.mrpack`**.
+- **Per-Instance Mod Lists & Custom Block Icons**: Each instance maintains its own isolated `mods/` folder with an inline **Mods** manager in the Play view (add local `.jar` files, browse Modrinth targeted directly to that instance, toggle `.disabled`, or remove mods) plus a default Minecraft-style **Grass Block** icon switchable across 8 pixel block presets or any custom uploaded image.
 - **Microsoft Xbox Live & Offline Accounts**: Full Microsoft OAuth -> Xbox Live -> XSTS -> Minecraft authentication flow (with encrypted OS token storage via `electron.safeStorage`), account switcher popover, and offline profile support.
 - **Skin & Cape Manager**: Built-in **Front / Back** skin and cape pixel preview renderer, PNG skin upload (`Classic 4px` / `Slim 3px`), and one-click cape switching for Microsoft accounts.
 - **Quick-Play & Smart Diagnostics**: Reads binary NBT `level.dat` and `servers.dat` files for direct world/server launch targets, plus automatic crash log analysis with actionable recovery suggestions.
