@@ -4,6 +4,14 @@
   "description": "GLaunch — Lightweight Swiss Minimalist Minecraft Launcher by Gbites",
   "author": "Gbites",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-.git"
+  },
+  "homepage": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-#readme",
+  "bugs": {
+    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/issues"
+  },
   "keywords": [
     "minecraft",
     "minecraft-launcher",

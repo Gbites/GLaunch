@@ -11,8 +11,8 @@ Thank you for contributing to GLaunch!
 
 ### Setup
 ```bash
-git clone <your-repo-url>
-cd Glaunch
+git clone https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-.git
+cd GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-
 npm install
 ```
 
