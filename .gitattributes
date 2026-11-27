@@ -1,0 +1,13 @@
+# Consistent line endings across platforms
+* text=auto eol=lf
+
+# Windows batch launchers require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.jar binary

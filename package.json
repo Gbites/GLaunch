@@ -1,0 +1,45 @@
+{
+  "name": "glaunch",
+  "version": "1.0.0",
+  "description": "GLaunch — Lightweight Swiss Minimalist Minecraft Launcher by Gbites",
+  "author": "Gbites",
+  "license": "MIT",
+  "keywords": [
+    "minecraft",
+    "minecraft-launcher",
+    "electron",
+    "modrinth",
+    "fabric",
+    "forge",
+    "neoforge"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check:main": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.cjs')?[path.join(d,e.name)]:[]);for(const f of walk('electron'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});\"",
+    "start": "npm run build && electron .",
+    "launch": "electron .",
+    "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|bin|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\""
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.1.1",
+    "@fontsource/inter": "^5.1.1",
+    "@fontsource/jetbrains-mono": "^5.1.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^35.0.0",
+    "lucide-react": "^0.475.0",
+    "postcss": "^8.4.51",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.2.0"
+  }
+}
