@@ -31,7 +31,51 @@
     "check:main": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.cjs')?[path.join(d,e.name)]:[]);for(const f of walk('electron'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});\"",
     "start": "npm run build && electron .",
     "launch": "electron .",
-    "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|bin|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\""
+    "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|bin|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\"",
+    "release": "npm run build && electron-builder --win nsis portable --publish never"
+  },
+  "build": {
+    "appId": "dev.gbites.glaunch",
+    "productName": "GLaunch",
+    "copyright": "Copyright © 2026 Gbites",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/.bin"
+    ],
+    "win": {
+      "icon": "electron/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "GLaunch-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "GLaunch-${version}-Portable.${ext}"
+    }
   },
   "dependencies": {
     "adm-zip": "^0.5.16"

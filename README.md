@@ -54,7 +54,8 @@ npm start
 | `npm run build` | Build production renderer bundle into `dist/` |
 | `npm run check:main` | Syntax-check all Electron `.cjs` main & service modules |
 | `npm start` | Build renderer bundle and launch Electron desktop window |
-| `npm run package` | Build standalone Windows x64 bundle in `release/GLaunch-win32-x64/` |
+| `npm run package` | Build unpacked Windows x64 folder in `release/GLaunch-win32-x64/` |
+| `npm run release` | Build Windows x64 installer (`Setup.exe`) & standalone `Portable.exe` in `release/` |
 
 > On Windows PowerShell during development, if `ELECTRON_RUN_AS_NODE` is set in your terminal environment, clear it before launching Electron manually (`Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`), or use `GLaunch.bat`.
 
