@@ -32,6 +32,7 @@ export default function App() {
   const [skinAccount, setSkinAccount] = useState(null);
   const [updateInfo, setUpdateInfo] = useState(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
 
   const logBufferRef = useRef([]);
   const consoleOpenRef = useRef(false);
@@ -118,6 +119,25 @@ export default function App() {
       setErrorBanner(err.message || 'Could not check GitHub Releases for updates.');
     } finally {
       setCheckingUpdate(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (!updateInfo?.asset?.url) {
+      window.glaunch.openExternal?.(updateInfo?.releaseUrl || 'https://github.com/Gbites/GLaunch/releases/latest');
+      return;
+    }
+    setInstallingUpdate(true);
+    setErrorBanner('');
+    try {
+      await window.glaunch.installAppUpdate?.({
+        url: updateInfo.asset.url,
+        fileName: updateInfo.asset.name
+      });
+    } catch (err) {
+      setErrorBanner(err.message || 'Failed downloading update.');
+    } finally {
+      setInstallingUpdate(false);
     }
   };
 
@@ -352,87 +372,89 @@ export default function App() {
               />
             )}
 
-          {activeTab !== 'play' && (
-            <Suspense fallback={null}>
-              {activeTab === 'versions' && (
-                <VersionsView
-                  config={state.config}
-                  versions={state.versions}
-                  status={status}
-                  progress={progress}
-                  onSelectAndLaunch={(id) => {
-                    updateConfig({ selectedVersionId: id });
-                    setActiveTab('play');
-                    handleLaunch(id);
-                  }}
-                  onInstallRemote={handleInstallRemote}
-                  onDeleteVersion={handleDeleteVersion}
-                  onCreateInstanceFromVersion={(ver) =>
-                    handleCreateInstance({
-                      name: `${ver.name} Instance`,
-                      versionId: ver.id
-                    })
-                  }
-                  onImportMrpack={handleImportMrpack}
-                  onUpdateConfig={updateConfig}
-                  onOpenFolder={(p) => window.glaunch.openFolder(p)}
-                />
-              )}
-
-              {activeTab === 'mods' && (
-                <ModsView
-                  config={state.config}
-                  instances={state.instances}
-                  versions={state.versions}
-                  progress={progress}
-                  initialQuery={modsInitialQuery}
-                  initialSubTab={modsInitialSubTab}
-                  initialTargetId={modsInitialTargetId}
-                  onClearInitialQuery={() => setModsInitialQuery('')}
-                  onClearInitialTarget={() => setModsInitialTargetId('')}
-                  onStateUpdated={setState}
-                  onOpenFolder={(p) => window.glaunch.openFolder(p)}
-                  onJumpToPlay={() => setActiveTab('play')}
-                />
-              )}
-
-              {activeTab === 'settings' && (
-                <SettingsView
-                  config={state.config}
-                  runtimes={state.runtimes}
-                  systemRamMb={state.systemRamMb}
-                  progress={progress}
-                  updateInfo={updateInfo}
-                  checkingUpdate={checkingUpdate}
-                  onCheckUpdate={handleCheckUpdate}
-                  onUpdateConfig={updateConfig}
-                  onScanJava={async () => {
-                    await window.glaunch.scanJava();
-                    setState(await window.glaunch.getState());
-                  }}
-                  onPickJava={async () => {
-                    try {
-                      const next = await window.glaunch.pickJava();
-                      if (next) setState(next);
-                    } catch (err) {
-                      setErrorBanner(err.message);
+            {activeTab !== 'play' && (
+              <Suspense fallback={null}>
+                {activeTab === 'versions' && (
+                  <VersionsView
+                    config={state.config}
+                    versions={state.versions}
+                    status={status}
+                    progress={progress}
+                    onSelectAndLaunch={(id) => {
+                      updateConfig({ selectedVersionId: id });
+                      setActiveTab('play');
+                      handleLaunch(id);
+                    }}
+                    onInstallRemote={handleInstallRemote}
+                    onDeleteVersion={handleDeleteVersion}
+                    onCreateInstanceFromVersion={(ver) =>
+                      handleCreateInstance({
+                        name: `${ver.name} Instance`,
+                        versionId: ver.id
+                      })
                     }
-                  }}
-                  onInstallJavaRuntime={async (comp) => {
-                    try {
-                      const next = await window.glaunch.installJavaRuntime(comp);
-                      setState(next);
-                    } catch (err) {
-                      setErrorBanner(err.message);
-                    }
-                  }}
-                  onPickDirectory={(def) => window.glaunch.pickDirectory(def)}
-                  onOpenFolder={(p) => window.glaunch.openFolder(p)}
-                  onCreateShortcut={(loc) => window.glaunch.createShortcut(loc)}
-                />
-              )}
-            </Suspense>
-          )}
+                    onImportMrpack={handleImportMrpack}
+                    onUpdateConfig={updateConfig}
+                    onOpenFolder={(p) => window.glaunch.openFolder(p)}
+                  />
+                )}
+
+                {activeTab === 'mods' && (
+                  <ModsView
+                    config={state.config}
+                    instances={state.instances}
+                    versions={state.versions}
+                    progress={progress}
+                    initialQuery={modsInitialQuery}
+                    initialSubTab={modsInitialSubTab}
+                    initialTargetId={modsInitialTargetId}
+                    onClearInitialQuery={() => setModsInitialQuery('')}
+                    onClearInitialTarget={() => setModsInitialTargetId('')}
+                    onStateUpdated={setState}
+                    onOpenFolder={(p) => window.glaunch.openFolder(p)}
+                    onJumpToPlay={() => setActiveTab('play')}
+                  />
+                )}
+
+                {activeTab === 'settings' && (
+                  <SettingsView
+                    config={state.config}
+                    runtimes={state.runtimes}
+                    systemRamMb={state.systemRamMb}
+                    progress={progress}
+                    updateInfo={updateInfo}
+                    checkingUpdate={checkingUpdate}
+                    installingUpdate={installingUpdate}
+                    onCheckUpdate={handleCheckUpdate}
+                    onInstallUpdate={handleInstallUpdate}
+                    onUpdateConfig={updateConfig}
+                    onScanJava={async () => {
+                      await window.glaunch.scanJava();
+                      setState(await window.glaunch.getState());
+                    }}
+                    onPickJava={async () => {
+                      try {
+                        const next = await window.glaunch.pickJava();
+                        if (next) setState(next);
+                      } catch (err) {
+                        setErrorBanner(err.message);
+                      }
+                    }}
+                    onInstallJavaRuntime={async (comp) => {
+                      try {
+                        const next = await window.glaunch.installJavaRuntime(comp);
+                        setState(next);
+                      } catch (err) {
+                        setErrorBanner(err.message);
+                      }
+                    }}
+                    onPickDirectory={(def) => window.glaunch.pickDirectory(def)}
+                    onOpenFolder={(p) => window.glaunch.openFolder(p)}
+                    onCreateShortcut={(loc) => window.glaunch.createShortcut(loc)}
+                  />
+                )}
+              </Suspense>
+            )}
           </div>
 
           {consoleOpen && (

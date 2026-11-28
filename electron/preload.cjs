@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('glaunch', {
 
   // App Updates & External Links
   checkAppUpdate: () => ipcRenderer.invoke('launcher:checkAppUpdate'),
+  installAppUpdate: (payload) => ipcRenderer.invoke('launcher:downloadAndInstallUpdate', payload),
   openExternal: (url) => ipcRenderer.invoke('os:openExternal', url),
   setZoomFactor: (factor) => webFrame.setZoomFactor(Math.max(0.8, Math.min(1.25, Number(factor) || 1))),
 

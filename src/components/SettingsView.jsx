@@ -25,7 +25,9 @@ export default function SettingsView({
   progress,
   updateInfo,
   checkingUpdate,
+  installingUpdate,
   onCheckUpdate,
+  onInstallUpdate,
   onUpdateConfig,
   onScanJava,
   onPickJava,
@@ -62,7 +64,7 @@ export default function SettingsView({
             </h2>
           </div>
           <span className="font-mono text-[10.5px] tracking-[0.12em] text-zinc-500 uppercase">
-            GLaunch v1.1.1 · Made by Gbites
+            GLaunch v{updateInfo?.currentVersion || '1.1.2'} · Made by Gbites
           </span>
         </div>
 
@@ -91,11 +93,10 @@ export default function SettingsView({
                     key={preset.id}
                     type="button"
                     onClick={() => updateAppearance({ listStyle: preset.id })}
-                    className={`p-3 rounded-[5px] border text-left space-y-1.5 transition-colors ${
-                      active
-                        ? 'accent-border accent-bg-soft'
-                        : 'bg-[#09090B] border-white/[0.08] hover:border-white/20'
-                    }`}
+                    className={`p-3 rounded-[5px] border text-left space-y-1.5 transition-colors ${active
+                      ? 'accent-border accent-bg-soft'
+                      : 'bg-[#09090B] border-white/[0.08] hover:border-white/20'
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <Icon className={`w-4 h-4 ${active ? 'accent-text' : 'text-zinc-400'}`} />
@@ -129,11 +130,10 @@ export default function SettingsView({
                     key={opt.label}
                     type="button"
                     onClick={() => onUpdateAppearance?.({ uiScale: opt.value })}
-                    className={`px-2.5 py-1 rounded-[3px] font-mono text-[11px] font-medium transition-colors ${
-                      (appearance.uiScale || 1.0) === opt.value
-                        ? 'accent-bg'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
+                    className={`px-2.5 py-1 rounded-[3px] font-mono text-[11px] font-medium transition-colors ${(appearance.uiScale || 1.0) === opt.value
+                      ? 'accent-bg'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -184,11 +184,10 @@ export default function SettingsView({
                       key={opt.id}
                       type="button"
                       onClick={() => onUpdateAppearance?.({ [group.key]: opt.id })}
-                      className={`px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors ${
-                        (appearance[group.key] || group.options[0].id) === opt.id
-                          ? 'accent-bg font-semibold'
-                          : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
+                      className={`px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors ${(appearance[group.key] || group.options[0].id) === opt.id
+                        ? 'accent-bg font-semibold'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -209,15 +208,13 @@ export default function SettingsView({
                 role="switch"
                 aria-checked={Boolean(appearance.reducedMotion)}
                 onClick={() => onUpdateAppearance?.({ reducedMotion: !appearance.reducedMotion })}
-                className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                  appearance.reducedMotion ? 'accent-bg' : 'bg-zinc-800'
-                }`}
+                className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${appearance.reducedMotion ? 'accent-bg' : 'bg-zinc-800'
+                  }`}
               >
                 <span
                   style={{ backgroundColor: appearance.reducedMotion ? 'var(--accent-fg)' : undefined }}
-                  className={`w-4 h-4 rounded-full transition-transform ${
-                    appearance.reducedMotion ? 'translate-x-5' : 'bg-zinc-500 translate-x-0'
-                  }`}
+                  className={`w-4 h-4 rounded-full transition-transform ${appearance.reducedMotion ? 'translate-x-5' : 'bg-zinc-500 translate-x-0'
+                    }`}
                 />
               </button>
             </div>
@@ -270,11 +267,10 @@ export default function SettingsView({
                     key={opt.id}
                     type="button"
                     onClick={() => onUpdateConfig({ jvmPreset: opt.id })}
-                    className={`px-2.5 py-1 rounded-[3px] text-[11.5px] font-medium transition-colors ${
-                      config.jvmPreset === opt.id
-                        ? 'accent-bg'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
+                    className={`px-2.5 py-1 rounded-[3px] text-[11.5px] font-medium transition-colors ${config.jvmPreset === opt.id
+                      ? 'accent-bg'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -524,42 +520,75 @@ export default function SettingsView({
             Launcher Updates
           </div>
 
-          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[13px] font-medium text-zinc-100">
-                {updateInfo?.hasUpdate
-                  ? `Update Available: v${updateInfo.latestVersion}`
-                  : `GLaunch v${updateInfo?.currentVersion || '1.1.1'}`}
+          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[13px] font-medium text-zinc-100">
+                  {updateInfo?.hasUpdate
+                    ? `Update Available: v${updateInfo.latestVersion}`
+                    : `GLaunch v${updateInfo?.currentVersion || '1.1.2'}`}
+                </div>
+                <div className="text-[11.5px] text-zinc-500">
+                  {installingUpdate && progress?.stage === 'update'
+                    ? progress.message
+                    : updateInfo?.hasUpdate
+                      ? updateInfo.asset
+                        ? `Ready for 1-click install (${updateInfo.asset.name}${updateInfo.asset.size ? `, ${(updateInfo.asset.size / (1024 * 1024)).toFixed(1)} MB` : ''}).`
+                        : 'A newer release is published on GitHub.'
+                      : updateInfo?.error
+                        ? 'Could not reach GitHub Releases right now.'
+                        : updateInfo?.checkedManually
+                          ? `Up to date — running latest release (v${updateInfo.currentVersion || '1.1.2'}).`
+                          : 'Checks github.com/Gbites/GLaunch and installs updates in 1 click.'}
+                </div>
               </div>
-              <div className="text-[11.5px] text-zinc-500">
-                {updateInfo?.hasUpdate
-                  ? 'A newer release is published on GitHub.'
-                  : updateInfo?.error
-                    ? 'Could not reach GitHub Releases right now.'
-                    : updateInfo?.checkedManually
-                      ? `Up to date — running latest release (v${updateInfo.currentVersion || '1.1.1'}).`
-                      : 'Checks github.com/Gbites/GLaunch for newer Windows releases.'}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {updateInfo?.hasUpdate && (
+              <div className="flex items-center gap-2 shrink-0">
+                {updateInfo?.hasUpdate && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={installingUpdate}
+                      onClick={onInstallUpdate}
+                      className="px-3 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>
+                        {installingUpdate
+                          ? `Downloading ${progress?.stage === 'update' ? `${progress.percent ?? 0}%` : '...'}`
+                          : updateInfo.asset?.isSetup
+                            ? 'Install Update'
+                            : updateInfo.asset
+                              ? 'Download .exe'
+                              : 'Open Release'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.glaunch.openExternal(updateInfo.releaseUrl)}
+                      className="px-2.5 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-300 hover:bg-white/[0.05]"
+                    >
+                      Release Notes
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  onClick={() => window.glaunch.openExternal(updateInfo.releaseUrl)}
-                  className="px-3 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold"
+                  disabled={checkingUpdate || installingUpdate}
+                  onClick={onCheckUpdate}
+                  className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05] disabled:opacity-50"
                 >
-                  Download Update
+                  {checkingUpdate ? 'Checking...' : 'Check Updates'}
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={checkingUpdate}
-                onClick={onCheckUpdate}
-                className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05] disabled:opacity-50"
-              >
-                {checkingUpdate ? 'Checking...' : 'Check Updates'}
-              </button>
+              </div>
             </div>
+            {installingUpdate && progress?.stage === 'update' && (
+              <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                <div
+                  className="h-full accent-bar transition-all duration-150"
+                  style={{ width: `${Math.max(4, Math.min(100, progress.percent || 0))}%` }}
+                />
+              </div>
+            )}
           </div>
         </section>
       </div>

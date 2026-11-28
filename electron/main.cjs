@@ -590,8 +590,17 @@ app.whenReady().then(() => {
     return [];
   });
 
+  const getLauncherVersion = () => {
+    if (app.isPackaged) return app.getVersion();
+    try {
+      return require('../package.json').version || app.getVersion();
+    } catch {
+      return app.getVersion();
+    }
+  };
+
   ipcMain.handle('launcher:checkAppUpdate', async () => {
-    const currentVersion = app.getVersion();
+    const currentVersion = getLauncherVersion();
     try {
       const res = await fetch('https://api.github.com/repos/Gbites/GLaunch/releases/latest', {
         headers: { 'User-Agent': `GLaunch/${currentVersion}` }
@@ -608,16 +617,125 @@ app.whenReady().then(() => {
         return 0;
       };
       const hasUpdate = Boolean(tag && cmp(tag, currentVersion) > 0);
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
+      const preferred = isPortable
+        ? assets.find((a) => /portable\.exe$/i.test(a.name || '')) || assets.find((a) => /setup\.exe$/i.test(a.name || ''))
+        : assets.find((a) => /setup\.exe$/i.test(a.name || '')) || assets.find((a) => /\.exe$/i.test(a.name || ''));
+
       return {
         currentVersion,
         latestVersion: tag || currentVersion,
         hasUpdate,
         upToDate: !hasUpdate,
-        releaseUrl: rel.html_url || 'https://github.com/Gbites/GLaunch/releases'
+        releaseUrl: rel.html_url || 'https://github.com/Gbites/GLaunch/releases',
+        isPortable,
+        asset: preferred?.browser_download_url
+          ? {
+              name: preferred.name,
+              url: preferred.browser_download_url,
+              size: Number(preferred.size) || 0,
+              isSetup: /setup\.exe$/i.test(preferred.name || '')
+            }
+          : null
       };
     } catch {
       return { currentVersion, hasUpdate: false, error: 'Offline' };
     }
+  });
+
+  ipcMain.handle('launcher:downloadAndInstallUpdate', async (_, { url = '', fileName = 'GLaunch-Setup.exe' } = {}) => {
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      throw new Error('Invalid update download URL.');
+    }
+    const allowedHosts = new Set(['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
+    if (parsedUrl.protocol !== 'https:' || !allowedHosts.has(parsedUrl.hostname)) {
+      throw new Error('Untrusted update host.');
+    }
+
+    const safeName = path.basename(fileName || 'GLaunch-Setup.exe').replace(/[^a-zA-Z0-9._-]/g, '_') || 'GLaunch-Setup.exe';
+    if (!safeName.toLowerCase().endsWith('.exe')) {
+      throw new Error('Update package must be a Windows .exe installer.');
+    }
+
+    const destPath = path.join(os.tmpdir(), safeName);
+    const tmpPath = `${destPath}.${Date.now()}.part`;
+    sendToUI('launcher:progress', { stage: 'update', message: `Connecting to GitHub Releases...`, percent: 2 });
+
+    const res = await fetch(url, {
+      headers: { 'User-Agent': `GLaunch/${getLauncherVersion()}` },
+      redirect: 'follow'
+    });
+    if (!res.ok || !res.body) {
+      sendToUI('launcher:progress', null);
+      throw new Error(`Update download failed (HTTP ${res.status})`);
+    }
+
+    const totalBytes = Number(res.headers.get('content-length')) || 0;
+    let downloaded = 0;
+    let lastEmit = 0;
+    const out = fs.createWriteStream(tmpPath, { highWaterMark: 64 * 1024 });
+    const reader = res.body.getReader();
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          downloaded += value.byteLength;
+          if (!out.write(Buffer.from(value.buffer, value.byteOffset, value.byteLength))) {
+            await new Promise((r) => out.once('drain', r));
+          }
+          const now = Date.now();
+          if (now - lastEmit >= 120) {
+            lastEmit = now;
+            const pct = totalBytes > 0 ? Math.min(99, Math.round((downloaded / totalBytes) * 100)) : 50;
+            const mbDone = (downloaded / (1024 * 1024)).toFixed(1);
+            const mbTotal = totalBytes > 0 ? ` / ${(totalBytes / (1024 * 1024)).toFixed(1)} MB` : ' MB';
+            sendToUI('launcher:progress', {
+              stage: 'update',
+              message: `Downloading ${safeName} (${mbDone}${mbTotal})...`,
+              percent: pct
+            });
+          }
+        }
+      }
+      await new Promise((resolve, reject) => {
+        out.on('error', reject);
+        out.end(resolve);
+      });
+      if (downloaded < 1024 * 512) {
+        throw new Error('Downloaded update file looks incomplete.');
+      }
+      if (fs.existsSync(destPath)) fs.unlinkSync(destPath);
+      fs.renameSync(tmpPath, destPath);
+      sendToUI('launcher:progress', { stage: 'update', message: `Launching ${safeName}...`, percent: 100 });
+    } catch (err) {
+      try { out.destroy(); } catch {}
+      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch {}
+      sendToUI('launcher:progress', null);
+      throw err;
+    }
+
+    if (/portable/i.test(safeName)) {
+      shell.showItemInFolder(destPath);
+      return { ok: true, launched: false, revealed: true, filePath: destPath };
+    }
+
+    const child = spawn(destPath, [], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false
+    });
+    child.unref();
+
+    if (app.isPackaged) {
+      setTimeout(() => app.quit(), 450);
+    }
+    return { ok: true, launched: true, filePath: destPath };
   });
 
   ipcMain.handle('os:openExternal', async (_, url) => {

@@ -11,7 +11,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ---
 
-## What's New in v1.1.0 – v1.1.1
+## What's New in v1.1.0 – v1.1.2
 
 1. **Multi-Loader Installers (5 Loaders)**: Directly install **Vanilla**, **Fabric**, **Quilt**, **NeoForge** (stable-prioritized), and **Forge** from **Versions -> Install New**.
 2. **1-Click FPS Boost Pack**: Auto-installs `Sodium`, `Lithium`, `FerriteCore`, `EntityCulling`, and `ModMenu` (or NeoForge/Forge equivalents) when creating an instance.
@@ -20,7 +20,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 5. **Tray Mode (`lowest RAM`)**: Unloads the Electron renderer window while Minecraft is running and restores cleanly from the Windows tray or on game exit.
 6. **3D Skin Viewer & Saved Locker**: Pure-CSS interactive **3D drag-to-rotate** player & cape preview alongside Front/Back views plus a local **Saved Skins Locker**.
 7. **Console Log Filters & Support Bundle**: Filter live logs by **All / Errors / Warn** or keyword search, and copy an anonymized 1-click **Debug Report** for bug reports or Discord support (`gbite`).
-8. **In-App GitHub Update Checker**: Title bar update pill and Settings checker pointing straight to new GitHub Releases (with up-to-date status confirmation).
+8. **In-App One-Click Self-Updater**: Title bar update pill and Settings updater stream-download `Setup.exe` cleanly from GitHub Releases (with live progress bar) and launch the installer directly from inside GLaunch.
 9. **Deeper UI Customizations & Lower Idle RAM (`~100 MB`, down from `~300 MB`)**: Customize **Surface Backdrops** (`OLED / Graphite / Tech Grid`), **Corner Radius** (`Sharp / Balanced / Soft`), **Accent Glow** (`Off / Subtle / Vibrant`), **Minimal Motion (Low RAM)**, **UI Scale (`90%–110%`)**, and **Shareable `GLAUNCH:...` Theme Codes** — paired with route-level `React.lazy` splitting, deferred main-process module loading, and post-paint cache trimming.
 
 ---

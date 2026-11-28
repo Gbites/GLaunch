@@ -746,11 +746,17 @@ window.glaunch = {
   },
 
   checkAppUpdate: async () => ({
-    currentVersion: '1.1.1',
-    latestVersion: '1.1.1',
+    currentVersion: '1.1.2',
+    latestVersion: '1.1.2',
     hasUpdate: false,
     upToDate: true,
-    releaseUrl: 'https://github.com/Gbites/GLaunch/releases/latest'
+    releaseUrl: 'https://github.com/Gbites/GLaunch/releases/latest',
+    asset: null
+  }),
+  installAppUpdate: async () => ({
+    ok: true,
+    launched: false,
+    message: 'In-app installer is available in the desktop Windows app.'
   }),
 
   openExternal: async (url) => {
