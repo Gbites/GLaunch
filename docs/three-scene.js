@@ -1180,6 +1180,23 @@
       padHalo.material.color.copy(accentCol);
       trailMat.color.copy(accentCol);
 
+      // Skip all patrol logic while actively dragging — position is set directly
+      if (isDragging) {
+        const bob = 0;
+        walkerGroup.position.set(curX, curY, 0);
+        accentLight.position.set(curX, curY + 2.2, 3);
+        const { sx: dsx, sy: dsy } = worldToScreen(curX, curY);
+        dragZone.style.transform = `translate(${dsx}px, ${dsy}px)`;
+        charRig.root.position.set(0, 0, 0);
+        charRig.root.rotation.y = facingYaw;
+        charRig.root.scale.setScalar(1 + popBounce * 0.4);
+        padHalo.rotation.z = t * 1.4;
+        stepBlock.rotation.y = Math.sin(t * 0.7) * 0.15;
+        if (visible) renderer.render(scene, camera);
+        if (!prefersReduced) raf = requestAnimationFrame(tickWalker);
+        return;
+      }
+
       // Scroll-reactive parkour hops along the safe bottom stage & outer viewport margins!
       const scrollBucket = Math.floor(pointerState.scrollNorm * 7);
       if (!isDragging && t > dragPauseUntil && scrollBucket !== lastScrollBucket && t > 0.6) {
