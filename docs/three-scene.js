@@ -306,6 +306,22 @@
     return rig;
   }
 
+  function detectSlimSkinArmWidth(img) {
+    if (img.height < 64) return 4;
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 64;
+      probe.height = 64;
+      const pctx = probe.getContext('2d');
+      pctx.drawImage(img, 0, 0, 64, 64);
+      const a1 = pctx.getImageData(54, 20, 1, 1).data[3];
+      const a2 = pctx.getImageData(55, 20, 1, 1).data[3];
+      return a1 === 0 && a2 === 0 ? 3 : 4;
+    } catch {
+      return 4;
+    }
+  }
+
   function applySkinImageToRig(rig, img) {
     // Cleanly dispose previous dynamically carved textures/materials
     for (const mat of rig.allocatedMaterials) {
@@ -315,7 +331,11 @@
     rig.allocatedMaterials = [];
 
     const has64 = img.height >= 64;
-    const specs = buildSkinFaceSpecs(has64, 4);
+    const armW = detectSlimSkinArmWidth(img);
+    const specs = buildSkinFaceSpecs(has64, armW);
+
+    rig.parts.armR.scale.x = armW / 4;
+    rig.parts.armL.scale.x = armW / 4;
 
     const assign = (partMesh, spec) => {
       const mats = createSkinMaterialsForPart(img, spec);
@@ -727,8 +747,9 @@
     let heroFlip = 0;
     skinListeners.add((img) => {
       applySkinImageToRig(heroChar, img);
-      popBounce = 1.0;
-      heroFlip = Math.PI * 2;
+      popBounce = 0.72;
+      jumpVel = 0.16;
+      heroFlip = 0;
     });
 
     const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xe30200, transparent: true, opacity: 0.62 });
@@ -791,7 +812,7 @@
 
     const triggerJump = () => {
       jumpVel = 0.24;
-      heroFlip = Math.PI * 2;
+      heroFlip = 0.01;
       window.glaunchTrigger3DPulse?.(1.1);
     };
     const triggerBurst = () => {
@@ -847,7 +868,7 @@
       if (t - autoJumpTimer > 7.5 && jumpY <= 0.01) {
         autoJumpTimer = t;
         jumpVel = 0.2;
-        heroFlip = Math.PI * 2;
+        heroFlip = 0.01;
       }
 
       getAccentColor(accentCol);
@@ -901,16 +922,16 @@
           jumpVel = 0;
         }
       }
-      if (heroFlip > 0.05) {
-        heroFlip *= 0.86;
-      } else {
-        heroFlip = 0;
+      if (heroFlip > 0) {
+        heroFlip += 0.36;
+        if (heroFlip >= Math.PI * 2) heroFlip = 0;
       }
       popBounce = THREE.MathUtils.lerp(popBounce, 0, 0.1);
 
+      const flipLift = heroFlip > 0 ? Math.sin((heroFlip / (Math.PI * 2)) * Math.PI) * 1.15 : 0;
       const heroBaseScale = 1 + popBounce * 0.42;
       heroChar.root.scale.setScalar(heroBaseScale);
-      heroChar.root.position.set(walkX, explodeAmount * 0.9 + jumpY, walkZ);
+      heroChar.root.position.set(walkX, explodeAmount * 0.9 + jumpY + flipLift, walkZ);
       heroChar.root.rotation.y = Math.atan2(dx, dz);
       heroChar.root.rotation.x = heroFlip;
 
@@ -1066,6 +1087,7 @@
     let dragPauseUntil = 0;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
+    const t0 = performance.now();
     walkerGroup.scale.setScalar(0.84);
 
     // World <-> screen coordinate helpers (perspective cam at z=20, fov=45)
@@ -1082,61 +1104,73 @@
       return { wx, wy };
     };
 
-    // Invisible drag handle div that tracks the character on screen
+    // Invisible drag handle div centered on the character's torso/head
     const dragZone = document.createElement('div');
     dragZone.id = 'walker-drag-zone';
-    dragZone.title = 'Drag me!';
+    dragZone.title = 'Drag me anywhere!';
     document.body.appendChild(dragZone);
 
-    dragZone.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      isDragging = true;
-      dragZone.setPointerCapture(e.pointerId);
-      dragZone.classList.add('dragging');
-      document.body.style.cursor = 'grabbing';
-      // Store offset from character center so it doesn't jump
-      const { sx, sy } = worldToScreen(curX, curY);
-      dragOffsetX = e.clientX - sx;
-      dragOffsetY = e.clientY - sy;
-      triggerWalkerHop(false);
-    });
-
-    document.addEventListener('pointermove', (e) => {
+    const onDragMove = (e) => {
       if (!isDragging) return;
       const { wx, wy } = screenToWorld(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
       const { halfW, halfH } = getViewportBounds();
-      curX = THREE.MathUtils.clamp(wx, -halfW * 0.92, halfW * 0.92);
-      curY = THREE.MathUtils.clamp(wy, -halfH * 0.90, halfH * 0.90);
+      curX = THREE.MathUtils.clamp(wx, -halfW * 0.93, halfW * 0.93);
+      curY = THREE.MathUtils.clamp(wy, -halfH * 0.86, halfH * 0.72);
       targetX = curX;
       targetY = curY;
-      dragPauseUntil = performance.now() / 1000 + 3.5;
-    });
+      dragPauseUntil = (performance.now() - t0) * 0.001 + 4.5;
+      walkerGroup.position.set(curX, curY, 0);
+      accentLight.position.set(curX, curY + 2.2, 3);
+      const { sx: dsx, sy: dsy } = worldToScreen(curX, curY + 0.65);
+      dragZone.style.transform = `translate(${dsx}px, ${dsy}px)`;
+    };
 
-    document.addEventListener('pointerup', (e) => {
+    const onDragEnd = () => {
       if (!isDragging) return;
       isDragging = false;
       dragZone.classList.remove('dragging');
       document.body.style.cursor = '';
-      // Little bounce when dropped
-      triggerWalkerHop(false);
-      popBounce = 0.6;
+      popBounce = 0.55;
+      hopVel = 0.14;
+      dragPauseUntil = (performance.now() - t0) * 0.001 + 4.5;
+    };
+
+    dragZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDragging = true;
+      try { dragZone.setPointerCapture?.(e.pointerId); } catch {}
+      dragZone.classList.add('dragging');
+      document.body.style.cursor = 'grabbing';
+      const { sx, sy } = worldToScreen(curX, curY);
+      dragOffsetX = e.clientX - sx;
+      dragOffsetY = e.clientY - sy;
+      hopVel = 0.12;
     });
+
+    dragZone.addEventListener('pointermove', onDragMove);
+    dragZone.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointermove', onDragMove, true);
+    window.addEventListener('pointerup', onDragEnd, true);
+    window.addEventListener('pointercancel', onDragEnd, true);
 
     const triggerWalkerHop = (flip = true) => {
       hopVel = 0.24;
-      if (flip) flipAngle = Math.PI * 2;
+      if (flip) flipAngle = 0.01;
     };
 
     window.glaunchTriggerWalkerJump = () => triggerWalkerHop(true);
     window.glaunchSetWalkerVisible = (nextVis) => {
       visible = Boolean(nextVis);
       canvas.style.opacity = visible ? '1' : '0';
+      dragZone.style.pointerEvents = visible ? 'auto' : 'none';
     };
 
     skinListeners.add((img) => {
       applySkinImageToRig(charRig, img);
-      popBounce = 1.1;
-      triggerWalkerHop(true);
+      popBounce = 0.72;
+      hopVel = 0.16;
+      flipAngle = 0;
     });
 
     const walkerJumpBtn = document.getElementById('walker-jump-btn');
@@ -1162,7 +1196,6 @@
 
     const accentCol = new THREE.Color();
     let raf = 0;
-    const t0 = performance.now();
     let sparkClock = 0;
 
     const tickWalker = (now) => {
@@ -1182,10 +1215,9 @@
 
       // Skip all patrol logic while actively dragging — position is set directly
       if (isDragging) {
-        const bob = 0;
         walkerGroup.position.set(curX, curY, 0);
         accentLight.position.set(curX, curY + 2.2, 3);
-        const { sx: dsx, sy: dsy } = worldToScreen(curX, curY);
+        const { sx: dsx, sy: dsy } = worldToScreen(curX, curY + 0.65);
         dragZone.style.transform = `translate(${dsx}px, ${dsy}px)`;
         charRig.root.position.set(0, 0, 0);
         charRig.root.rotation.y = facingYaw;
@@ -1258,18 +1290,22 @@
           dropSpark(curX, curY);
         }
       }
-      flipAngle = flipAngle > 0.05 ? flipAngle * 0.85 : 0;
+      if (flipAngle > 0) {
+        flipAngle += 0.36;
+        if (flipAngle >= Math.PI * 2) flipAngle = 0;
+      }
       popBounce = THREE.MathUtils.lerp(popBounce, 0, 0.1);
 
       const bob = isDragging ? 0 : Math.sin(t * 2.2) * 0.08;
       walkerGroup.position.set(curX, curY + bob, 0);
       accentLight.position.set(curX, curY + 2.2, 3);
 
-      // Keep drag zone div centered on the character's screen position
-      const { sx: dsx, sy: dsy } = worldToScreen(curX, curY + bob);
+      // Keep drag zone div centered on the character's torso/head screen position
+      const { sx: dsx, sy: dsy } = worldToScreen(curX, curY + bob + 0.65);
       dragZone.style.transform = `translate(${dsx}px, ${dsy}px)`;
 
-      charRig.root.position.set(0, hopHeight, 0);
+      const walkerFlipLift = flipAngle > 0 ? Math.sin((flipAngle / (Math.PI * 2)) * Math.PI) * 1.05 : 0;
+      charRig.root.position.set(0, hopHeight + walkerFlipLift, 0);
       charRig.root.rotation.y = facingYaw;
       charRig.root.rotation.x = flipAngle;
       charRig.root.scale.setScalar(1 + popBounce * 0.4);

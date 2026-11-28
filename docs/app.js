@@ -267,7 +267,7 @@ const spawnBtn = document.getElementById('spawn-skin-btn');
 const skinStatus = document.getElementById('skin-status-msg');
 const walkerHudName = document.getElementById('walker-hud-name');
 
-async function spawnSkinByUsername(name) {
+async function spawnSkinByUsername(name, silent = false) {
   const clean = String(name || '').trim();
   if (!clean || !window.glaunchLoadUserSkin) return;
   if (spawnBtn) spawnBtn.disabled = true;
@@ -277,9 +277,16 @@ async function spawnSkinByUsername(name) {
   if (res?.ok) {
     if (skinStatus) skinStatus.textContent = `${res.username} spawned · Roaming page`;
     if (walkerHudName) walkerHudName.textContent = `${res.username.toUpperCase()} · WALKING`;
-    showToast(`${res.username} popped into 3D!`);
+    if (!silent) showToast(`${res.username} popped into 3D!`);
   } else {
     if (skinStatus) skinStatus.textContent = res?.error || 'Skin lookup failed.';
+    if (silent) {
+      setTimeout(() => {
+        if (skinStatus && skinStatus.textContent.includes('failed')) {
+          spawnSkinByUsername(clean, true);
+        }
+      }, 1500);
+    }
   }
 }
 
@@ -298,8 +305,8 @@ document.querySelectorAll('.skin-chip').forEach((chip) => {
   });
 });
 
-// Auto-spawn Gbites skin on load (after 3D engine is ready)
-setTimeout(() => spawnSkinByUsername('Gbites'), 1200);
+// Immediately auto-spawn default Gbites skin on page load
+spawnSkinByUsername(skinInput?.value || 'Gbites', true);
 
 // Copy source command
 const copyBtn = document.getElementById('copy-cmd');

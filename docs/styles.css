@@ -101,7 +101,7 @@ a {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 6;
+  z-index: 42;
   transition: opacity 220ms ease;
 }
 
@@ -654,14 +654,14 @@ a {
 /* Floating Walker HUD Pill */
 #walker-drag-zone {
   position: fixed;
-  width: 72px;
-  height: 96px;
-  top: -48px;
-  left: -36px;
-  z-index: 7;
+  width: 76px;
+  height: 112px;
+  top: -56px;
+  left: -38px;
+  z-index: 43;
   cursor: grab;
   border-radius: 12px;
-  /* Debug outline: border: 1px dashed red; */
+  touch-action: none;
 }
 
 #walker-drag-zone.dragging {
