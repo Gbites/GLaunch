@@ -260,6 +260,44 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Interactive Minecraft Username 3D Skin Spawner
+const skinForm = document.getElementById('skin-spawn-form');
+const skinInput = document.getElementById('skin-username-input');
+const spawnBtn = document.getElementById('spawn-skin-btn');
+const skinStatus = document.getElementById('skin-status-msg');
+const walkerHudName = document.getElementById('walker-hud-name');
+
+async function spawnSkinByUsername(name) {
+  const clean = String(name || '').trim();
+  if (!clean || !window.glaunchLoadUserSkin) return;
+  if (spawnBtn) spawnBtn.disabled = true;
+  if (skinStatus) skinStatus.textContent = `Fetching ${clean}'s 3D skin...`;
+  const res = await window.glaunchLoadUserSkin(clean);
+  if (spawnBtn) spawnBtn.disabled = false;
+  if (res?.ok) {
+    if (skinStatus) skinStatus.textContent = `${res.username} spawned · Roaming page`;
+    if (walkerHudName) walkerHudName.textContent = `${res.username.toUpperCase()} · WALKING`;
+    showToast(`${res.username} popped into 3D!`);
+  } else {
+    if (skinStatus) skinStatus.textContent = res?.error || 'Skin lookup failed.';
+  }
+}
+
+if (skinForm && skinInput) {
+  skinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    spawnSkinByUsername(skinInput.value);
+  });
+}
+
+document.querySelectorAll('.skin-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const user = chip.dataset.skinUser;
+    if (skinInput && user) skinInput.value = user;
+    spawnSkinByUsername(user);
+  });
+});
+
 // Copy source command
 const copyBtn = document.getElementById('copy-cmd');
 copyBtn.addEventListener('click', async () => {

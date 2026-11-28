@@ -15,12 +15,13 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=111-3d2" />
+    <link rel="stylesheet" href="./styles.css?v=111-3d3" />
   </head>
   <body>
     <!-- Fixed Living Background Layers -->
     <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <canvas id="walker-canvas" aria-hidden="true"></canvas>
     <div class="ambient-layer" aria-hidden="true">
       <div class="ambient-orb orb-1"></div>
       <div class="ambient-orb orb-2"></div>
@@ -136,18 +137,46 @@
               </div>
             </div>
 
-            <!-- Interactive 3D Three.js Voxel Diorama Stage -->
-            <aside class="hero-3d-stage spotlight-card" aria-label="Interactive Three.js 3D Launcher Core">
+            <!-- Interactive 3D World & Avatar Diorama Stage -->
+            <aside class="hero-3d-stage spotlight-card" aria-label="Interactive GLaunch 3D World">
               <div class="hero-3d-hud">
-                <span class="hero-3d-pill">THREE.JS 3D ENGINE</span>
+                <div class="hero-3d-hud-left">
+                  <span id="hero-world-badge" class="hero-3d-pill">GLAUNCH · LIVE 3D WORLD</span>
+                  <span id="hero-biome-badge" class="hero-biome-tag">OVERWORLD CORE</span>
+                </div>
                 <span id="hero-accent-badge" class="hero-3d-hex">#E30200</span>
               </div>
+
+              <form id="skin-spawn-form" class="hero-skin-bar">
+                <input
+                  id="skin-username-input"
+                  type="text"
+                  maxlength="16"
+                  placeholder="Enter MC username (e.g. Notch, jeb_)..."
+                  aria-label="Minecraft username"
+                  autocomplete="off"
+                />
+                <button type="submit" id="spawn-skin-btn" class="burst-btn">Spawn 3D Skin</button>
+              </form>
+
+              <div class="hero-skin-quick">
+                <span id="skin-status-msg" class="hero-skin-status">GLaunch Knight · Roaming page</span>
+                <div class="skin-presets">
+                  <button type="button" class="skin-chip" data-skin-user="Notch">Notch</button>
+                  <button type="button" class="skin-chip" data-skin-user="jeb_">jeb_</button>
+                  <button type="button" class="skin-chip" data-skin-user="Grian">Grian</button>
+                </div>
+              </div>
+
               <div class="hero-3d-canvas-wrap">
                 <canvas id="hero-3d-canvas"></canvas>
               </div>
               <div class="hero-3d-footer">
-                <span class="hero-3d-hint">Drag to orbit · Dbl-click to burst</span>
-                <button type="button" id="burst-3d-btn" class="burst-btn">Explode 3D Core</button>
+                <span class="hero-3d-hint">Drag to orbit · Scroll for parkour</span>
+                <div class="hero-3d-actions">
+                  <button type="button" id="jump-3d-btn" class="burst-btn ghost-sm">Jump!</button>
+                  <button type="button" id="burst-3d-btn" class="burst-btn">Explode Core</button>
+                </div>
               </div>
             </aside>
           </div>
@@ -574,10 +603,16 @@ npm install &amp;&amp; npm start</code></pre>
       <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
 
+    <div id="walker-hud" class="walker-hud">
+      <span id="walker-hud-name" class="walker-hud-name">GLAUNCH SCOUT</span>
+      <button type="button" id="walker-jump-btn">Flip</button>
+      <button type="button" id="walker-toggle-btn">Hide</button>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="./vendor/three-lite.js?v=111-3d2"></script>
-    <script src="./three-scene.js?v=111-3d2"></script>
-    <script src="./app.js?v=111-3d2"></script>
+    <script src="./vendor/three-lite.js?v=111-3d3"></script>
+    <script src="./three-scene.js?v=111-3d3"></script>
+    <script src="./app.js?v=111-3d3"></script>
   </body>
 </html>

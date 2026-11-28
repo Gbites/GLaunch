@@ -85,7 +85,7 @@ a {
   transition: background-color 140ms ease;
 }
 
-/* Living Background Layers */
+/* Living Background & Roaming 3D Walker Layers */
 #bg-canvas {
   position: fixed;
   inset: 0;
@@ -93,6 +93,16 @@ a {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+}
+
+#walker-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 220ms ease;
 }
 
 .ambient-layer {
@@ -518,11 +528,19 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
-  background: rgba(9, 9, 11, 0.6);
+  background: rgba(9, 9, 11, 0.72);
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
+}
+
+.hero-3d-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .hero-3d-pill {
@@ -531,14 +549,148 @@ a {
   font-weight: 600;
 }
 
+.hero-biome-tag {
+  font-size: 9.5px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
 .hero-3d-hex {
   color: var(--muted);
 }
 
+.hero-skin-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(9, 9, 11, 0.52);
+  border-bottom: 1px solid var(--border);
+}
+
+#skin-username-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: rgba(9, 9, 11, 0.85);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+#skin-username-input:focus {
+  border-color: rgb(var(--accent-rgb));
+}
+
+.hero-skin-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(9, 9, 11, 0.42);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-skin-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skin-presets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.skin-chip {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.skin-chip:hover {
+  color: var(--text);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
 .hero-3d-canvas-wrap {
   position: relative;
-  height: 360px;
+  height: 315px;
   width: 100%;
+}
+
+.hero-3d-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.burst-btn.ghost-sm {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-strong);
+}
+
+/* Floating Walker HUD Pill */
+.walker-hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(17, 17, 19, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.walker-hud-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.walker-hud button {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.walker-hud button:hover {
+  border-color: rgb(var(--accent-rgb));
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 #hero-3d-canvas {
@@ -1215,7 +1367,7 @@ a {
 
 /* Footer */
 .site-footer {
-  padding: 28px 0 36px;
+  padding: 28px 0 74px;
   color: var(--dim);
   font-size: 12px;
 }
