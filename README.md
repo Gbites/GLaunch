@@ -2,7 +2,20 @@
 
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
-> **Project Website:** Built in [`docs/`](./docs/index.html) (GitHub Pages ready at `https://gbites.github.io/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER/`)
+- **Website:** https://gbites.github.io/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER/
+- **Downloads (Windows `.exe`):** https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER/releases
+
+![GLaunch Play View](./docs/assets/screen-play.png)
+
+---
+
+## Screenshots
+
+| **Modrinth Hub** | **Versions & Loaders** |
+| :---: | :---: |
+| ![Modrinth Hub](./docs/assets/screen-mods.png) | ![Versions & Loaders](./docs/assets/screen-versions.png) |
+| **Appearance & Dynamic RGB** | **Skin & Capes Studio** |
+| ![Appearance Settings](./docs/assets/screen-settings.png) | ![Skin & Capes Modal](./docs/assets/screen-skins.png) |
 
 ---
 
@@ -29,7 +42,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 ### Low-Memory Architecture
 - **Chromium & V8 Footprint Tuning**: Hardware-acceleration disabled with `--in-process-gpu`, `--enable-low-end-device-mode`, `--optimize-for-size`, spellcheck/bfcache disabled, Latin-subset fonts, single-instance lock, and automatic renderer/session cache trimming when launching or minimizing.
 - **Streaming File I/O**: Downloads stream directly to disk with chunked hash verification instead of buffering full files in RAM, and mod JAR metadata reads only the ZIP Central Directory + metadata JSON/TOML entries.
-- **Measured Footprint**: Reduced idle Windows memory from **621.3 MB Working Set / 543.6 MB Private Bytes** (4 processes) to **326.3 MB Working Set / 165.9 MB Private Bytes** (3 processes).
+- **Measured Footprint**: Reduced idle Windows memory from **621.3 MB Working Set / 543.6 MB Private Bytes** (4 processes) to **304.4 MB Working Set / 148.6 MB Private Bytes** (3 processes).
 
 ---
 
