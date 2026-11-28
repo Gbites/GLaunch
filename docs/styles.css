@@ -493,13 +493,15 @@ a {
 /* 3D Hero Two-Column Layout & WebGL Diorama */
 .hero-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.9fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(260px, 0.88fr);
   gap: 28px;
   align-items: center;
 }
 
 .hero-3d-stage {
   position: relative;
+  width: 100%;
+  min-width: 0;
   border-radius: 12px;
   border: 1px solid rgba(var(--accent-rgb), 0.3);
   background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.14), rgba(17, 17, 19, 0.86) 72%);
@@ -1393,7 +1395,6 @@ a {
 }
 
 @media (max-width: 960px) {
-  .hero-layout,
   .feature-grid,
   .download-grid,
   .perf-layout {
@@ -1405,5 +1406,14 @@ a {
   }
   .lightbox-nav {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+  }
+  .hero-3d-canvas-wrap {
+    height: 300px;
   }
 }
