@@ -117,6 +117,14 @@ export function applyRgbToRoot({ r, g, b }) {
 }
 
 function loadSavedAppearance() {
+  if (window.__GLAUNCH_WEB_DEMO__) {
+    return {
+      ...DEFAULT_APPEARANCE,
+      colorMode: 'custom',
+      rgb: { r: 227, g: 2, b: 0 },
+      accentGlow: 'vibrant'
+    };
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_APPEARANCE;
@@ -152,10 +160,12 @@ export function AppearanceProvider({ children }) {
   const updateAppearance = useCallback((patch) => {
     setAppearance((prev) => {
       const next = { ...prev, ...patch };
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota errors
+      if (!window.__GLAUNCH_WEB_DEMO__) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota errors
+        }
       }
       return next;
     });

@@ -1,31 +1,20 @@
 // Browser-sandboxed shim for window.glaunch so the real React GLaunch UI
-// runs interactively inside the GitHub Pages website with zero Electron dependencies.
+// runs temporarily in memory inside the website with zero saved state and zero file uploads.
 
-const STORAGE_KEY = 'glaunch_web_demo_v1';
-const APPEARANCE_KEY = 'glaunch:appearance:v1';
+window.__GLAUNCH_WEB_DEMO__ = true;
 const MODRINTH_API = 'https://api.modrinth.com/v2';
 
-// Seed GLaunch's signature Crimson theme as default for first-time web demo visitors
+// Scrub any older demo storage keys so refreshes always begin completely clean
 try {
-  if (!localStorage.getItem(APPEARANCE_KEY)) {
-    localStorage.setItem(
-      APPEARANCE_KEY,
-      JSON.stringify({
-        colorMode: 'custom',
-        rgb: { r: 227, g: 2, b: 0 },
-        rgbSpeed: 1.0,
-        listStyle: 'compact',
-        uiScale: 1.0,
-        surfaceTheme: 'oled',
-        cornerStyle: 'default',
-        accentGlow: 'vibrant',
-        reducedMotion: false
-      })
-    );
-  }
+  localStorage.removeItem('glaunch_web_demo_v1');
+  localStorage.removeItem('glaunch:appearance:v1');
 } catch {
   // Ignore storage restrictions
 }
+
+// Block drag-and-drop file posting onto the demo viewport
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
 
 // Live accent sync when visitor clicks palette swatches or RGB in parent page navbar
 window.addEventListener('message', (ev) => {
@@ -418,32 +407,9 @@ function buildInitialStore() {
   };
 }
 
-function loadStore() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed?.config && Array.isArray(parsed?.versions)) {
-        // Fill screenshots dataUrl if missing after deserializing
-        const fallback = buildInitialStore();
-        return { ...fallback, ...parsed, screenshotsByDir: fallback.screenshotsByDir };
-      }
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-  return buildInitialStore();
-}
-
-let store = loadStore();
-function saveStore() {
-  try {
-    const copy = { ...store, screenshotsByDir: undefined };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
+// Strictly temporary in-memory demo store (resets cleanly on every page load/refresh)
+let store = buildInitialStore();
+function saveStore() {}
 
 let launcherStatus = 'idle';
 let activeVersionId = null;
@@ -500,21 +466,8 @@ function getFullState() {
   };
 }
 
-function pickLocalFile(accept) {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = accept;
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return resolve(null);
-      const reader = new FileReader();
-      reader.onload = () => resolve({ name: file.name, size: file.size, dataUrl: reader.result });
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
-    };
-    input.click();
-  });
+function resetDemoState() {
+  store = buildInitialStore();
 }
 
 window.glaunch = {
@@ -689,8 +642,8 @@ window.glaunch = {
   },
 
   pickInstanceIcon: async () => {
-    const f = await pickLocalFile('image/png,image/jpeg,image/webp');
-    return f?.dataUrl || null;
+    emitLog('[GLaunch Demo] Uploading custom icon files is disabled in the browser demo. Use built-in block icons instead!');
+    return null;
   },
 
   exportInstance: async (targetId) => ({
@@ -700,24 +653,7 @@ window.glaunch = {
   }),
 
   importMrpack: async () => {
-    const id = `inst-modpack-${Date.now().toString(36).slice(-4)}`;
-    const inst = {
-      id,
-      name: 'Fabulously Optimized (Demo)',
-      versionId: '1.21.4-fabric',
-      gameDir: `${store.config.minecraftDir}\\instances\\${id}`,
-      ramMb: 4096,
-      javaPath: '',
-      jvmArgs: '',
-      iconUrl: 'preset:emerald',
-      playtimeSec: 0,
-      lastPlayed: null,
-      createdAt: new Date().toISOString()
-    };
-    store.config.instances.unshift(inst);
-    store.config.selectedVersionId = id;
-    saveStore();
-    return { instance: inst, state: getFullState() };
+    throw new Error('Uploading or importing local files is disabled in the temporary browser demo.');
   },
 
   listQuickPlay: async (gameDir) =>
@@ -865,25 +801,9 @@ window.glaunch = {
     return [...store.contentByDir[targetDir]];
   },
 
-  addLocalContent: async ({ targetDir, projectType = 'mod' }) => {
-    const f = await pickLocalFile(projectType === 'mod' ? '.jar' : '.zip');
-    if (!f) return { canceled: true, items: store.contentByDir[targetDir] || [] };
-    const list = store.contentByDir[targetDir] || [];
-    list.unshift({
-      fileName: f.name,
-      enabled: true,
-      sizeBytes: f.size || 64000,
-      name: f.name.replace(/\.(jar|zip)(\.disabled)?$/i, ''),
-      version: 'local',
-      modId: '',
-      description: 'Imported local file in web demo',
-      projectId: '',
-      iconUrl: '',
-      source: 'local'
-    });
-    store.contentByDir[targetDir] = list;
-    saveStore();
-    return { canceled: false, addedCount: 1, items: [...list] };
+  addLocalContent: async ({ targetDir }) => {
+    emitLog('[GLaunch Demo] Posting local files is disabled in the browser demo — browse Modrinth instead.');
+    return { canceled: true, items: [...(store.contentByDir[targetDir] || [])] };
   },
 
   checkContentUpdates: async () => [],
@@ -1034,20 +954,8 @@ window.glaunch = {
     };
   },
 
-  uploadSkin: async ({ accountId, variant = 'classic' }) => {
-    const picked = await pickLocalFile('image/png');
-    if (!picked?.dataUrl) return null;
-    store.config.accounts = store.config.accounts.map((a) =>
-      a.id === accountId ? { ...a, skinUrl: picked.dataUrl, variant } : a
-    );
-    saveStore();
-    return {
-      profile: {
-        skins: [{ id: 'uploaded', state: 'ACTIVE', url: picked.dataUrl, variant: variant.toUpperCase() }],
-        capes: CAPES.map((c) => ({ ...c, state: c.id === store.activeCapeId ? 'ACTIVE' : 'INACTIVE' }))
-      },
-      state: getFullState()
-    };
+  uploadSkin: async () => {
+    throw new Error('Uploading skin files is disabled in the temporary browser demo. Try the Saved Locker presets!');
   },
 
   setCape: async ({ accountId, capeId }) => {
@@ -1064,18 +972,8 @@ window.glaunch = {
 
   fetchTexture: async () => '',
 
-  saveSkinToLocker: async ({ name = '', variant = 'classic' } = {}) => {
-    const picked = await pickLocalFile('image/png');
-    if (!picked?.dataUrl) return null;
-    store.config.savedSkins.unshift({
-      id: `skin-${Date.now().toString(36)}`,
-      name: (name || picked.name.replace(/\.png$/i, '') || 'Custom Skin').slice(0, 28),
-      variant,
-      dataUrl: picked.dataUrl,
-      createdAt: new Date().toISOString()
-    });
-    saveStore();
-    return getFullState();
+  saveSkinToLocker: async () => {
+    throw new Error('Uploading skin files is disabled in the temporary browser demo.');
   },
 
   uploadSavedSkin: async ({ accountId, skinId }) => {

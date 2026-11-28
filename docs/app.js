@@ -173,7 +173,7 @@ function setShowcaseMode(mode) {
   if (isDemo) {
     titleEl.textContent = 'Live GLaunch v1.1.2 — Interactive Browser Demo';
     descEl.textContent =
-      'Try the real launcher UI right here — browse Modrinth mods, switch loaders, tweak RGB/surfaces in Settings, or spin the 3D skin locker.';
+      'Temporary sandbox (resets on refresh, file uploads disabled) — browse Modrinth, switch loaders, tweak themes in Settings, or test the 3D skin viewer.';
     tabBtns.forEach((b) => {
       if (b.dataset.screen) {
         b.classList.remove('active');
@@ -213,7 +213,7 @@ if (demoResetBtn) {
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch_web_demo_v1');
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch:appearance:v1');
     } catch {}
-    if (demoIframe) demoIframe.src = './demo/index.html?v=112-1&r=' + Date.now();
+    if (demoIframe) demoIframe.src = './demo/index.html?v=112-2&r=' + Date.now();
     setShowcaseMode('demo');
     showToast('Interactive demo state reset');
   });
