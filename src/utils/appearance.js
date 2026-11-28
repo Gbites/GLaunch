@@ -3,16 +3,22 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 const STORAGE_KEY = 'glaunch:appearance:v1';
 
 export const DEFAULT_APPEARANCE = {
-  colorMode: 'monochrome', // 'monochrome' | 'custom' | 'rgb'
-  rgb: { r: 250, g: 250, b: 250 },
+  colorMode: 'custom', // 'monochrome' | 'custom' | 'rgb'
+  rgb: { r: 227, g: 2, b: 0 },
   rgbSpeed: 1.0,
   listStyle: 'compact', // 'compact' | 'card' | 'expanded' | 'grid'
   uiScale: 1.0, // 0.9 | 1.0 | 1.1
   surfaceTheme: 'oled', // 'oled' | 'graphite' | 'grid'
+  backdropPreset: 'aurora', // 'aurora' | 'voxel' | 'midnight' | 'grid' | 'graphite' | 'oled' | 'custom'
+  customBgUrl: '',
+  backdropDim: 62, // 25..92 (%)
+  backdropBlur: 0, // 0..18 (px)
   cornerStyle: 'default', // 'sharp' | 'default' | 'soft'
   accentGlow: 'subtle', // 'off' | 'subtle' | 'vibrant'
   reducedMotion: false
 };
+
+const VALID_BACKDROPS = ['aurora', 'voxel', 'midnight', 'grid', 'graphite', 'oled', 'custom'];
 
 export function encodeThemeString(app) {
   const mode = app?.colorMode || 'monochrome';
@@ -122,7 +128,8 @@ function loadSavedAppearance() {
       ...DEFAULT_APPEARANCE,
       colorMode: 'custom',
       rgb: { r: 227, g: 2, b: 0 },
-      accentGlow: 'vibrant'
+      accentGlow: 'vibrant',
+      backdropPreset: 'aurora'
     };
   }
   try {
@@ -136,17 +143,39 @@ function loadSavedAppearance() {
       ? parsed.colorMode
       : DEFAULT_APPEARANCE.colorMode;
     const rgb = {
-      r: clampByte(parsed.rgb?.r ?? 250),
-      g: clampByte(parsed.rgb?.g ?? 250),
-      b: clampByte(parsed.rgb?.b ?? 250)
+      r: clampByte(parsed.rgb?.r ?? 227),
+      g: clampByte(parsed.rgb?.g ?? 2),
+      b: clampByte(parsed.rgb?.b ?? 0)
     };
     const rgbSpeed = Math.max(0.2, Math.min(4.0, Number(parsed.rgbSpeed) || 1.0));
     const uiScale = [0.9, 1.0, 1.1].includes(Number(parsed.uiScale)) ? Number(parsed.uiScale) : 1.0;
     const surfaceTheme = ['oled', 'graphite', 'grid'].includes(parsed.surfaceTheme) ? parsed.surfaceTheme : 'oled';
+    const backdropPreset = VALID_BACKDROPS.includes(parsed.backdropPreset)
+      ? parsed.backdropPreset
+      : surfaceTheme !== 'oled'
+        ? surfaceTheme
+        : DEFAULT_APPEARANCE.backdropPreset;
+    const customBgUrl = typeof parsed.customBgUrl === 'string' && /^data:image\//i.test(parsed.customBgUrl) ? parsed.customBgUrl : '';
+    const backdropDim = Math.max(25, Math.min(92, Number(parsed.backdropDim ?? DEFAULT_APPEARANCE.backdropDim)));
+    const backdropBlur = Math.max(0, Math.min(18, Number(parsed.backdropBlur ?? DEFAULT_APPEARANCE.backdropBlur)));
     const cornerStyle = ['sharp', 'default', 'soft'].includes(parsed.cornerStyle) ? parsed.cornerStyle : 'default';
     const accentGlow = ['off', 'subtle', 'vibrant'].includes(parsed.accentGlow) ? parsed.accentGlow : 'subtle';
     const reducedMotion = Boolean(parsed.reducedMotion);
-    return { colorMode, rgb, rgbSpeed, listStyle, uiScale, surfaceTheme, cornerStyle, accentGlow, reducedMotion };
+    return {
+      colorMode,
+      rgb,
+      rgbSpeed,
+      listStyle,
+      uiScale,
+      surfaceTheme,
+      backdropPreset: backdropPreset === 'custom' && !customBgUrl ? 'aurora' : backdropPreset,
+      customBgUrl,
+      backdropDim,
+      backdropBlur,
+      cornerStyle,
+      accentGlow,
+      reducedMotion
+    };
   } catch {
     return DEFAULT_APPEARANCE;
   }
@@ -178,11 +207,13 @@ export function AppearanceProvider({ children }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.surface = appearance.surfaceTheme || 'oled';
+    root.dataset.backdrop = appearance.backdropPreset || 'aurora';
+    root.dataset.hasBg = (appearance.backdropPreset || 'aurora') !== 'oled' ? 'true' : 'false';
     root.dataset.corners = appearance.cornerStyle || 'default';
     root.dataset.reducedMotion = appearance.reducedMotion ? 'true' : 'false';
     const glowMap = { off: '0', subtle: '0.25', vibrant: '0.52' };
     root.style.setProperty('--glow-alpha', glowMap[appearance.accentGlow] || '0.25');
-  }, [appearance.surfaceTheme, appearance.cornerStyle, appearance.accentGlow, appearance.reducedMotion]);
+  }, [appearance.surfaceTheme, appearance.backdropPreset, appearance.cornerStyle, appearance.accentGlow, appearance.reducedMotion]);
 
   useEffect(() => {
     if (appearance.colorMode === 'monochrome') {

@@ -114,8 +114,8 @@ input[type='range'].swiss-slider:active::-webkit-slider-thumb {
 /* Keyframes */
 @keyframes viewEnter {
   from {
-    opacity: 0;
-    transform: translateY(7px);
+    opacity: 0.92;
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -293,28 +293,39 @@ input[type='range'].swiss-slider:active::-webkit-slider-thumb {
   box-shadow: 0 0 24px rgba(var(--accent-rgb), var(--glow-alpha, 0.25));
 }
 
+/* Glassy backdrop integration when a custom or preset wallpaper is active */
+html[data-has-bg='true'] header.drag-region {
+  background-color: rgba(9, 9, 11, 0.72) !important;
+  backdrop-filter: blur(10px);
+}
+
+html[data-has-bg='true'] aside {
+  background-color: rgba(17, 17, 19, 0.72) !important;
+  backdrop-filter: blur(10px);
+}
+
+html[data-has-bg='true'] main .bg-\[\#111113\] {
+  background-color: rgba(17, 17, 19, 0.78) !important;
+  backdrop-filter: blur(8px);
+}
+
+html[data-has-bg='true'] main .bg-\[\#09090B\] {
+  background-color: rgba(9, 9, 11, 0.68) !important;
+}
+
 /* Custom Surface Themes & Structural Presets (Zero-JS CSS variables) */
-html[data-surface='graphite'] body,
-html[data-surface='graphite'] main {
+html[data-surface='graphite'][data-backdrop='oled'] body,
+html[data-surface='graphite'][data-backdrop='oled'] main {
   background-color: #0e1015 !important;
 }
 
-html[data-surface='grid'] main {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-html[data-corners='sharp'] * {
-  --ui-rad: 2px;
-}
-html[data-corners='sharp'] [class*='rounded-['] {
+html[data-corners='sharp'] [class*='rounded-[']:not(.rounded-full) {
   border-radius: 2px !important;
 }
-html[data-corners='soft'] [class*='rounded-\[4px\]'],
-html[data-corners='soft'] [class*='rounded-\[5px\]'],
-html[data-corners='soft'] [class*='rounded-\[6px\]'] {
+html[data-corners='soft'] [class*='rounded-[3px]'],
+html[data-corners='soft'] [class*='rounded-[4px]'],
+html[data-corners='soft'] [class*='rounded-[5px]'],
+html[data-corners='soft'] [class*='rounded-[6px]'] {
   border-radius: 10px !important;
 }
 

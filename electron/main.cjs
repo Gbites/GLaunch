@@ -470,6 +470,31 @@ app.whenReady().then(() => {
     return `data:image/png;base64,${resized.toPNG().toString('base64')}`;
   });
 
+  ipcMain.handle('launcher:pickBackgroundImage', async () => {
+    const pick = await dialog.showOpenDialog(mainWindow, {
+      title: 'Select Launcher Background Image',
+      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }],
+      properties: ['openFile']
+    });
+    if (pick.canceled || pick.filePaths.length === 0) return null;
+
+    const img = nativeImage.createFromPath(pick.filePaths[0]);
+    if (img.isEmpty()) {
+      throw new Error('Could not read the selected background image.');
+    }
+    const sz = img.getSize();
+    const scale = Math.min(1440 / Math.max(1, sz.width), 900 / Math.max(1, sz.height), 1);
+    const resized =
+      scale < 1
+        ? img.resize({
+            width: Math.max(1, Math.round(sz.width * scale)),
+            height: Math.max(1, Math.round(sz.height * scale)),
+            quality: 'good'
+          })
+        : img;
+    return `data:image/jpeg;base64,${resized.toJPEG(86).toString('base64')}`;
+  });
+
   ipcMain.handle('instances:update', async (_, { id, patch }) => {
     const config = configStore.get();
     const nextInstances = (config.instances || []).map((inst) =>

@@ -682,8 +682,8 @@ window.glaunch = {
   },
 
   checkAppUpdate: async () => ({
-    currentVersion: '1.1.2',
-    latestVersion: '1.1.2',
+    currentVersion: '2.0.0',
+    latestVersion: '2.0.0',
     hasUpdate: false,
     upToDate: true,
     releaseUrl: 'https://github.com/Gbites/GLaunch/releases/latest',
@@ -694,6 +694,9 @@ window.glaunch = {
     launched: false,
     message: 'In-app installer is available in the desktop Windows app.'
   }),
+  pickBackgroundImage: async () => {
+    throw new Error('Uploading custom wallpaper files is disabled in the temporary browser demo. Try the built-in background presets!');
+  },
 
   openExternal: async (url) => {
     if (/^https?:\/\//i.test(url || '')) window.open(url, '_blank', 'noopener');

@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import { FolderOpen, RefreshCw, Plus, Download, List, Rows3, Maximize2, LayoutGrid } from 'lucide-react';
-import { useAppearance } from '../utils/appearance';
-import { LIST_STYLE_PRESETS } from '../utils/listLayout';
-import ColorPickerPanel from './ColorPickerPanel';
-
-const LAYOUT_ICON_MAP = {
-  compact: List,
-  card: Rows3,
-  expanded: Maximize2,
-  grid: LayoutGrid
-};
+import { FolderOpen, RefreshCw, Plus, Download, Palette, ArrowRight } from 'lucide-react';
 
 const MOJANG_RUNTIMES = [
   { major: 8, component: 'jre-legacy', label: 'Java 8 (1.8.9 / Forge)' },
@@ -34,12 +24,11 @@ export default function SettingsView({
   onInstallJavaRuntime,
   onPickDirectory,
   onOpenFolder,
-  onCreateShortcut
+  onCreateShortcut,
+  onOpenCustomize
 }) {
   const [installingComp, setInstallingComp] = useState('');
   const [shortcutNotice, setShortcutNotice] = useState('');
-  const { appearance, updateAppearance } = useAppearance();
-  const onUpdateAppearance = updateAppearance;
   const maxSliderRam = Math.min(16384, Math.max(4096, Math.floor(systemRamMb / 1024) * 1024));
 
   const handleInstallRuntime = async (comp) => {
@@ -64,162 +53,36 @@ export default function SettingsView({
             </h2>
           </div>
           <span className="font-mono text-[10.5px] tracking-[0.12em] text-zinc-500 uppercase">
-            GLaunch v{updateInfo?.currentVersion || '1.1.2'} · Made by Gbites
+            GLaunch v{updateInfo?.currentVersion || '2.0.0'} · Made by Gbites
           </span>
         </div>
 
-        {/* Appearance & Layout Customization */}
-        <section className="space-y-4">
-          <div className="font-mono text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
-            Appearance & Customization
+        {/* Visual Customization shortcut */}
+        {onOpenCustomize && (
+          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-[5px] accent-bg-soft border accent-border flex items-center justify-center shrink-0">
+                <Palette className="w-4 h-4 accent-text" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[13px] font-medium text-zinc-100">
+                  Backgrounds, Wallpapers &amp; Appearance
+                </div>
+                <div className="text-[11.5px] text-zinc-500 truncate">
+                  Moved to the dedicated Customize Studio tab in the left navigation bar
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenCustomize}
+              className="px-3.5 py-2 rounded-[4px] border border-white/[0.1] hover:border-white/[0.22] text-xs font-medium text-zinc-100 flex items-center gap-1.5 shrink-0"
+            >
+              <span>Customize</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-
-          <ColorPickerPanel appearance={appearance} onUpdate={updateAppearance} />
-
-          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] space-y-3">
-            <div>
-              <div className="text-[13px] font-medium text-zinc-100">List Layout & Style</div>
-              <div className="text-[11.5px] text-zinc-500">
-                Choose how versions and Modrinth items are arranged across lists
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {LIST_STYLE_PRESETS.map((preset) => {
-                const active = appearance.listStyle === preset.id;
-                const Icon = LAYOUT_ICON_MAP[preset.id] || List;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => updateAppearance({ listStyle: preset.id })}
-                    className={`p-3 rounded-[5px] border text-left space-y-1.5 transition-colors ${active
-                      ? 'accent-border accent-bg-soft'
-                      : 'bg-[#09090B] border-white/[0.08] hover:border-white/20'
-                      }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <Icon className={`w-4 h-4 ${active ? 'accent-text' : 'text-zinc-400'}`} />
-                      {active && (
-                        <span className="w-1.5 h-1.5 rounded-full accent-bar" />
-                      )}
-                    </div>
-                    <div className="text-[12px] font-medium text-zinc-100">{preset.label}</div>
-                    <div className="text-[10.5px] text-zinc-500 leading-snug">
-                      {preset.description}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[12.5px] font-medium text-zinc-100">UI Scale</div>
-                <div className="text-[11px] text-zinc-500">
-                  Adjust crisp Chromium window zoom density
-                </div>
-              </div>
-              <div className="flex items-center gap-1 bg-[#09090B] p-1 rounded-[4px] border border-white/[0.08]">
-                {[
-                  { value: 0.9, label: '90%' },
-                  { value: 1.0, label: '100%' },
-                  { value: 1.1, label: '110%' }
-                ].map((opt) => (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    onClick={() => onUpdateAppearance?.({ uiScale: opt.value })}
-                    className={`px-2.5 py-1 rounded-[3px] font-mono text-[11px] font-medium transition-colors ${(appearance.uiScale || 1.0) === opt.value
-                      ? 'accent-bg'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                      }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {[
-              {
-                title: 'Surface Backdrop',
-                sub: 'Adjust launcher dark surface style or hairline grid',
-                key: 'surfaceTheme',
-                options: [
-                  { id: 'oled', label: 'OLED' },
-                  { id: 'graphite', label: 'Graphite' },
-                  { id: 'grid', label: 'Tech Grid' }
-                ]
-              },
-              {
-                title: 'Corner Radius',
-                sub: 'Choose card & control edge geometry',
-                key: 'cornerStyle',
-                options: [
-                  { id: 'sharp', label: 'Sharp' },
-                  { id: 'default', label: 'Balanced' },
-                  { id: 'soft', label: 'Soft' }
-                ]
-              },
-              {
-                title: 'Accent Glow',
-                sub: 'Adjust hover glow intensity around accent actions',
-                key: 'accentGlow',
-                options: [
-                  { id: 'off', label: 'Off' },
-                  { id: 'subtle', label: 'Subtle' },
-                  { id: 'vibrant', label: 'Vibrant' }
-                ]
-              }
-            ].map((group) => (
-              <div key={group.key} className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-[12.5px] font-medium text-zinc-100">{group.title}</div>
-                  <div className="text-[11px] text-zinc-500">{group.sub}</div>
-                </div>
-                <div className="flex items-center gap-1 bg-[#09090B] p-1 rounded-[4px] border border-white/[0.08]">
-                  {group.options.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => onUpdateAppearance?.({ [group.key]: opt.id })}
-                      className={`px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors ${(appearance[group.key] || group.options[0].id) === opt.id
-                        ? 'accent-bg font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                        }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[12.5px] font-medium text-zinc-100">Minimal Motion (Low RAM)</div>
-                <div className="text-[11px] text-zinc-500">
-                  Disables UI transitions &amp; click ripple effects for instant response
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={Boolean(appearance.reducedMotion)}
-                onClick={() => onUpdateAppearance?.({ reducedMotion: !appearance.reducedMotion })}
-                className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${appearance.reducedMotion ? 'accent-bg' : 'bg-zinc-800'
-                  }`}
-              >
-                <span
-                  style={{ backgroundColor: appearance.reducedMotion ? 'var(--accent-fg)' : undefined }}
-                  className={`w-4 h-4 rounded-full transition-transform ${appearance.reducedMotion ? 'translate-x-5' : 'bg-zinc-500 translate-x-0'
-                    }`}
-                />
-              </button>
-            </div>
-          </div>
-        </section>
+        )}
 
         {/* Memory & JVM */}
         <section className="space-y-4">
@@ -526,7 +389,7 @@ export default function SettingsView({
                 <div className="text-[13px] font-medium text-zinc-100">
                   {updateInfo?.hasUpdate
                     ? `Update Available: v${updateInfo.latestVersion}`
-                    : `GLaunch v${updateInfo?.currentVersion || '1.1.2'}`}
+                    : `GLaunch v${updateInfo?.currentVersion || '2.0.0'}`}
                 </div>
                 <div className="text-[11.5px] text-zinc-500">
                   {installingUpdate && progress?.stage === 'update'
@@ -538,7 +401,7 @@ export default function SettingsView({
                       : updateInfo?.error
                         ? 'Could not reach GitHub Releases right now.'
                         : updateInfo?.checkedManually
-                          ? `Up to date — running latest release (v${updateInfo.currentVersion || '1.1.2'}).`
+                          ? `Up to date — running latest release (v${updateInfo.currentVersion || '2.0.0'}).`
                           : 'Checks github.com/Gbites/GLaunch and installs updates in 1 click.'}
                 </div>
               </div>

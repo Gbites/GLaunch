@@ -11,17 +11,17 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ---
 
-## What's New in v1.1.0 – v1.1.2
+## What's New in v2.0.0
 
-1. **Multi-Loader Installers (5 Loaders)**: Directly install **Vanilla**, **Fabric**, **Quilt**, **NeoForge** (stable-prioritized), and **Forge** from **Versions -> Install New**.
-2. **1-Click FPS Boost Pack**: Auto-installs `Sodium`, `Lithium`, `FerriteCore`, `EntityCulling`, and `ModMenu` (or NeoForge/Forge equivalents) when creating an instance.
-3. **Expanded Instance Content Drawer**: Manage **Mods**, **Shaders**, **Resource Packs**, **Worlds** (with 1-click `.zip` backups), and **Screenshots** gallery inline in **Play**.
-4. **Session Playtime Telemetry**: Automatically tracks hours and minutes played per version and isolated instance.
-5. **Tray Mode (`lowest RAM`)**: Unloads the Electron renderer window while Minecraft is running and restores cleanly from the Windows tray or on game exit.
-6. **3D Skin Viewer & Saved Locker**: Pure-CSS interactive **3D drag-to-rotate** player & cape preview alongside Front/Back views plus a local **Saved Skins Locker**.
-7. **Console Log Filters & Support Bundle**: Filter live logs by **All / Errors / Warn** or keyword search, and copy an anonymized 1-click **Debug Report** for bug reports or Discord support (`gbite`).
-8. **In-App One-Click Self-Updater**: Title bar update pill and Settings updater stream-download `Setup.exe` cleanly from GitHub Releases (with live progress bar) and launch the installer directly from inside GLaunch.
-9. **Deeper UI Customizations & Lower Idle RAM (`~100 MB`, down from `~300 MB`)**: Customize **Surface Backdrops** (`OLED / Graphite / Tech Grid`), **Corner Radius** (`Sharp / Balanced / Soft`), **Accent Glow** (`Off / Subtle / Vibrant`), **Minimal Motion (Low RAM)**, **UI Scale (`90%–110%`)**, and **Shareable `GLAUNCH:...` Theme Codes** — paired with route-level `React.lazy` splitting, deferred main-process module loading, and post-paint cache trimming.
+1. **Dedicated Customize Studio Tab & Custom Photo Wallpapers**: Moved all visual styling out of Settings into a dedicated **Customize** tab in the left navigation bar — complete with **Aurora Aura**, **Voxel Dusk**, **Midnight Peak**, **Tech Grid**, **Graphite**, and **Pure OLED** presets, a native **Put Custom Photo** image picker (automatically resized to a crisp low-RAM `1440px` JPEG on desktop), configurable **Darkness Overlay** (`25%–92%`) & **Backdrop Blur** (`0px–18px`), translucent glass headers/cards, plus **Sharp / Balanced / Soft** corners (bug-fixed!), **Accent Glow**, **UI Scale**, and **Shareable `GLAUNCH:...` Theme Codes**.
+2. **Multi-Loader Installers (5 Loaders)**: Directly install **Vanilla**, **Fabric**, **Quilt**, **NeoForge** (stable-prioritized), and **Forge** from **Versions -> Install New**.
+3. **1-Click FPS Boost Pack**: Auto-installs `Sodium`, `Lithium`, `FerriteCore`, `EntityCulling`, and `ModMenu` (or NeoForge/Forge equivalents) when creating an instance.
+4. **Expanded Instance Content Drawer**: Manage **Mods**, **Shaders**, **Resource Packs**, **Worlds** (with 1-click `.zip` backups), and **Screenshots** gallery inline in **Play**.
+5. **Session Playtime Telemetry**: Automatically tracks hours and minutes played per version and isolated instance.
+6. **Tray Mode (`lowest RAM`)**: Unloads the Electron renderer window while Minecraft is running and restores cleanly from the Windows tray or on game exit.
+7. **3D Skin Viewer & Saved Locker**: Pure-CSS interactive **3D drag-to-rotate** player & cape preview alongside Front/Back views plus a local **Saved Skins Locker**.
+8. **Console Log Filters & Support Bundle**: Filter live logs by **All / Errors / Warn** or keyword search, and copy an anonymized 1-click **Debug Report** for bug reports or Discord support (`gbite`).
+9. **In-App One-Click Self-Updater & Temporary Live Web Demo**: Title bar update pill and Settings updater stream-download `Setup.exe` cleanly from GitHub Releases (with live progress bar) and launch the installer directly from inside GLaunch, while keeping idle memory around **`~100 MB`** (down from **`~300 MB`**). Plus an interactive, zero-persistence, file-upload-disabled **Live Web Demo** right on [gbites.github.io/GLaunch](https://gbites.github.io/GLaunch/)!
 
 ---
 

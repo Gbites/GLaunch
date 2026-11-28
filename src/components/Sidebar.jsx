@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Layers, Package, Settings, ChevronUp, Plus, Trash2, Check } from 'lucide-react';
+import { Play, Layers, Package, Palette, Settings, ChevronUp, Plus, Trash2, Check } from 'lucide-react';
 import PlayerAvatar from './PlayerAvatar';
 import InstanceIcon from './InstanceIcon';
 
@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { id: 'play', label: 'Play', icon: Play },
   { id: 'versions', label: 'Versions', icon: Layers },
   { id: 'mods', label: 'Mods', icon: Package },
+  { id: 'customize', label: 'Customize', icon: Palette },
   { id: 'settings', label: 'Settings', icon: Settings }
 ];
 

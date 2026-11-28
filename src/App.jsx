@@ -3,11 +3,13 @@ import TitleBar from './components/TitleBar';
 import Sidebar from './components/Sidebar';
 import PlayView from './components/PlayView';
 import ClickPulse from './components/ClickPulse';
+import BackdropLayer from './components/BackdropLayer';
 import { clearTextureCache } from './utils/textureLoader';
 import { useAppearance } from './utils/appearance';
 
 const VersionsView = lazy(() => import('./components/VersionsView'));
 const ModsView = lazy(() => import('./components/ModsView'));
+const CustomizeView = lazy(() => import('./components/CustomizeView'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
 const ConsoleDrawer = lazy(() => import('./components/ConsoleDrawer'));
 const SkinModal = lazy(() => import('./components/SkinModal'));
@@ -154,7 +156,7 @@ export default function App() {
     } catch { }
     return [
       `=== GLaunch Support Bundle ===`,
-      `App Version: v${updateInfo?.currentVersion || '1.1.0'}`,
+      `App Version: v${updateInfo?.currentVersion || '2.0.0'}`,
       `Profile: ${inst?.name || ver?.name || 'None'} (${inst ? 'Instance' : 'Version'})`,
       `Minecraft: ${inst?.mcVersion || ver?.mcVersion || '?'} | Loader: ${inst?.loader || ver?.loader || '?'}`,
       `RAM: ${inst?.ramMb || state?.config?.ramMb || 4096} MB | System RAM: ${state?.systemRamMb || '?'} MB`,
@@ -297,50 +299,52 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#09090B] text-[#FAFAFA] border border-white/[0.08] overflow-hidden">
-      {!appearance.reducedMotion && <ClickPulse />}
-      <TitleBar
-        status={status}
-        isMaximized={isMaximized}
-        updateInfo={updateInfo}
-        onOpenUpdate={() => setActiveTab('settings')}
-        onToggleMaximize={async () => {
-          const max = await window.glaunch.maximize();
-          setIsMaximized(max);
-        }}
-      />
-
-      {errorBanner && (
-        <div className="px-4 py-2 bg-red-500/10 border-b border-red-500/30 flex items-center justify-between text-xs text-red-300 shrink-0">
-          <span className="truncate">{errorBanner}</span>
-          <button
-            type="button"
-            onClick={() => setErrorBanner('')}
-            className="ml-4 font-mono text-[10px] uppercase tracking-wider text-red-400 hover:text-red-200"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      <div className="flex-1 flex min-h-0">
-        <Sidebar
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          config={state.config}
-          instances={state.instances}
-          versions={state.versions}
-          authLoading={authLoading}
-          onSelectVersion={(id) => updateConfig({ selectedVersionId: id })}
-          onLoginMicrosoft={handleLoginMicrosoft}
-          onSwitchAccount={handleSwitchAccount}
-          onAddOfflineAccount={handleAddOfflineAccount}
-          onRemoveAccount={handleRemoveAccount}
-          onOpenSkinModal={(acc) => setSkinAccount(acc)}
+    <div className="relative h-screen w-screen flex flex-col bg-[#09090B] text-[#FAFAFA] border border-white/[0.08] overflow-hidden">
+      <BackdropLayer appearance={appearance} />
+      <div className="relative z-10 flex-1 flex flex-col min-h-0">
+        {!appearance.reducedMotion && <ClickPulse />}
+        <TitleBar
+          status={status}
+          isMaximized={isMaximized}
+          updateInfo={updateInfo}
+          onOpenUpdate={() => setActiveTab('settings')}
+          onToggleMaximize={async () => {
+            const max = await window.glaunch.maximize();
+            setIsMaximized(max);
+          }}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 bg-[#09090B]">
-          <div key={activeTab} className="flex-1 flex flex-col min-h-0 animate-view-enter">
+        {errorBanner && (
+          <div className="px-4 py-2 bg-red-500/10 border-b border-red-500/30 flex items-center justify-between text-xs text-red-300 shrink-0">
+            <span className="truncate">{errorBanner}</span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner('')}
+              className="ml-4 font-mono text-[10px] uppercase tracking-wider text-red-400 hover:text-red-200"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <div className="flex-1 flex min-h-0">
+          <Sidebar
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            config={state.config}
+            instances={state.instances}
+            versions={state.versions}
+            authLoading={authLoading}
+            onSelectVersion={(id) => updateConfig({ selectedVersionId: id })}
+            onLoginMicrosoft={handleLoginMicrosoft}
+            onSwitchAccount={handleSwitchAccount}
+            onAddOfflineAccount={handleAddOfflineAccount}
+            onRemoveAccount={handleRemoveAccount}
+            onOpenSkinModal={(acc) => setSkinAccount(acc)}
+          />
+
+          <main className="flex-1 flex flex-col min-w-0 bg-transparent">
+            <div key={activeTab} className="flex-1 flex flex-col min-h-0 animate-view-enter">
             {activeTab === 'play' && (
               <PlayView
                 config={state.config}
@@ -416,6 +420,8 @@ export default function App() {
                   />
                 )}
 
+                {activeTab === 'customize' && <CustomizeView />}
+
                 {activeTab === 'settings' && (
                   <SettingsView
                     config={state.config}
@@ -451,6 +457,7 @@ export default function App() {
                     onPickDirectory={(def) => window.glaunch.pickDirectory(def)}
                     onOpenFolder={(p) => window.glaunch.openFolder(p)}
                     onCreateShortcut={(loc) => window.glaunch.createShortcut(loc)}
+                    onOpenCustomize={() => setActiveTab('customize')}
                   />
                 )}
               </Suspense>
@@ -484,6 +491,7 @@ export default function App() {
           />
         </Suspense>
       )}
+      </div>
     </div>
   );
 }
