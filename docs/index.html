@@ -12,12 +12,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <!-- Fixed Living Background Layers -->
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
     <div id="click-pulses" aria-hidden="true"></div>
 
     <!-- Top Navigation -->
@@ -34,6 +42,7 @@
           <a href="#gallery">Screenshots</a>
           <a href="#performance">Performance</a>
           <a href="#download">Download</a>
+          <a href="#contact">Support</a>
         </nav>
 
         <div class="nav-actions">
@@ -63,16 +72,22 @@
       <!-- Hero Section -->
       <section class="hero">
         <div class="container">
-          <div class="hero-copy">
-            <div class="eyebrow">THE NEW GLAUNCH · OPEN SOURCE · MADE BY GBITES</div>
-            <h1>Launch Minecraft,<br />stripped of the bloat.</h1>
+          <div class="hero-copy hero-stagger">
+            <div class="hero-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>THE NEW GLAUNCH · V1.0.0 RELEASE · MADE BY GBITES</span>
+            </div>
+            <h1>
+              Launch Minecraft,<br />
+              <span class="gradient-text">stripped of the bloat.</span>
+            </h1>
             <p class="lead">
               A lightweight Swiss-minimalist launcher engineered for low RAM usage, isolated
               per-instance mod lists with custom block icons, Modrinth mods &amp; modpacks,
               Microsoft login with skin &amp; cape previews, and real-time RGB customization.
             </p>
             <div class="hero-cta">
-              <a href="#download" class="btn btn-accent">
+              <a href="#download" class="btn btn-accent btn-glow">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
@@ -91,9 +106,15 @@
                 </svg>
                 GitHub Source
               </a>
+              <button type="button" class="btn btn-ghost discord-quick-btn" data-copy-discord>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
+                </svg>
+                <span>Discord: <strong>gbite</strong></span>
+              </button>
             </div>
 
-            <div class="stat-strip">
+            <div class="stat-strip spotlight-card">
               <div class="stat-item">
                 <span class="stat-value">148.6 MB</span>
                 <span class="stat-label">Idle Private RAM</span>
@@ -105,63 +126,100 @@
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
+                <span class="stat-value">73% Lighter</span>
+                <span class="stat-label">Memory Optimized</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
                 <span class="stat-value">MIT License</span>
                 <span class="stat-label">100% Open Source</span>
               </div>
             </div>
           </div>
 
-          <!-- Interactive App Preview Stage -->
-          <div class="showcase-shell">
-            <div class="showcase-tabs" role="tablist" aria-label="Launcher views">
-              <button type="button" class="tab-btn active" data-screen="play" role="tab" aria-selected="true">
-                Play &amp; Instances
-              </button>
-              <button type="button" class="tab-btn" data-screen="mods" role="tab" aria-selected="false">
-                Modrinth Hub
-              </button>
-              <button type="button" class="tab-btn" data-screen="versions" role="tab" aria-selected="false">
-                Versions &amp; Loaders
-              </button>
-              <button type="button" class="tab-btn" data-screen="settings" role="tab" aria-selected="false">
-                RGB &amp; Layout
-              </button>
-              <button type="button" class="tab-btn" data-screen="skins" role="tab" aria-selected="false">
-                Skins &amp; Capes
-              </button>
-            </div>
-
-            <div class="showcase-stage">
-              <img
-                id="showcase-img"
-                src="./assets/screen-play.png"
-                alt="GLaunch Play screen with Crimson accent theme, block icon, Quick-Play, and Mods button"
-              />
-              <button type="button" id="zoom-btn" class="zoom-pill" title="Expand screenshot">
-                Expand View
-              </button>
-            </div>
-
-            <div class="showcase-caption-bar">
-              <div>
-                <span id="showcase-title" class="caption-title">Play &amp; Isolated Instances</span>
-                <span id="showcase-desc" class="caption-desc">
-                  Direct Quick-Play launch targets, live per-instance Mods count, custom block icons, and instant Java/RAM specs.
-                </span>
+          <!-- Interactive 3D Tilt App Preview Stage -->
+          <div class="showcase-perspective">
+            <div id="showcase-shell" class="showcase-shell spotlight-card">
+              <div class="showcase-tabs" role="tablist" aria-label="Launcher views">
+                <button type="button" class="tab-btn active" data-screen="play" role="tab" aria-selected="true">
+                  Play &amp; Instances
+                </button>
+                <button type="button" class="tab-btn" data-screen="mods" role="tab" aria-selected="false">
+                  Modrinth Hub
+                </button>
+                <button type="button" class="tab-btn" data-screen="versions" role="tab" aria-selected="false">
+                  Versions &amp; Loaders
+                </button>
+                <button type="button" class="tab-btn" data-screen="settings" role="tab" aria-selected="false">
+                  RGB &amp; Layout
+                </button>
+                <button type="button" class="tab-btn" data-screen="skins" role="tab" aria-selected="false">
+                  Skins &amp; Capes
+                </button>
               </div>
-              <div class="stage-arrows">
-                <button type="button" id="prev-screen" class="icon-btn" aria-label="Previous screenshot">&#8592;</button>
-                <button type="button" id="next-screen" class="icon-btn" aria-label="Next screenshot">&#8594;</button>
+
+              <div class="showcase-stage">
+                <img
+                  id="showcase-img"
+                  src="./assets/screen-play.png"
+                  alt="GLaunch Play screen with Crimson accent theme, block icon, Quick-Play, and Mods button"
+                />
+                <button type="button" id="zoom-btn" class="zoom-pill" title="Expand screenshot">
+                  Expand View
+                </button>
+              </div>
+
+              <div class="showcase-caption-bar">
+                <div>
+                  <span id="showcase-title" class="caption-title">Play &amp; Isolated Instances</span>
+                  <span id="showcase-desc" class="caption-desc">
+                    Custom Minecraft block icons, direct Quick-Play worlds &amp; servers, live per-instance Mods count, and hardware telemetry.
+                  </span>
+                </div>
+                <div class="stage-arrows">
+                  <button type="button" id="prev-screen" class="icon-btn" aria-label="Previous screenshot">&#8592;</button>
+                  <button type="button" id="next-screen" class="icon-btn" aria-label="Next screenshot">&#8594;</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- Smooth Kinetic Feature Ticker -->
+      <div class="marquee-wrap border-top" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-items">
+            <span>ISOLATED INSTANCES</span><i>·</i>
+            <span>PER-INSTANCE MOD LISTS</span><i>·</i>
+            <span>CUSTOM BLOCK ICONS</span><i>·</i>
+            <span>MODRINTH HUB</span><i>·</i>
+            <span>MICROSOFT XBOX AUTH</span><i>·</i>
+            <span>SKIN &amp; CAPE STUDIO</span><i>·</i>
+            <span>DYNAMIC RGB CYCLE</span><i>·</i>
+            <span>AUTO JAVA INSTALLER</span><i>·</i>
+            <span>NBT QUICK-PLAY</span><i>·</i>
+            <span>SMART CRASH DIAGNOSIS</span><i>·</i>
+          </div>
+          <div class="marquee-items">
+            <span>ISOLATED INSTANCES</span><i>·</i>
+            <span>PER-INSTANCE MOD LISTS</span><i>·</i>
+            <span>CUSTOM BLOCK ICONS</span><i>·</i>
+            <span>MODRINTH HUB</span><i>·</i>
+            <span>MICROSOFT XBOX AUTH</span><i>·</i>
+            <span>SKIN &amp; CAPE STUDIO</span><i>·</i>
+            <span>DYNAMIC RGB CYCLE</span><i>·</i>
+            <span>AUTO JAVA INSTALLER</span><i>·</i>
+            <span>NBT QUICK-PLAY</span><i>·</i>
+            <span>SMART CRASH DIAGNOSIS</span><i>·</i>
+          </div>
+        </div>
+      </div>
+
       <!-- Features Bento Section -->
       <section id="features" class="section border-top">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <div class="eyebrow">CAPABILITIES</div>
             <h2>Everything you need. Nothing in the way.</h2>
             <p class="section-sub">
@@ -170,7 +228,7 @@
           </div>
 
           <div class="feature-grid">
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">ISOLATED PROFILES</div>
               <h3>Per-Instance Mod Lists &amp; Block Icons</h3>
               <p>
@@ -179,7 +237,7 @@
               </p>
             </article>
 
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">MODRINTH NATIVE</div>
               <h3>Mods, Shaders, Packs &amp; .mrpack</h3>
               <p>
@@ -187,7 +245,7 @@
               </p>
             </article>
 
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">AUTHENTICATION</div>
               <h3>Microsoft Xbox Live &amp; Offline Play</h3>
               <p>
@@ -195,7 +253,7 @@
               </p>
             </article>
 
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">COSMETICS</div>
               <h3>Skin &amp; Cape Preview Studio</h3>
               <p>
@@ -203,7 +261,7 @@
               </p>
             </article>
 
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">CUSTOMIZATION</div>
               <h3>Color Wheel, RGB Cycle &amp; List Layouts</h3>
               <p>
@@ -211,7 +269,7 @@
               </p>
             </article>
 
-            <article class="card">
+            <article class="card spotlight-card reveal">
               <div class="card-tag">SMART LAUNCHER</div>
               <h3>Auto Java, Quick-Play &amp; Crash Analysis</h3>
               <p>
@@ -225,16 +283,16 @@
       <!-- Full Screenshot Gallery Strip -->
       <section id="gallery" class="section border-top">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <div class="eyebrow">GALLERY</div>
             <h2>Real screenshots from GLaunch v1.0</h2>
             <p class="section-sub">Click any view to inspect it full-screen.</p>
           </div>
 
           <div class="gallery-grid">
-            <button type="button" class="gallery-card" data-open-screen="play">
+            <button type="button" class="gallery-card spotlight-card reveal" data-open-screen="play">
               <div class="gallery-thumb">
-                <img src="./assets/screen-play.png" alt="Play View" loading="lazy" />
+                <img src="./assets/screen-play.png" alt="Play View" />
               </div>
               <div class="gallery-meta">
                 <strong>Play &amp; Instances</strong>
@@ -242,9 +300,9 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card" data-open-screen="mods">
+            <button type="button" class="gallery-card spotlight-card reveal" data-open-screen="mods">
               <div class="gallery-thumb">
-                <img src="./assets/screen-mods.png" alt="Modrinth Hub View" loading="lazy" />
+                <img src="./assets/screen-mods.png" alt="Modrinth Hub View" />
               </div>
               <div class="gallery-meta">
                 <strong>Modrinth Hub</strong>
@@ -252,9 +310,9 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card" data-open-screen="versions">
+            <button type="button" class="gallery-card spotlight-card reveal" data-open-screen="versions">
               <div class="gallery-thumb">
-                <img src="./assets/screen-versions.png" alt="Versions and Loaders View" loading="lazy" />
+                <img src="./assets/screen-versions.png" alt="Versions and Loaders View" />
               </div>
               <div class="gallery-meta">
                 <strong>Versions &amp; Loaders</strong>
@@ -262,9 +320,9 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card" data-open-screen="settings">
+            <button type="button" class="gallery-card spotlight-card reveal" data-open-screen="settings">
               <div class="gallery-thumb">
-                <img src="./assets/screen-settings.png" alt="Appearance Settings" loading="lazy" />
+                <img src="./assets/screen-settings.png" alt="Appearance Settings" />
               </div>
               <div class="gallery-meta">
                 <strong>Appearance &amp; RGB Cycle</strong>
@@ -272,9 +330,9 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card" data-open-screen="skins">
+            <button type="button" class="gallery-card spotlight-card reveal" data-open-screen="skins">
               <div class="gallery-thumb thumb-centered">
-                <img src="./assets/screen-skins.png" alt="Skin and Capes Modal" loading="lazy" />
+                <img src="./assets/screen-skins.png" alt="Skin and Capes Modal" />
               </div>
               <div class="gallery-meta">
                 <strong>Skin &amp; Capes Modal</strong>
@@ -288,7 +346,7 @@
       <!-- Low-Memory Architecture Section -->
       <section id="performance" class="section border-top">
         <div class="container perf-layout">
-          <div class="perf-copy">
+          <div class="perf-copy reveal">
             <div class="eyebrow">ARCHITECTURE</div>
             <h2>Built to leave RAM for your game.</h2>
             <p class="section-sub">
@@ -302,7 +360,7 @@
             </ul>
           </div>
 
-          <div class="perf-panel">
+          <div class="perf-panel spotlight-card reveal" id="perf-panel">
             <div class="perf-panel-head">
               <span class="mono-label">MEASURED WINDOWS X64 FOOTPRINT</span>
               <span class="badge-accent">-72.7% PRIVATE RAM</span>
@@ -315,7 +373,7 @@
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="width: 49%"></div>
+                <div class="bar-after" style="--target-w: 49%"></div>
               </div>
             </div>
 
@@ -326,7 +384,7 @@
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="width: 27.3%"></div>
+                <div class="bar-after" style="--target-w: 27.3%"></div>
               </div>
             </div>
 
@@ -337,7 +395,7 @@
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="width: 16.8%"></div>
+                <div class="bar-after" style="--target-w: 16.8%"></div>
               </div>
             </div>
 
@@ -351,7 +409,7 @@
       <!-- Download & Build Section -->
       <section id="download" class="section border-top">
         <div class="container">
-          <div class="section-head">
+          <div class="section-head reveal">
             <div class="eyebrow">GET GLAUNCH V1.0.0</div>
             <h2>Ready in one click on Windows.</h2>
             <p class="section-sub">
@@ -360,7 +418,7 @@
           </div>
 
           <div class="download-grid">
-            <div class="card download-card">
+            <div class="card spotlight-card download-card reveal">
               <div class="card-tag">RECOMMENDED · INSTALLER</div>
               <h3>GLaunch Setup (.exe)</h3>
               <p>
@@ -370,13 +428,13 @@
                 href="https://github.com/Gbites/GLaunch/releases"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-accent"
+                class="btn btn-accent btn-glow"
               >
                 Download Setup.exe
               </a>
             </div>
 
-            <div class="card download-card">
+            <div class="card spotlight-card download-card reveal">
               <div class="card-tag">ZERO INSTALL · PORTABLE</div>
               <h3>GLaunch Portable (.exe)</h3>
               <p>
@@ -392,13 +450,56 @@
               </a>
             </div>
 
-            <div class="card download-card source-card">
+            <div class="card spotlight-card download-card source-card reveal">
               <div class="card-tag">BUILD FROM SOURCE</div>
               <h3>Run via Node.js 18+</h3>
               <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch.git
 cd GLaunch
 npm install &amp;&amp; npm start</code></pre>
               <button type="button" id="copy-cmd" class="btn btn-ghost">Copy Commands</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact & Support (Discord: gbite) -->
+      <section id="contact" class="section border-top">
+        <div class="container">
+          <div class="contact-card spotlight-card reveal">
+            <div class="contact-copy">
+              <div class="eyebrow">CONTACT &amp; SUPPORT</div>
+              <h2>Need help or want to get in touch?</h2>
+              <p class="section-sub">
+                Have a setup question, bug report, or feature idea for GLaunch? Reach out directly on Discord or open an issue on GitHub.
+              </p>
+            </div>
+
+            <div class="contact-actions">
+              <div class="discord-handle-box">
+                <div class="discord-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="discord-label">DISCORD HANDLE</span>
+                  <strong class="discord-user">gbite</strong>
+                </div>
+              </div>
+
+              <div class="contact-btns">
+                <button type="button" id="copy-discord-main" class="btn btn-accent btn-glow" data-copy-discord>
+                  Copy Discord: gbite
+                </button>
+                <a
+                  href="https://github.com/Gbites/GLaunch/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost"
+                >
+                  Open GitHub Issue
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -410,43 +511,31 @@ npm install &amp;&amp; npm start</code></pre>
       <div class="container footer-inner">
         <div class="footer-left">
           <img src="./assets/icon.png" alt="" class="footer-icon" />
-          <span><strong>GLAUNCH</strong> · Made by Gbites · MIT License</span>
+          <span><strong>GLAUNCH</strong> · Made by Gbites · Discord: <button type="button" class="inline-copy" data-copy-discord>gbite</button></span>
         </div>
         <div class="footer-right">
-          <a
-            href="https://github.com/Gbites/GLaunch"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
-          <a
-            href="https://github.com/Gbites/GLaunch/releases"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Releases
-          </a>
-          <a
-            href="https://github.com/Gbites/GLaunch/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Issues
-          </a>
+          <a href="https://github.com/Gbites/GLaunch" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/Gbites/GLaunch/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://github.com/Gbites/GLaunch/issues" target="_blank" rel="noopener noreferrer">Issues</a>
         </div>
       </div>
       <div class="container footer-disclaimer">
-        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+        MIT License · Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
       </div>
     </footer>
 
     <!-- Lightbox Modal -->
     <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Expanded screenshot">
       <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close preview">&times;</button>
-      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-frame">
+        <button type="button" id="lightbox-prev" class="lightbox-nav" aria-label="Previous">&#8592;</button>
+        <img id="lightbox-img" src="" alt="" />
+        <button type="button" id="lightbox-next" class="lightbox-nav" aria-label="Next">&#8594;</button>
+      </div>
       <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="./app.js"></script>
   </body>

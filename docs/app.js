@@ -41,11 +41,24 @@ const rgbBtn = document.getElementById('rgb-toggle');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const lightboxCap = document.getElementById('lightbox-caption');
+const scrollBar = document.getElementById('scroll-progress');
+const showcaseShell = document.getElementById('showcase-shell');
+const toastEl = document.getElementById('toast');
 
 let activeIdx = 0;
 let rgbRaf = 0;
+let currentRgb = [227, 2, 0];
+let toastTimer = 0;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2200);
+}
 
 function applyAccentRgb(r, g, b) {
+  currentRgb = [r, g, b];
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
   root.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
   root.style.setProperty('--accent-fg', lum > 145 ? '#09090b' : '#fafafa');
@@ -123,11 +136,16 @@ rgbBtn.addEventListener('click', () => {
   }
 });
 
+// Animated Tabbed Screenshot Showcase
 function showScreen(index) {
   activeIdx = (index + SCREENS.length) % SCREENS.length;
   const item = SCREENS[activeIdx];
-  imgEl.src = item.src;
-  imgEl.alt = item.title;
+  imgEl.classList.add('is-switching');
+  setTimeout(() => {
+    imgEl.src = item.src;
+    imgEl.alt = item.title;
+    imgEl.classList.remove('is-switching');
+  }, 110);
   titleEl.textContent = item.title;
   descEl.textContent = item.desc;
   tabBtns.forEach((b) => {
@@ -147,8 +165,33 @@ tabBtns.forEach((btn) => {
 document.getElementById('prev-screen').addEventListener('click', () => showScreen(activeIdx - 1));
 document.getElementById('next-screen').addEventListener('click', () => showScreen(activeIdx + 1));
 
+// Subtle 3D tilt on Showcase frame
+if (showcaseShell) {
+  showcaseShell.addEventListener('pointermove', (e) => {
+    const rect = showcaseShell.getBoundingClientRect();
+    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -3.5;
+    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 3.5;
+    showcaseShell.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  });
+  showcaseShell.addEventListener('pointerleave', () => {
+    showcaseShell.style.transform = '';
+  });
+}
+
+// Cursor Spotlight on Cards
+document.querySelectorAll('.spotlight-card').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+});
+
+// Lightbox Modal
 function openLightbox(screenId) {
-  const item = SCREENS.find((s) => s.id === screenId) || SCREENS[activeIdx];
+  const idx = screenId ? SCREENS.findIndex((s) => s.id === screenId) : activeIdx;
+  if (idx >= 0) activeIdx = idx;
+  const item = SCREENS[activeIdx];
   lightboxImg.src = item.src;
   lightboxImg.alt = item.title;
   lightboxCap.textContent = `${item.title} — ${item.desc}`;
@@ -162,6 +205,14 @@ document.querySelectorAll('[data-open-screen]').forEach((btn) => {
 
 const closeLightbox = () => lightbox.classList.add('hidden');
 document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox-prev').addEventListener('click', () => {
+  showScreen(activeIdx - 1);
+  openLightbox(SCREENS[activeIdx].id);
+});
+document.getElementById('lightbox-next').addEventListener('click', () => {
+  showScreen(activeIdx + 1);
+  openLightbox(SCREENS[activeIdx].id);
+});
 lightbox.addEventListener('click', (e) => {
   if (e.target === lightbox) closeLightbox();
 });
@@ -177,18 +228,63 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Copy build command
+// Copy source command
 const copyBtn = document.getElementById('copy-cmd');
 copyBtn.addEventListener('click', async () => {
   const text = document.getElementById('clone-cmd').innerText;
-  await navigator.clipboard?.writeText(text);
+  await navigator.clipboard?.writeText(text).catch(() => {});
   copyBtn.textContent = 'Copied!';
+  showToast('Build commands copied to clipboard');
   setTimeout(() => {
     copyBtn.textContent = 'Copy Commands';
   }, 1800);
 });
 
-// Subtle GLaunch-style click ripple matching current accent
+// Copy Discord handle: gbite
+document.querySelectorAll('[data-copy-discord]').forEach((el) => {
+  el.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText('gbite').catch(() => {});
+    showToast('Copied Discord handle: gbite');
+    if (el.id === 'copy-discord-main') {
+      el.textContent = 'Copied: gbite!';
+      setTimeout(() => {
+        el.textContent = 'Copy Discord: gbite';
+      }, 2000);
+    }
+  });
+});
+
+// Scroll Progress + Reveal Observer
+const updateScrollProgress = () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+  scrollBar.style.transform = `scaleX(${pct})`;
+};
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+updateScrollProgress();
+
+const revealEls = Array.from(document.querySelectorAll('.reveal'));
+revealEls.forEach((el, idx) => {
+  el.style.transitionDelay = `${(idx % 3) * 70}ms`;
+});
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => observer.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add('is-visible'));
+}
+
+// Click ripple matching active accent
 const pulseLayer = document.getElementById('click-pulses');
 window.addEventListener(
   'pointerdown',
@@ -199,7 +295,96 @@ window.addEventListener(
     dot.style.left = `${e.clientX}px`;
     dot.style.top = `${e.clientY}px`;
     pulseLayer.appendChild(dot);
-    setTimeout(() => dot.remove(), 360);
+    setTimeout(() => dot.remove(), 380);
   },
   true
 );
+
+// Living Pixel-Block Background Particles Canvas (pauses when hidden)
+(function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let w = 0;
+  let h = 0;
+  let pointer = { x: -9999, y: -9999 };
+  const COUNT = 44;
+
+  const particles = Array.from({ length: COUNT }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    size: 2 + (i % 3) * 1.4,
+    vy: 0.00018 + Math.random() * 0.00032,
+    vx: (Math.random() - 0.5) * 0.00015,
+    alpha: 0.12 + Math.random() * 0.25,
+    accent: i % 3 === 0
+  }));
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    },
+    { passive: true }
+  );
+
+  let raf = 0;
+  let lastDraw = 0;
+  const draw = (now) => {
+    if (document.hidden || prefersReduced) {
+      raf = 0;
+      return;
+    }
+    if (now - lastDraw >= 30) {
+      lastDraw = now;
+      ctx.clearRect(0, 0, w, h);
+      const [ar, ag, ab] = currentRgb;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -0.04) {
+          p.y = 1.04;
+          p.x = Math.random();
+        }
+        if (p.x < -0.04) p.x = 1.04;
+        if (p.x > 1.04) p.x = -0.04;
+
+        const px = p.x * w;
+        const py = p.y * h;
+        const dx = px - pointer.x;
+        const dy = py - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        const boost = dist < 160 ? (1 - dist / 160) * 0.35 : 0;
+
+        ctx.fillStyle = p.accent
+          ? `rgba(${ar}, ${ag}, ${ab}, ${Math.min(0.75, p.alpha + boost)})`
+          : `rgba(250, 250, 250, ${Math.min(0.45, p.alpha * 0.65 + boost * 0.5)})`;
+        ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
+      }
+    }
+    raf = requestAnimationFrame(draw);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !prefersReduced && !raf) {
+      raf = requestAnimationFrame(draw);
+    }
+  });
+  if (!prefersReduced) raf = requestAnimationFrame(draw);
+})();

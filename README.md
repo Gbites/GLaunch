@@ -4,6 +4,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 - **Website:** https://gbites.github.io/GLaunch/
 - **Downloads (Windows `.exe`):** https://github.com/Gbites/GLaunch/releases
+- **Support / Contact:** Discord **`gbite`** or [GitHub Issues](https://github.com/Gbites/GLaunch/issues)
 
 ![GLaunch Play View](./docs/assets/screen-play.png)
 
