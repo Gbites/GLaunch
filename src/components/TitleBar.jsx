@@ -1,7 +1,7 @@
 import React from 'react';
-import { Minus, Square, Copy, X } from 'lucide-react';
+import { Minus, Square, Copy, X, ArrowUpCircle } from 'lucide-react';
 
-export default function TitleBar({ status, isMaximized, onToggleMaximize }) {
+export default function TitleBar({ status, isMaximized, updateInfo, onToggleMaximize, onOpenUpdate }) {
   const statusMap = {
     idle: { label: 'READY', dot: 'bg-zinc-500' },
     preparing: { label: 'PREPARING', dot: 'bg-amber-400 animate-pulse' },
@@ -36,6 +36,17 @@ export default function TitleBar({ status, isMaximized, onToggleMaximize }) {
           <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
           <span>{st.label}</span>
         </div>
+
+        {updateInfo?.hasUpdate && (
+          <button
+            type="button"
+            onClick={onOpenUpdate}
+            className="no-drag px-2 py-0.5 rounded-[3px] accent-bg text-[10px] font-mono font-semibold flex items-center gap-1 animate-pulse"
+          >
+            <ArrowUpCircle className="w-3 h-3" />
+            <span>Update v{updateInfo.latestVersion}</span>
+          </button>
+        )}
       </div>
 
       <div className="flex items-center gap-4 h-full">

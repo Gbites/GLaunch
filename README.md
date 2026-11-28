@@ -23,11 +23,11 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 ## Features
 
 ### Game & Profile Management
-- **Auto-Discovery & Isolated Instances**: Scans existing `.minecraft/versions` (Vanilla, Snapshot, Fabric, OptiFine, Forge, NeoForge) and lets you install official Mojang versions (with optional **Fabric Loader** checkbox) or create isolated per-instance directories with **Export / Import `.mrpack`**.
-- **Per-Instance Mod Lists & Custom Block Icons**: Each instance maintains its own isolated `mods/` folder with an inline **Mods** manager in the Play view (add local `.jar` files, browse Modrinth targeted directly to that instance, toggle `.disabled`, or remove mods) plus a default Minecraft-style **Grass Block** icon switchable across 8 pixel block presets or any custom uploaded image.
+- **Auto-Discovery & Multi-Loader Installer**: Scans `.minecraft/versions` and directly installs **Vanilla**, **Fabric**, **Quilt**, **NeoForge**, and **Forge** releases or snapshots inside **Versions -> Install New**.
+- **Isolated Instances, 1-Click FPS Pack & Custom Block Icons**: Create isolated per-instance folders with optional 1-click **FPS Boost Pack** (`Sodium`, `Lithium`, `FerriteCore`, `EntityCulling`, `ModMenu` / Forge equivalents), **Export / Import `.mrpack`**, inline per-instance **Mods / Shaders / Resource Packs / Worlds (1-click `.zip` backups) / Screenshots**, per-profile **Playtime Tracking**, and a default **Grass Block** icon switchable across 8 pixel block presets or any custom image.
 - **Microsoft Xbox Live & Offline Accounts**: Full Microsoft OAuth -> Xbox Live -> XSTS -> Minecraft authentication flow (with encrypted OS token storage via `electron.safeStorage`), account switcher popover, and offline profile support.
-- **Skin & Cape Manager**: Built-in **Front / Back** skin and cape pixel preview renderer, PNG skin upload (`Classic 4px` / `Slim 3px`), and one-click cape switching for Microsoft accounts.
-- **Quick-Play & Smart Diagnostics**: Reads binary NBT `level.dat` and `servers.dat` files for direct world/server launch targets, plus automatic crash log analysis with actionable recovery suggestions.
+- **3D Skin Viewer, Saved Locker & Cape Studio**: Pure-CSS **3D drag-to-rotate** skin and cape preview plus **Front / Back** views, PNG upload (`Classic 4px` / `Slim 3px`), a **Saved Skins Locker** for instant switching, and one-click cape equip.
+- **Quick-Play, Tray Mode & Support Diagnostics**: Reads binary NBT `level.dat` and `servers.dat` for Quick-Play, supports **Tray mode** (unloads renderer while playing), filters live **Console** logs (`All / Errors / Warn` + search), copies 1-click anonymized **Debug Report** bundles, checks **GitHub Releases** for updates, and diagnoses crashes automatically.
 - **Automatic Java Management**: Detects local JDKs/JREs (Java 8/17/21/25) and installs missing official Mojang Java runtimes on demand.
 
 ### Modrinth Hub
@@ -36,14 +36,14 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 - **Installed Content & Batch Updates**: Toggle mods/packs `.disabled`, delete files safely, read local JAR metadata (`fabric.mod.json`, `mcmod.info`, `mods.toml`, `neoforge.mods.toml`), and batch-check/update via SHA-1 hashing.
 
 ### Appearance & Customization
-- **Real-Time Accent Color Picker**: Interactive HSV color wheel, brightness slider, `R / G / B` sliders and numeric (`0–255`) inputs, quick swatches, and contrast-aware text color (`--accent-fg`).
+- **Real-Time Accent Color Picker & Theme Codes**: Interactive HSV color wheel, brightness slider, `R / G / B` sliders and numeric (`0–255`) inputs, quick swatches, contrast-aware text color (`--accent-fg`), and **Shareable `GLAUNCH:...` Theme Codes** to copy or import presets.
 - **Dynamic RGB Cycle**: Continuous hue cycle across all UI accents with adjustable cycle speed (`0.2×–4.0×`), throttled cleanly and paused automatically when minimized or hidden.
-- **List Layout Presets**: Switch **Versions** and **Modrinth** lists between **Compact**, **Stacked Card**, **Large**, and **Grid** views (`localStorage` persisted).
+- **List Layouts & UI Scale**: Switch **Versions** and **Modrinth** lists between **Compact**, **Stacked Card**, **Large**, and **Grid** views, and adjust Chromium zoom density (`90% · 100% · 110%`).
 
 ### Low-Memory Architecture
-- **Chromium & V8 Footprint Tuning**: Hardware-acceleration disabled with `--in-process-gpu`, `--enable-low-end-device-mode`, `--optimize-for-size`, spellcheck/bfcache disabled, Latin-subset fonts, single-instance lock, and automatic renderer/session cache trimming when launching or minimizing.
+- **Chromium & V8 Footprint Tuning**: Hardware-acceleration disabled with `--in-process-gpu`, `--enable-low-end-device-mode`, `--optimize-for-size`, spellcheck/bfcache disabled, Latin-subset fonts, single-instance lock, and automatic renderer/session cache trimming + optional **Tray mode** unload while playing.
 - **Streaming File I/O**: Downloads stream directly to disk with chunked hash verification instead of buffering full files in RAM, and mod JAR metadata reads only the ZIP Central Directory + metadata JSON/TOML entries.
-- **Measured Footprint**: Reduced idle Windows memory from **621.3 MB Working Set / 543.6 MB Private Bytes** (4 processes) to **304.4 MB Working Set / 148.6 MB Private Bytes** (3 processes).
+- **Measured Footprint**: Idle packaged `GLaunch.exe` measures **316.6 MB Working Set / 187.8 MB Private Bytes** across 3 processes (renderer at **39.5 MB Private**), down from the unoptimized **621.3 MB WS / 543.6 MB Private** 4-process baseline.
 
 ---
 

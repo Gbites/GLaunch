@@ -31,15 +31,11 @@ async function getMinecraftProfile(mcAccessToken) {
   return normalizeProfileUrls(await res.json());
 }
 
-async function uploadSkin(mcAccessToken, filePath, variant = 'classic') {
-  if (!filePath || !fs.existsSync(filePath)) {
-    throw new Error('Selected skin file does not exist.');
-  }
-  const buf = fs.readFileSync(filePath);
+async function uploadSkinBuffer(mcAccessToken, buf, fileName = 'skin.png', variant = 'classic') {
   const blob = new Blob([buf], { type: 'image/png' });
   const form = new FormData();
   form.append('variant', variant === 'slim' ? 'slim' : 'classic');
-  form.append('file', blob, path.basename(filePath));
+  form.append('file', blob, fileName);
 
   const res = await fetch('https://api.minecraftservices.com/minecraft/profile/skins', {
     method: 'POST',
@@ -54,6 +50,14 @@ async function uploadSkin(mcAccessToken, filePath, variant = 'classic') {
     throw new Error(err.errorMessage || `Skin upload failed (${res.status}). Ensure the PNG is 64×64 or 64×32.`);
   }
   return normalizeProfileUrls(await res.json());
+}
+
+async function uploadSkin(mcAccessToken, filePath, variant = 'classic') {
+  if (!filePath || !fs.existsSync(filePath)) {
+    throw new Error('Selected skin file does not exist.');
+  }
+  const buf = fs.readFileSync(filePath);
+  return uploadSkinBuffer(mcAccessToken, buf, path.basename(filePath), variant);
 }
 
 async function setActiveCape(mcAccessToken, capeId) {
@@ -89,6 +93,7 @@ async function fetchTextureDataUrl(textureUrl) {
 module.exports = {
   getMinecraftProfile,
   uploadSkin,
+  uploadSkinBuffer,
   setActiveCape,
   fetchTextureDataUrl,
   normalizeProfileUrls

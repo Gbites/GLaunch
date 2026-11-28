@@ -19,6 +19,18 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import InstanceIcon, { DEFAULT_BLOCK_ICON, InstanceIconPicker } from './InstanceIcon';
+import InstanceContentDrawer from './InstanceContentDrawer';
+
+function formatPlaytime(seconds) {
+  const s = Math.max(0, Number(seconds) || 0);
+  if (s === 0) return '0m';
+  if (s < 60) return `${s}s`;
+  const mins = Math.floor(s / 60);
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+}
 
 function formatRelativeTime(iso) {
   if (!iso) return 'Never';
@@ -65,12 +77,13 @@ export default function PlayView({
   const [newInstBase, setNewInstBase] = useState('');
   const [newInstIcon, setNewInstIcon] = useState(DEFAULT_BLOCK_ICON);
   const [cloneFromCurrent, setCloneFromCurrent] = useState(false);
+  const [installFpsPack, setInstallFpsPack] = useState(false);
+  const [creatingInstance, setCreatingInstance] = useState(false);
   const [exportNotice, setExportNotice] = useState('');
   const [confirmDeleteInst, setConfirmDeleteInst] = useState(false);
 
   const [instanceMods, setInstanceMods] = useState([]);
   const [modsLoading, setModsLoading] = useState(false);
-  const [modFilter, setModFilter] = useState('');
 
   const [quickPlayTargets, setQuickPlayTargets] = useState({ worlds: [], servers: [] });
   const [quickPlayValue, setQuickPlayValue] = useState(''); // '' | 'world:<folder>' | 'server:<ip>'
@@ -95,6 +108,7 @@ export default function PlayView({
   const effectiveMcVersion = selectedInstance?.mcVersion || selectedVersion?.mcVersion || '';
   const effectiveRequiredJava = selectedInstance?.requiredJava || selectedVersion?.requiredJava || 21;
   const effectiveLastPlayed = selectedInstance?.lastPlayed || selectedVersion?.lastPlayed || null;
+  const effectivePlaytimeSec = selectedInstance?.playtimeSec ?? selectedVersion?.playtimeSec ?? 0;
   const override = !selectedInstance ? config.profileOverrides?.[selectedId] || {} : {};
   const effectiveGameDir =
     selectedInstance?.gameDir || override.gameDir || selectedVersion?.gameDir || config.minecraftDir;
@@ -103,6 +117,15 @@ export default function PlayView({
   const effectiveJvmArgs = selectedInstance?.jvmArgs ?? override.jvmArgs ?? '';
   const effectiveIconUrl = selectedInstance?.iconUrl || override.iconUrl || DEFAULT_BLOCK_ICON;
   const instanceModsDir = effectiveGameDir ? `${effectiveGameDir}\\mods` : '';
+
+  const createBaseVersion = useMemo(
+    () =>
+      versions.find((v) => v.id === (newInstBase || selectedVersion?.id || versions[0]?.id)) || null,
+    [versions, newInstBase, selectedVersion]
+  );
+  const canInstallFpsPack = ['fabric', 'quilt', 'neoforge', 'forge'].includes(
+    String(createBaseVersion?.kind || createBaseVersion?.loader || '').toLowerCase()
+  );
 
   const loadInstanceMods = async () => {
     if (!instanceModsDir) {
@@ -135,7 +158,6 @@ export default function PlayView({
 
   useEffect(() => {
     setQuickPlayValue('');
-    setModFilter('');
     loadInstanceMods();
     if (!effectiveGameDir) return;
     window.glaunch
@@ -217,17 +239,24 @@ export default function PlayView({
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
     const baseVer = newInstBase || selectedVersion?.id || versions[0]?.id;
-    if (!baseVer) return;
-    await onCreateInstance({
-      name: newInstName.trim() || `${baseVer} Instance`,
-      versionId: baseVer,
-      copyFromGameDir: cloneFromCurrent ? effectiveGameDir : '',
-      iconUrl: newInstIcon || DEFAULT_BLOCK_ICON
-    });
-    setNewInstName('');
-    setNewInstIcon(DEFAULT_BLOCK_ICON);
-    setCloneFromCurrent(false);
-    setCreateOpen(false);
+    if (!baseVer || creatingInstance) return;
+    setCreatingInstance(true);
+    try {
+      await onCreateInstance({
+        name: newInstName.trim() || `${baseVer} Instance`,
+        versionId: baseVer,
+        copyFromGameDir: cloneFromCurrent ? effectiveGameDir : '',
+        iconUrl: newInstIcon || DEFAULT_BLOCK_ICON,
+        installFpsPack: Boolean(installFpsPack && canInstallFpsPack)
+      });
+      setNewInstName('');
+      setNewInstIcon(DEFAULT_BLOCK_ICON);
+      setCloneFromCurrent(false);
+      setInstallFpsPack(false);
+      setCreateOpen(false);
+    } finally {
+      setCreatingInstance(false);
+    }
   };
 
   const handlePickCustomIcon = async (applyFn) => {
@@ -267,16 +296,6 @@ export default function PlayView({
     });
     setInstanceMods(next || []);
   };
-
-  const filteredInstanceMods = useMemo(() => {
-    const q = modFilter.trim().toLowerCase();
-    if (!q) return instanceMods;
-    return instanceMods.filter(
-      (m) =>
-        m.name.toLowerCase().includes(q) ||
-        m.fileName.toLowerCase().includes(q)
-    );
-  }, [instanceMods, modFilter]);
 
   const handleTriggerLaunch = () => {
     let quickPlay = null;
@@ -612,22 +631,52 @@ export default function PlayView({
                 onPickCustom={() => handlePickCustomIcon(setNewInstIcon)}
               />
             </div>
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 text-[11.5px] text-zinc-400 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={cloneFromCurrent}
-                  onChange={(e) => setCloneFromCurrent(e.target.checked)}
-                  className="accent-white"
-                />
-                <span>Clone mods & configs from current profile</span>
-              </label>
-              <button
-                type="submit"
-                className="px-3.5 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold"
-              >
-                Create
-              </button>
+            <div className="space-y-2 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-[11.5px] text-zinc-400 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={cloneFromCurrent}
+                    onChange={(e) => setCloneFromCurrent(e.target.checked)}
+                    className="accent-white"
+                  />
+                  <span>Clone mods & configs from current profile</span>
+                </label>
+                <label
+                  className={`flex items-center gap-2 text-[11.5px] select-none ${
+                    canInstallFpsPack ? 'text-zinc-200 cursor-pointer' : 'text-zinc-600 cursor-not-allowed'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={!canInstallFpsPack}
+                    checked={canInstallFpsPack && installFpsPack}
+                    onChange={(e) => setInstallFpsPack(e.target.checked)}
+                    className="accent-white"
+                  />
+                  <span>
+                    + Install FPS Boost Pack{' '}
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {canInstallFpsPack
+                        ? '(Sodium / Lithium / FerriteCore)'
+                        : '(Fabric / Quilt / NeoForge / Forge only)'}
+                    </span>
+                  </span>
+                </label>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={creatingInstance}
+                  className="px-3.5 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold disabled:opacity-50"
+                >
+                  {creatingInstance
+                    ? installFpsPack && canInstallFpsPack
+                      ? 'Installing FPS Pack...'
+                      : 'Creating...'
+                    : 'Create'}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -891,151 +940,27 @@ export default function PlayView({
           </div>
 
           {modsOpen && (
-            <div className="p-4 rounded-[6px] bg-[#111113] border border-white/15 space-y-3 max-w-xl animate-dropdown-in">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <InstanceIcon iconUrl={effectiveIconUrl} name={displayName} size={22} />
-                  <div className="min-w-0">
-                    <div className="text-[12.5px] font-medium text-zinc-100 truncate">
-                      {displayName} · Mod List ({instanceMods.length})
-                    </div>
-                    <div className="font-mono text-[10px] text-zinc-500 truncate">
-                      {instanceModsDir}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenFolder(instanceModsDir)}
-                    title="Open mods folder"
-                    className="p-1.5 rounded-[4px] border border-white/10 text-zinc-400 hover:text-zinc-100"
-                  >
-                    <FolderOpen className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModsOpen(false)}
-                    className="p-1.5 text-zinc-500 hover:text-zinc-200"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] bg-[#09090B] border border-white/10 flex-1 min-w-0">
-                  <Search className="w-3 h-3 text-zinc-500 shrink-0" />
-                  <input
-                    type="text"
-                    value={modFilter}
-                    onChange={(e) => setModFilter(e.target.value)}
-                    placeholder="Filter instance mods..."
-                    className="w-full bg-transparent text-[11.5px] text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddLocalMods}
-                  className="px-2.5 py-1.5 rounded-[4px] border border-white/15 bg-[#09090B] hover:bg-white/[0.06] text-[11.5px] font-medium text-zinc-200 flex items-center gap-1 shrink-0"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Add .jar</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenMods?.(selectedId, 'browse')}
-                  className="px-2.5 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold flex items-center gap-1 shrink-0"
-                >
-                  <span>Browse Modrinth</span>
-                </button>
-              </div>
-
-              <div className="max-h-52 overflow-y-auto rounded-[4px] bg-[#09090B] border border-white/[0.08] divide-y divide-white/[0.06]">
-                {modsLoading && instanceMods.length === 0 ? (
-                  <div className="py-6 text-center font-mono text-[11px] text-zinc-500">
-                    Scanning instance mods...
-                  </div>
-                ) : filteredInstanceMods.length === 0 ? (
-                  <div className="py-6 px-4 text-center text-[11.5px] text-zinc-500">
-                    {instanceMods.length === 0
-                      ? 'No mods installed in this instance yet. Add a .jar file or browse Modrinth.'
-                      : 'No mods match your search.'}
-                  </div>
-                ) : (
-                  filteredInstanceMods.map((mod) => (
-                    <div
-                      key={mod.fileName}
-                      className="px-3 py-2 flex items-center justify-between gap-3 hover:bg-white/[0.02]"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {mod.iconUrl ? (
-                          <img
-                            src={mod.iconUrl}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className={`w-7 h-7 rounded-[4px] border border-white/10 object-cover shrink-0 ${
-                              mod.enabled ? '' : 'opacity-40 grayscale'
-                            }`}
-                          />
-                        ) : (
-                          <div className="w-7 h-7 rounded-[4px] border border-white/10 bg-[#111113] flex items-center justify-center shrink-0">
-                            <Package className="w-3.5 h-3.5 text-zinc-500" />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`text-[12px] font-medium truncate ${
-                                mod.enabled ? 'text-zinc-100' : 'text-zinc-500 line-through'
-                              }`}
-                            >
-                              {mod.name}
-                            </span>
-                            {mod.version && (
-                              <span className="font-mono text-[10px] text-zinc-500 shrink-0">
-                                {mod.version}
-                              </span>
-                            )}
-                          </div>
-                          <div className="font-mono text-[10px] text-zinc-500 truncate">
-                            {mod.fileName}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleInstanceMod(mod.fileName)}
-                          title={mod.enabled ? 'Disable mod' : 'Enable mod'}
-                          className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-                            mod.enabled ? 'accent-bg' : 'bg-zinc-800'
-                          }`}
-                        >
-                          <span
-                            style={{ backgroundColor: mod.enabled ? 'var(--accent-fg)' : undefined }}
-                            className={`w-4 h-4 rounded-full transition-transform ${
-                              mod.enabled ? 'translate-x-4' : 'bg-zinc-500 translate-x-0'
-                            }`}
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteInstanceMod(mod.fileName)}
-                          title={`Remove ${mod.fileName}`}
-                          aria-label={`Remove ${mod.name}`}
-                          className="p-1 rounded text-zinc-500 hover:text-red-400 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <InstanceContentDrawer
+              displayName={displayName}
+              effectiveIconUrl={effectiveIconUrl}
+              effectiveGameDir={effectiveGameDir}
+              selectedId={selectedId}
+              isRunning={isRunning}
+              isBusy={isBusy}
+              mods={instanceMods}
+              modsLoading={modsLoading}
+              onModsChange={loadInstanceMods}
+              onAddLocalMod={handleAddLocalMods}
+              onToggleMod={handleToggleInstanceMod}
+              onDeleteMod={handleDeleteInstanceMod}
+              quickPlayWorlds={quickPlayTargets.worlds || []}
+              onOpenFolder={onOpenFolder}
+              onOpenMods={onOpenMods}
+              onLaunchWorld={(folder) =>
+                onLaunch(selectedId, { type: 'world', value: folder })
+              }
+              onClose={() => setModsOpen(false)}
+            />
           )}
 
           {(isBusy || (progress && progress.percent > 0 && progress.percent < 100)) && (
@@ -1055,8 +980,8 @@ export default function PlayView({
         </div>
       </div>
 
-      {/* Bottom Swiss 3-Column Spec Strip */}
-      <div className="grid grid-cols-3 border-t border-white/[0.08] pt-4 gap-6">
+      {/* Bottom Swiss 4-Column Spec Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-white/[0.08] pt-4 gap-6">
         <div>
           <div className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
             Allocated RAM
@@ -1067,7 +992,7 @@ export default function PlayView({
           </div>
         </div>
 
-        <div className="border-l border-white/[0.08] pl-6">
+        <div className="sm:border-l border-white/[0.08] sm:pl-6">
           <div className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
             Java Runtime
           </div>
@@ -1078,7 +1003,16 @@ export default function PlayView({
           </div>
         </div>
 
-        <div className="border-l border-white/[0.08] pl-6">
+        <div className="sm:border-l border-white/[0.08] sm:pl-6">
+          <div className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
+            Playtime
+          </div>
+          <div className="mt-1 font-mono text-[13px] text-zinc-100 tabular-nums">
+            {formatPlaytime(effectivePlaytimeSec)}
+          </div>
+        </div>
+
+        <div className="sm:border-l border-white/[0.08] sm:pl-6">
           <div className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
             Last Played
           </div>

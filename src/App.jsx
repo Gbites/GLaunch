@@ -27,6 +27,8 @@ export default function App() {
   const [modsInitialSubTab, setModsInitialSubTab] = useState('browse');
   const [modsInitialTargetId, setModsInitialTargetId] = useState('');
   const [skinAccount, setSkinAccount] = useState(null);
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
 
   const logBufferRef = useRef([]);
   const consoleOpenRef = useRef(false);
@@ -48,6 +50,7 @@ export default function App() {
       setStatus(initial.status || 'idle');
     });
     window.glaunch.isMaximized().then(setIsMaximized);
+    window.glaunch.checkAppUpdate?.().then(setUpdateInfo).catch(() => {});
 
     const offProgress = window.glaunch.onProgress((prog) => setProgress(prog));
     const offLog = window.glaunch.onLog((line) => {
@@ -101,6 +104,40 @@ export default function App() {
   const updateConfig = async (patch) => {
     const next = await window.glaunch.updateConfig(patch);
     setState(next);
+  };
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    try {
+      const info = await window.glaunch.checkAppUpdate?.();
+      if (info) setUpdateInfo(info);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const buildDebugReport = async () => {
+    const selectedId = state?.config?.selectedVersionId;
+    const inst = (state?.instances || []).find((i) => i.id === selectedId);
+    const ver = inst
+      ? (state?.versions || []).find((v) => v.id === inst.versionId)
+      : (state?.versions || []).find((v) => v.id === selectedId);
+    const gDir = inst?.gameDir || state?.config?.minecraftDir || '';
+    let mods = [];
+    try {
+      if (gDir) mods = await window.glaunch.listInstalledContent({ targetDir: `${gDir}\\mods`, projectType: 'mod' });
+    } catch {}
+    return [
+      `=== GLaunch Support Bundle ===`,
+      `App Version: v${updateInfo?.currentVersion || '1.1.0'}`,
+      `Profile: ${inst?.name || ver?.name || 'None'} (${inst ? 'Instance' : 'Version'})`,
+      `Minecraft: ${inst?.mcVersion || ver?.mcVersion || '?'} | Loader: ${inst?.loader || ver?.loader || '?'}`,
+      `RAM: ${inst?.ramMb || state?.config?.ramMb || 4096} MB | System RAM: ${state?.systemRamMb || '?'} MB`,
+      `Mods (${mods.length}): ${mods.slice(0, 35).map((m) => `${m.fileName}${m.enabled ? '' : ' [disabled]'}`).join(', ') || 'None'}`,
+      ``,
+      `--- Recent Console Logs (last 50) ---`,
+      ...logBufferRef.current.slice(-50)
+    ].join('\n');
   };
 
   const handleLaunch = async (versionId, quickPlay = null) => {
@@ -227,6 +264,8 @@ export default function App() {
       <TitleBar
         status={status}
         isMaximized={isMaximized}
+        updateInfo={updateInfo}
+        onOpenUpdate={() => setActiveTab('settings')}
         onToggleMaximize={async () => {
           const max = await window.glaunch.maximize();
           setIsMaximized(max);
@@ -343,6 +382,9 @@ export default function App() {
               runtimes={state.runtimes}
               systemRamMb={state.systemRamMb}
               progress={progress}
+              updateInfo={updateInfo}
+              checkingUpdate={checkingUpdate}
+              onCheckUpdate={handleCheckUpdate}
               onUpdateConfig={updateConfig}
               onScanJava={async () => {
                 await window.glaunch.scanJava();
@@ -374,6 +416,7 @@ export default function App() {
           <ConsoleDrawer
             open={consoleOpen}
             logs={logs}
+            onCopyDebugReport={buildDebugReport}
             onClear={() => {
               logBufferRef.current = [];
               setLogs([]);
@@ -386,6 +429,7 @@ export default function App() {
       {skinAccount && (
         <SkinModal
           account={skinAccount}
+          savedSkins={state.config.savedSkins || []}
           onClose={() => setSkinAccount(null)}
           onStateUpdated={setState}
         />

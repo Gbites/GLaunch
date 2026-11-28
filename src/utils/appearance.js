@@ -6,8 +6,38 @@ export const DEFAULT_APPEARANCE = {
   colorMode: 'monochrome', // 'monochrome' | 'custom' | 'rgb'
   rgb: { r: 250, g: 250, b: 250 },
   rgbSpeed: 1.0,
-  listStyle: 'compact' // 'compact' | 'card' | 'expanded' | 'grid'
+  listStyle: 'compact', // 'compact' | 'card' | 'expanded' | 'grid'
+  uiScale: 1.0 // 0.9 | 1.0 | 1.1
 };
+
+export function encodeThemeString(app) {
+  const mode = app?.colorMode || 'monochrome';
+  const hex = rgbToHex(app?.rgb || { r: 250, g: 250, b: 250 }).replace('#', '');
+  const spd = Number(app?.rgbSpeed || 1).toFixed(1);
+  const layout = app?.listStyle || 'compact';
+  const scale = Number(app?.uiScale || 1).toFixed(2);
+  return `GLAUNCH:${mode}:${hex}:${spd}:${layout}:${scale}`;
+}
+
+export function decodeThemeString(input) {
+  const raw = String(input || '').trim();
+  const parts = raw.split(':');
+  if (parts.length < 5 || parts[0].toUpperCase() !== 'GLAUNCH') return null;
+  const [, modeRaw, hexRaw, spdRaw, layoutRaw, scaleRaw] = parts;
+  const colorMode = ['monochrome', 'custom', 'rgb'].includes(modeRaw) ? modeRaw : 'custom';
+  if (!/^[0-9a-fA-F]{6}$/.test(hexRaw || '')) return null;
+  const rgb = {
+    r: Number.parseInt(hexRaw.slice(0, 2), 16),
+    g: Number.parseInt(hexRaw.slice(2, 4), 16),
+    b: Number.parseInt(hexRaw.slice(4, 6), 16)
+  };
+  const rgbSpeed = Math.max(0.2, Math.min(4.0, Number.parseFloat(spdRaw) || 1.0));
+  const listStyle = ['compact', 'card', 'expanded', 'grid'].includes(layoutRaw) ? layoutRaw : 'compact';
+  const uiScale = [0.9, 1.0, 1.1].includes(Number.parseFloat(scaleRaw))
+    ? Number.parseFloat(scaleRaw)
+    : 1.0;
+  return { colorMode, rgb, rgbSpeed, listStyle, uiScale };
+}
 
 export function clampByte(n) {
   const num = Number.parseInt(n, 10);
@@ -93,7 +123,8 @@ function loadSavedAppearance() {
       b: clampByte(parsed.rgb?.b ?? 250)
     };
     const rgbSpeed = Math.max(0.2, Math.min(4.0, Number(parsed.rgbSpeed) || 1.0));
-    return { colorMode, rgb, rgbSpeed, listStyle };
+    const uiScale = [0.9, 1.0, 1.1].includes(Number(parsed.uiScale)) ? Number(parsed.uiScale) : 1.0;
+    return { colorMode, rgb, rgbSpeed, listStyle, uiScale };
   } catch {
     return DEFAULT_APPEARANCE;
   }
@@ -115,6 +146,10 @@ export function AppearanceProvider({ children }) {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    window.glaunch?.setZoomFactor?.(appearance.uiScale || 1.0);
+  }, [appearance.uiScale]);
 
   useEffect(() => {
     if (appearance.colorMode === 'monochrome') {

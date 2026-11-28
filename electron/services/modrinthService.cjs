@@ -274,6 +274,45 @@ function addLocalContent(targetDir, filePaths = [], projectType = 'mod') {
   };
 }
 
+async function installFpsOptimizationPack({ targetDir, gameVersion, loader = 'fabric', onProgress }) {
+  const l = (loader || 'fabric').toLowerCase();
+  const slugs =
+    l === 'forge' || l === 'neoforge'
+      ? ['embeddium', 'ferritecore', 'entityculling']
+      : ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'modmenu'];
+
+  const installed = [];
+  for (let i = 0; i < slugs.length; i++) {
+    const slug = slugs[i];
+    onProgress?.({
+      stage: 'modrinth',
+      message: `Installing FPS pack (${i + 1}/${slugs.length}): ${slug}...`,
+      percent: Math.round(((i + 1) / slugs.length) * 90)
+    });
+    try {
+      const res = await installContent({
+        projectId: slug,
+        projectType: 'mod',
+        projectTitle: slug,
+        gameVersion,
+        loader: l === 'quilt' ? 'fabric' : l,
+        targetDir,
+        installDeps: true,
+        onProgress
+      });
+      if (res?.installed?.length) installed.push(...res.installed);
+    } catch {
+      // Skip any mod unavailable for the exact MC version/loader
+    }
+  }
+
+  onProgress?.({ stage: 'complete', message: 'FPS pack ready', percent: 100 });
+  return {
+    installed,
+    items: listInstalledContent(targetDir, 'mod')
+  };
+}
+
 async function searchContent({
   query = '',
   projectType = 'mod',
@@ -838,6 +877,7 @@ module.exports = {
   toggleContent,
   deleteContent,
   addLocalContent,
+  installFpsOptimizationPack,
   checkContentUpdates,
   applyContentUpdates,
   installModpack,

@@ -41,7 +41,7 @@ export default function VersionsView({
   const [remoteData, setRemoteData] = useState(null);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteError, setRemoteError] = useState('');
-  const [withFabricMap, setWithFabricMap] = useState({});
+  const [remoteLoader, setRemoteLoader] = useState('vanilla'); // 'vanilla' | 'fabric' | 'quilt' | 'neoforge' | 'forge'
   const [installingId, setInstallingId] = useState('');
 
   const loadRemote = async () => {
@@ -66,7 +66,7 @@ export default function VersionsView({
   const installedFiltered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return versions.filter((v) => {
-      if (filter === 'modded' && !['fabric', 'optifine', 'forge'].includes(v.kind)) {
+      if (filter === 'modded' && !['fabric', 'quilt', 'optifine', 'forge'].includes(v.kind)) {
         return false;
       }
       if (filter === 'release' && v.kind !== 'release') return false;
@@ -87,23 +87,36 @@ export default function VersionsView({
       .filter((v) => {
         if (filter === 'release' && v.type !== 'release') return false;
         if (filter === 'snapshot' && v.type !== 'snapshot') return false;
-        if (filter === 'modded' && !v.fabricSupported) return false;
+        if (filter === 'modded' && !v.fabricSupported && !v.quiltSupported && !v.forgeVersion && !v.neoforgeVersion) {
+          return false;
+        }
+        if (remoteLoader === 'fabric' && !v.fabricSupported) return false;
+        if (remoteLoader === 'quilt' && !v.quiltSupported) return false;
+        if (remoteLoader === 'forge' && !v.forgeVersion) return false;
+        if (remoteLoader === 'neoforge' && !v.neoforgeVersion) return false;
         if (!q) return true;
         return v.id.toLowerCase().includes(q);
       })
       .slice(0, 100);
-  }, [remoteData, filter, search]);
+  }, [remoteData, filter, remoteLoader, search]);
 
   const installedIds = useMemo(() => new Set(versions.map((v) => v.id)), [versions]);
 
   const handleInstall = async (v) => {
-    const useFabric = Boolean(withFabricMap[v.id] && v.fabricSupported);
+    let loaderVersion = '';
+    if (remoteLoader === 'fabric') loaderVersion = remoteData?.latestFabricLoader || '';
+    else if (remoteLoader === 'quilt') loaderVersion = remoteData?.latestQuiltLoader || '';
+    else if (remoteLoader === 'forge') loaderVersion = v.forgeVersion || '';
+    else if (remoteLoader === 'neoforge') loaderVersion = v.neoforgeVersion || '';
+
     setInstallingId(v.id);
     try {
       await onInstallRemote({
         versionId: v.id,
         versionUrl: v.url,
-        withFabric: useFabric,
+        loaderType: remoteLoader,
+        loaderVersion,
+        withFabric: remoteLoader === 'fabric',
         fabricLoaderVersion: remoteData?.latestFabricLoader || ''
       });
       setSubTab('installed');
@@ -173,11 +186,11 @@ export default function VersionsView({
       </div>
 
       {/* Filter, Search & Layout Switcher */}
-      <div className="flex items-center justify-between gap-3 py-3.5 shrink-0">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3.5 shrink-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {[
             { id: 'all', label: 'All' },
-            { id: 'modded', label: subTab === 'remote' ? 'Fabric Ready' : 'Modded' },
+            { id: 'modded', label: subTab === 'remote' ? 'Mod Ready' : 'Modded' },
             { id: 'release', label: 'Releases' },
             { id: 'snapshot', label: 'Snapshots' }
           ].map((pill) => (
@@ -194,6 +207,29 @@ export default function VersionsView({
               {pill.label}
             </button>
           ))}
+
+          {subTab === 'remote' && (
+            <div className="ml-2 flex items-center gap-1 bg-[#111113] p-0.5 rounded-[4px] border border-white/[0.08]">
+              {[
+                { id: 'vanilla', label: 'Vanilla' },
+                { id: 'fabric', label: 'Fabric' },
+                { id: 'quilt', label: 'Quilt' },
+                { id: 'neoforge', label: 'NeoForge' },
+                { id: 'forge', label: 'Forge' }
+              ].map((ld) => (
+                <button
+                  key={ld.id}
+                  type="button"
+                  onClick={() => setRemoteLoader(ld.id)}
+                  className={`px-2 py-0.5 rounded-[3px] font-mono text-[10.5px] font-medium transition-colors ${
+                    remoteLoader === ld.id ? 'accent-bg font-semibold' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {ld.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -379,25 +415,17 @@ export default function VersionsView({
           {subTab === 'remote' &&
             remoteFiltered.map((v, idx) => {
               const alreadyVanilla = installedIds.has(v.id);
-              const useFabric = Boolean(withFabricMap[v.id] && v.fabricSupported);
+              const loaderLabelMap = {
+                vanilla: 'Vanilla',
+                fabric: 'Fabric',
+                quilt: 'Quilt',
+                neoforge: `NeoForge ${v.neoforgeVersion || ''}`.trim(),
+                forge: `Forge ${v.forgeVersion || ''}`.trim()
+              };
 
               const controls = (
                 <div className="flex items-center gap-3 shrink-0">
-                  {v.fabricSupported && (
-                    <label className="flex items-center gap-1.5 text-[11.5px] text-zinc-400 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={useFabric}
-                        onChange={(e) =>
-                          setWithFabricMap((m) => ({ ...m, [v.id]: e.target.checked }))
-                        }
-                        className="rounded-sm"
-                      />
-                      <span>+ Fabric</span>
-                    </label>
-                  )}
-
-                  {alreadyVanilla && !useFabric ? (
+                  {alreadyVanilla && remoteLoader === 'vanilla' ? (
                     <span className="px-2.5 py-1 rounded-[4px] border border-white/10 text-[11px] text-zinc-500 flex items-center gap-1">
                       <Check className="w-3 h-3" />
                       Installed
@@ -410,7 +438,11 @@ export default function VersionsView({
                       className="px-3 py-1.5 rounded-[4px] accent-bg disabled:opacity-40 text-[11.5px] font-semibold flex items-center gap-1.5"
                     >
                       <Download className="w-3 h-3" />
-                      <span>{useFabric ? 'Install Fabric' : 'Install'}</span>
+                      <span>
+                        {remoteLoader === 'vanilla'
+                          ? 'Install'
+                          : `Install ${loaderLabelMap[remoteLoader].split(' ')[0]}`}
+                      </span>
                     </button>
                   )}
                 </div>

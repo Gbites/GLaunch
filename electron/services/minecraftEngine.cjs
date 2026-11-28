@@ -18,6 +18,10 @@ const {
 const VERSION_MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const FABRIC_GAME_VERSIONS_URL = 'https://meta.fabricmc.net/v2/versions/game';
 const FABRIC_LOADER_VERSIONS_URL = 'https://meta.fabricmc.net/v2/versions/loader';
+const QUILT_GAME_VERSIONS_URL = 'https://meta.quiltmc.org/v3/versions/game';
+const QUILT_LOADER_VERSIONS_URL = 'https://meta.quiltmc.org/v3/versions/loader';
+const FORGE_PROMOS_URL = 'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json';
+const NEOFORGE_MAVEN_META_URL = 'https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge';
 
 function offlineUuid(username) {
   const md5 = crypto.createHash('md5').update(`OfflinePlayer:${username}`, 'utf8').digest();
@@ -141,6 +145,9 @@ async function downloadFile(url, destPath, expectedSha1 = '', retries = 3) {
 function classifyVersion(id, json, rootParentId) {
   const lowerId = id.toLowerCase();
   const main = (json.mainClass || '').toLowerCase();
+  if (lowerId.includes('quilt') || main.includes('quiltmc')) {
+    return { kind: 'quilt', loader: 'Quilt', mcVersion: rootParentId || id };
+  }
   if (lowerId.includes('fabric') || main.includes('fabricmc')) {
     return { kind: 'fabric', loader: 'Fabric', mcVersion: rootParentId || id };
   }
@@ -234,7 +241,7 @@ function resolveVersionChain(minecraftDir, versionId) {
   return merged;
 }
 
-function listInstalledVersions(minecraftDir, lastPlayed = {}) {
+function listInstalledVersions(minecraftDir, lastPlayed = {}, playtimeSec = {}) {
   const results = [];
   const versionsDir = path.join(minecraftDir, 'versions');
   if (!fs.existsSync(versionsDir)) return results;
@@ -276,6 +283,7 @@ function listInstalledVersions(minecraftDir, lastPlayed = {}) {
         javaComponent,
         releaseTime: json.releaseTime || json.time || '',
         lastPlayed: lastPlayed[id] || null,
+        playtimeSec: Math.max(0, Number(playtimeSec[id]) || 0),
         dirPath: path.join(versionsDir, id),
         gameDir: minecraftDir
       });
@@ -284,7 +292,7 @@ function listInstalledVersions(minecraftDir, lastPlayed = {}) {
     }
   }
 
-  const orderWeight = { fabric: 0, optifine: 1, forge: 2, release: 3, snapshot: 4 };
+  const orderWeight = { fabric: 0, quilt: 1, optifine: 2, forge: 3, release: 4, snapshot: 5 };
   results.sort((a, b) => {
     const wa = orderWeight[a.kind] ?? 9;
     const wb = orderWeight[b.kind] ?? 9;
@@ -295,12 +303,50 @@ function listInstalledVersions(minecraftDir, lastPlayed = {}) {
   return results;
 }
 
+function resolveForgeMap(promosJson) {
+  const promos = promosJson?.promos || {};
+  const map = new Map();
+  for (const [k, ver] of Object.entries(promos)) {
+    if (k.endsWith('-recommended')) {
+      map.set(k.slice(0, -'-recommended'.length), ver);
+    } else if (k.endsWith('-latest')) {
+      const mc = k.slice(0, -'-latest'.length);
+      if (!map.has(mc)) map.set(mc, ver);
+    }
+  }
+  return map;
+}
+
+function resolveNeoForgeMap(versionsJson) {
+  const list = Array.isArray(versionsJson?.versions) ? versionsJson.versions : [];
+  const map = new Map();
+  // Versions look like 21.1.77 for MC 1.21.1 or 20.4.237 for MC 1.20.4
+  for (const v of list) {
+    if (typeof v !== 'string' || v.includes('-beta') && map.size > 0) {
+      // Prefer stable where available
+    }
+    const parts = v.split('.');
+    if (parts.length < 2) continue;
+    const major = Number.parseInt(parts[0], 10);
+    const minor = Number.parseInt(parts[1], 10);
+    if (Number.isNaN(major) || Number.isNaN(minor)) continue;
+    const mcVer = minor === 0 ? `1.${major}` : `1.${major}.${minor}`;
+    map.set(mcVer, v);
+  }
+  return map;
+}
+
 async function fetchRemoteVersions() {
-  const [mojangRes, fabricGameRes, fabricLoaderRes] = await Promise.all([
-    fetch(VERSION_MANIFEST_URL),
-    fetch(FABRIC_GAME_VERSIONS_URL).catch(() => null),
-    fetch(FABRIC_LOADER_VERSIONS_URL).catch(() => null)
-  ]);
+  const [mojangRes, fabricGameRes, fabricLoaderRes, quiltGameRes, quiltLoaderRes, forgeRes, neoRes] =
+    await Promise.all([
+      fetch(VERSION_MANIFEST_URL),
+      fetch(FABRIC_GAME_VERSIONS_URL).catch(() => null),
+      fetch(FABRIC_LOADER_VERSIONS_URL).catch(() => null),
+      fetch(QUILT_GAME_VERSIONS_URL).catch(() => null),
+      fetch(QUILT_LOADER_VERSIONS_URL).catch(() => null),
+      fetch(FORGE_PROMOS_URL).catch(() => null),
+      fetch(NEOFORGE_MAVEN_META_URL).catch(() => null)
+    ]);
 
   if (!mojangRes.ok) {
     throw new Error(`Failed to fetch Mojang version manifest (${mojangRes.status})`);
@@ -308,11 +354,14 @@ async function fetchRemoteVersions() {
 
   const mojang = await mojangRes.json();
   const fabricSupportedSet = new Set();
+  const quiltSupportedSet = new Set();
   let latestFabricLoader = null;
+  let latestQuiltLoader = null;
+  let forgeMap = new Map();
+  let neoMap = new Map();
 
   if (fabricGameRes?.ok) {
-    const games = await fabricGameRes.json();
-    for (const g of games) {
+    for (const g of await fabricGameRes.json()) {
       if (g.version) fabricSupportedSet.add(g.version);
     }
   }
@@ -321,16 +370,36 @@ async function fetchRemoteVersions() {
     const stable = loaders.find((l) => l.stable) || loaders[0];
     if (stable) latestFabricLoader = stable.version;
   }
+  if (quiltGameRes?.ok) {
+    for (const g of await quiltGameRes.json()) {
+      if (g.version) quiltSupportedSet.add(g.version);
+    }
+  }
+  if (quiltLoaderRes?.ok) {
+    const loaders = await quiltLoaderRes.json();
+    const stable = loaders.find((l) => !l.version?.includes('beta')) || loaders[0];
+    if (stable) latestQuiltLoader = stable.version;
+  }
+  if (forgeRes?.ok) {
+    forgeMap = resolveForgeMap(await forgeRes.json().catch(() => null));
+  }
+  if (neoRes?.ok) {
+    neoMap = resolveNeoForgeMap(await neoRes.json().catch(() => null));
+  }
 
   return {
     latest: mojang.latest,
     latestFabricLoader,
+    latestQuiltLoader,
     versions: (mojang.versions || []).map((v) => ({
       id: v.id,
       type: v.type,
       url: v.url,
       releaseTime: v.releaseTime,
-      fabricSupported: fabricSupportedSet.has(v.id)
+      fabricSupported: fabricSupportedSet.has(v.id),
+      quiltSupported: quiltSupportedSet.has(v.id),
+      forgeVersion: forgeMap.get(v.id) || '',
+      neoforgeVersion: neoMap.get(v.id) || ''
     }))
   };
 }
@@ -509,14 +578,65 @@ async function ensureVersionFiles(minecraftDir, versionId, gameDir, onProgress) 
   return { merged, classpath, nativesDir, assetsDir: effectiveAssetsRoot, assetIndexId };
 }
 
+async function installMetaLoaderProfile({
+  minecraftDir,
+  mcVersion,
+  loaderLabel,
+  metaBaseUrl,
+  loaderListUrl,
+  loaderVersion = '',
+  idPrefix,
+  onProgress
+}) {
+  let ver = loaderVersion;
+  if (!ver) {
+    const lRes = await fetch(loaderListUrl);
+    if (!lRes.ok) throw new Error(`Failed to fetch ${loaderLabel} loader versions`);
+    const loaders = await lRes.json();
+    ver = (loaders.find((l) => l.stable || !String(l.version || '').includes('beta')) || loaders[0])?.version;
+  }
+  if (!ver) throw new Error(`No ${loaderLabel} version found`);
+
+  onProgress?.({ stage: 'manifest', message: `Fetching ${loaderLabel} ${ver}...`, percent: 4 });
+  const profRes = await fetch(
+    `${metaBaseUrl}/versions/loader/${encodeURIComponent(mcVersion)}/${encodeURIComponent(ver)}/profile/json`
+  );
+  if (!profRes.ok) {
+    throw new Error(`${loaderLabel} profile unavailable for ${mcVersion} (${profRes.status})`);
+  }
+  const profJson = await profRes.json();
+  const finalId = profJson.id || `${idPrefix}-${ver}-${mcVersion}`;
+  const loaderDir = path.join(minecraftDir, 'versions', finalId);
+  fs.mkdirSync(loaderDir, { recursive: true });
+  fs.writeFileSync(path.join(loaderDir, `${finalId}.json`), JSON.stringify(profJson, null, 2), 'utf8');
+  return finalId;
+}
+
 async function installRemoteVersion({
   minecraftDir,
   versionId,
   versionUrl,
+  loaderType = '',
+  loaderVersion = '',
   withFabric = false,
   fabricLoaderVersion = '',
   onProgress
 }) {
+  const effectiveLoader = (loaderType || (withFabric ? 'fabric' : 'vanilla')).toLowerCase();
+
+  if (effectiveLoader === 'neoforge' || effectiveLoader === 'forge') {
+    if (!loaderVersion) {
+      throw new Error(`No compatible ${effectiveLoader} build version supplied for Minecraft ${versionId}.`);
+    }
+    return ensureMinecraftAndLoader({
+      minecraftDir,
+      mcVersion: versionId,
+      loaderType: effectiveLoader,
+      loaderVersion,
+      onProgress
+    });
+  }
+
   onProgress?.({ stage: 'manifest', message: `Fetching ${versionId} metadata...`, percent: 2 });
   const vRes = await fetch(versionUrl);
   if (!vRes.ok) throw new Error(`Failed to fetch version JSON for ${versionId}`);
@@ -528,32 +648,28 @@ async function installRemoteVersion({
 
   let finalVersionId = versionId;
 
-  if (withFabric) {
-    let loaderVer = fabricLoaderVersion;
-    if (!loaderVer) {
-      const lRes = await fetch(FABRIC_LOADER_VERSIONS_URL);
-      if (!lRes.ok) throw new Error('Failed to fetch Fabric Loader versions');
-      const loaders = await lRes.json();
-      loaderVer = (loaders.find((l) => l.stable) || loaders[0])?.version;
-    }
-    if (!loaderVer) throw new Error('No Fabric Loader version found');
-
-    onProgress?.({ stage: 'manifest', message: `Fetching Fabric ${loaderVer}...`, percent: 4 });
-    const profRes = await fetch(
-      `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(versionId)}/${encodeURIComponent(loaderVer)}/profile/json`
-    );
-    if (!profRes.ok) {
-      throw new Error(`Fabric profile unavailable for ${versionId} (${profRes.status})`);
-    }
-    const profJson = await profRes.json();
-    finalVersionId = profJson.id || `fabric-loader-${loaderVer}-${versionId}`;
-    const fabricDir = path.join(minecraftDir, 'versions', finalVersionId);
-    fs.mkdirSync(fabricDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(fabricDir, `${finalVersionId}.json`),
-      JSON.stringify(profJson, null, 2),
-      'utf8'
-    );
+  if (effectiveLoader === 'fabric') {
+    finalVersionId = await installMetaLoaderProfile({
+      minecraftDir,
+      mcVersion: versionId,
+      loaderLabel: 'Fabric',
+      metaBaseUrl: 'https://meta.fabricmc.net/v2',
+      loaderListUrl: FABRIC_LOADER_VERSIONS_URL,
+      loaderVersion: loaderVersion || fabricLoaderVersion,
+      idPrefix: 'fabric-loader',
+      onProgress
+    });
+  } else if (effectiveLoader === 'quilt') {
+    finalVersionId = await installMetaLoaderProfile({
+      minecraftDir,
+      mcVersion: versionId,
+      loaderLabel: 'Quilt',
+      metaBaseUrl: 'https://meta.quiltmc.org/v3',
+      loaderListUrl: QUILT_LOADER_VERSIONS_URL,
+      loaderVersion,
+      idPrefix: 'quilt-loader',
+      onProgress
+    });
   }
 
   await ensureVersionFiles(minecraftDir, finalVersionId, minecraftDir, onProgress);

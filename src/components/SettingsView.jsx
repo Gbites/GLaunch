@@ -23,6 +23,9 @@ export default function SettingsView({
   runtimes,
   systemRamMb,
   progress,
+  updateInfo,
+  checkingUpdate,
+  onCheckUpdate,
   onUpdateConfig,
   onScanJava,
   onPickJava,
@@ -34,6 +37,7 @@ export default function SettingsView({
   const [installingComp, setInstallingComp] = useState('');
   const [shortcutNotice, setShortcutNotice] = useState('');
   const { appearance, updateAppearance } = useAppearance();
+  const onUpdateAppearance = updateAppearance;
   const maxSliderRam = Math.min(16384, Math.max(4096, Math.floor(systemRamMb / 1024) * 1024));
 
   const handleInstallRuntime = async (comp) => {
@@ -58,7 +62,7 @@ export default function SettingsView({
             </h2>
           </div>
           <span className="font-mono text-[10.5px] tracking-[0.12em] text-zinc-500 uppercase">
-            GLaunch v1.0 · Made by Gbites
+            GLaunch v1.1 · Made by Gbites
           </span>
         </div>
 
@@ -106,6 +110,35 @@ export default function SettingsView({
                   </button>
                 );
               })}
+            </div>
+
+            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[12.5px] font-medium text-zinc-100">UI Scale</div>
+                <div className="text-[11px] text-zinc-500">
+                  Adjust crisp Chromium window zoom density
+                </div>
+              </div>
+              <div className="flex items-center gap-1 bg-[#09090B] p-1 rounded-[4px] border border-white/[0.08]">
+                {[
+                  { value: 0.9, label: '90%' },
+                  { value: 1.0, label: '100%' },
+                  { value: 1.1, label: '110%' }
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => onUpdateAppearance?.({ uiScale: opt.value })}
+                    className={`px-2.5 py-1 rounded-[3px] font-mono text-[11px] font-medium transition-colors ${
+                      (appearance.uiScale || 1.0) === opt.value
+                        ? 'accent-bg'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -281,6 +314,7 @@ export default function SettingsView({
               >
                 <option value="minimize">Minimize to taskbar</option>
                 <option value="hide">Hide until game closes</option>
+                <option value="tray">Tray mode (lowest RAM while playing)</option>
                 <option value="keep">Keep open</option>
               </select>
             </div>
@@ -398,6 +432,47 @@ export default function SettingsView({
                 className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05]"
               >
                 Start Menu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* App Updates */}
+        <section className="space-y-4">
+          <div className="font-mono text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
+            Launcher Updates
+          </div>
+
+          <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[13px] font-medium text-zinc-100">
+                {updateInfo?.hasUpdate
+                  ? `Update Available: v${updateInfo.latestVersion}`
+                  : `GLaunch v${updateInfo?.currentVersion || '1.1.0'}`}
+              </div>
+              <div className="text-[11.5px] text-zinc-500">
+                {updateInfo?.hasUpdate
+                  ? 'A newer release is published on GitHub.'
+                  : 'Checks github.com/Gbites/GLaunch for newer Windows releases.'}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {updateInfo?.hasUpdate && (
+                <button
+                  type="button"
+                  onClick={() => window.glaunch.openExternal(updateInfo.releaseUrl)}
+                  className="px-3 py-1.5 rounded-[4px] accent-bg text-[11.5px] font-semibold"
+                >
+                  Download Update
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={checkingUpdate}
+                onClick={onCheckUpdate}
+                className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05] disabled:opacity-50"
+              >
+                {checkingUpdate ? 'Checking...' : 'Check Updates'}
               </button>
             </div>
           </div>

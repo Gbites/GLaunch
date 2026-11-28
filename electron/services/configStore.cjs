@@ -55,11 +55,25 @@ function normalizeInstances(rawInstances) {
       javaPath: inst.javaPath || '',
       jvmArgs: inst.jvmArgs || '',
       iconUrl: inst.iconUrl || '',
+      playtimeSec: Math.max(0, Number(inst.playtimeSec) || 0),
       lastPlayed: inst.lastPlayed || null,
       createdAt: inst.createdAt || new Date().toISOString()
     });
   }
   return out;
+}
+
+function normalizeSavedSkins(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((s) => s?.id && s?.dataUrl)
+    .map((s) => ({
+      id: s.id,
+      name: s.name || 'Custom Skin',
+      variant: s.variant === 'slim' ? 'slim' : 'classic',
+      dataUrl: s.dataUrl,
+      createdAt: s.createdAt || ''
+    }));
 }
 
 function getDefaultConfig() {
@@ -74,6 +88,7 @@ function getDefaultConfig() {
     activeAccountId: defaultAcc.id,
     accounts: [defaultAcc],
     instances: [],
+    savedSkins: [],
     ramMb: defaultRamMb,
     jvmPreset: 'g1gc',
     customJvmArgs: '',
@@ -84,7 +99,8 @@ function getDefaultConfig() {
     pinnedVersions: [],
     profileOverrides: {},
     customJavaPaths: [],
-    lastPlayed: {}
+    lastPlayed: {},
+    playtimeSec: {}
   };
 }
 
@@ -111,6 +127,8 @@ class ConfigStore {
         const fallbackUser = merged.activeUsername || 'Player';
         merged.accounts = normalizeAccounts(merged.accounts, fallbackUser);
         merged.instances = normalizeInstances(merged.instances);
+        merged.savedSkins = normalizeSavedSkins(merged.savedSkins);
+        merged.playtimeSec = merged.playtimeSec && typeof merged.playtimeSec === 'object' ? merged.playtimeSec : {};
 
         if (!merged.activeAccountId || !merged.accounts.some((a) => a.id === merged.activeAccountId)) {
           const matchByName = merged.accounts.find((a) => a.name === merged.activeUsername);

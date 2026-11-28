@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { X, Upload, Check, RefreshCw } from 'lucide-react';
+import { X, Upload, Check, RefreshCw, Plus, Trash2 } from 'lucide-react';
 import { loadTextureImage } from '../utils/textureLoader';
 
 function CapeThumb({ url }) {
@@ -37,6 +37,193 @@ function CapeThumb({ url }) {
         style={{ width: 20, height: 32, imageRendering: 'pixelated' }}
         className={ready ? 'block' : 'hidden'}
       />
+    </div>
+  );
+}
+
+function cropToDataUrl(img, sx, sy, sw, sh, overlayArgs = null) {
+  const c = document.createElement('canvas');
+  c.width = sw;
+  c.height = sh;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  if (overlayArgs) {
+    ctx.drawImage(img, ...overlayArgs, 0, 0, sw, sh);
+  }
+  return c.toDataURL();
+}
+
+function Interactive3DSkin({ skinUrl, capeUrl = '', variant = 'classic' }) {
+  const [faces, setFaces] = useState(null);
+  const [rot, setRot] = useState({ x: -12, y: -24 });
+  const draggingRef = useRef(false);
+  const lastPosRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (!skinUrl) {
+      setFaces(null);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([
+      loadTextureImage(skinUrl),
+      capeUrl ? loadTextureImage(capeUrl).catch(() => null) : Promise.resolve(null)
+    ])
+      .then(([img, capeImg]) => {
+        if (cancelled) return;
+        const isSlim = String(variant).toLowerCase() === 'slim';
+        const has64 = img.height >= 64;
+        const aw = isSlim ? 3 : 4;
+        setFaces({
+          aw,
+          headFront: cropToDataUrl(img, 8, 8, 8, 8, [40, 8, 8, 8]),
+          headBack: cropToDataUrl(img, 24, 8, 8, 8, [56, 8, 8, 8]),
+          headRight: cropToDataUrl(img, 0, 8, 8, 8, [32, 8, 8, 8]),
+          headLeft: cropToDataUrl(img, 16, 8, 8, 8, [48, 8, 8, 8]),
+          headTop: cropToDataUrl(img, 8, 0, 8, 8, [40, 0, 8, 8]),
+          torsoFront: cropToDataUrl(img, 20, 20, 8, 12, has64 ? [20, 36, 8, 12] : null),
+          torsoBack: cropToDataUrl(img, 32, 20, 8, 12, has64 ? [32, 36, 8, 12] : null),
+          armRFront: cropToDataUrl(img, 44, 20, aw, 12, has64 ? [44, 36, aw, 12] : null),
+          armRBack: cropToDataUrl(img, 48 + aw, 20, aw, 12, has64 ? [48 + aw, 36, aw, 12] : null),
+          armLFront: has64
+            ? cropToDataUrl(img, 36, 52, aw, 12, [52, 52, aw, 12])
+            : cropToDataUrl(img, 44, 20, aw, 12),
+          armLBack: has64
+            ? cropToDataUrl(img, 40 + aw, 52, aw, 12, [56 + aw, 52, aw, 12])
+            : cropToDataUrl(img, 48 + aw, 20, aw, 12),
+          legRFront: cropToDataUrl(img, 4, 20, 4, 12, has64 ? [4, 36, 4, 12] : null),
+          legRBack: cropToDataUrl(img, 12, 20, 4, 12, has64 ? [12, 36, 4, 12] : null),
+          legLFront: has64
+            ? cropToDataUrl(img, 20, 52, 4, 12, [4, 52, 4, 12])
+            : cropToDataUrl(img, 4, 20, 4, 12),
+          legLBack: has64
+            ? cropToDataUrl(img, 28, 52, 4, 12, [12, 52, 4, 12])
+            : cropToDataUrl(img, 12, 20, 4, 12),
+          capeBack: capeImg ? cropToDataUrl(capeImg, 1, 1, 10, 16) : ''
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setFaces(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [skinUrl, capeUrl, variant]);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!draggingRef.current) return;
+      const dx = e.clientX - lastPosRef.current.x;
+      const dy = e.clientY - lastPosRef.current.y;
+      lastPosRef.current = { x: e.clientX, y: e.clientY };
+      setRot((r) => ({
+        x: Math.max(-55, Math.min(55, r.x - dy * 0.7)),
+        y: r.y + dx * 0.9
+      }));
+    };
+    const onUp = () => {
+      draggingRef.current = false;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, []);
+
+  if (!faces) {
+    return (
+      <div className="w-24 h-48 flex items-center justify-center font-mono text-[10px] text-zinc-500">
+        Loading 3D...
+      </div>
+    );
+  }
+
+  const px = 5.2;
+  const imgStyle = (url, w, h, transform) => ({
+    position: 'absolute',
+    width: w * px,
+    height: h * px,
+    left: '50%',
+    top: '50%',
+    marginLeft: (-w * px) / 2,
+    marginTop: (-h * px) / 2,
+    backgroundImage: `url("${url}")`,
+    backgroundSize: '100% 100%',
+    imageRendering: 'pixelated',
+    backfaceVisibility: 'hidden',
+    transform
+  });
+
+  const aw = faces.aw;
+  const armOffset = (4 + aw / 2) * px;
+
+  return (
+    <div
+      onPointerDown={(e) => {
+        draggingRef.current = true;
+        lastPosRef.current = { x: e.clientX, y: e.clientY };
+      }}
+      onDoubleClick={() => setRot({ x: -12, y: -24 })}
+      title="Drag to rotate · Double-click to reset"
+      className="relative w-28 h-48 flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
+      style={{ perspective: 460 }}
+    >
+      <div
+        style={{
+          position: 'relative',
+          width: 0,
+          height: 0,
+          transformStyle: 'preserve-3d',
+          transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)`
+        }}
+      >
+        {/* Head */}
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translateY(${-12 * px}px)` }}>
+          <div style={imgStyle(faces.headFront, 8, 8, `translateZ(${4 * px}px)`)} />
+          <div style={imgStyle(faces.headBack, 8, 8, `rotateY(180deg) translateZ(${4 * px}px)`)} />
+          <div style={imgStyle(faces.headRight, 8, 8, `rotateY(-90deg) translateZ(${4 * px}px)`)} />
+          <div style={imgStyle(faces.headLeft, 8, 8, `rotateY(90deg) translateZ(${4 * px}px)`)} />
+          <div style={imgStyle(faces.headTop, 8, 8, `rotateX(90deg) translateZ(${4 * px}px)`)} />
+        </div>
+        {/* Torso */}
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translateY(${-2 * px}px)` }}>
+          <div style={imgStyle(faces.torsoFront, 8, 12, `translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.torsoBack, 8, 12, `rotateY(180deg) translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.torsoFront, 4, 12, `rotateY(-90deg) translateZ(${4 * px}px)`)} />
+          <div style={imgStyle(faces.torsoFront, 4, 12, `rotateY(90deg) translateZ(${4 * px}px)`)} />
+        </div>
+        {/* Right & Left Arms */}
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translate3d(${-armOffset}px, ${-2 * px}px, 0)` }}>
+          <div style={imgStyle(faces.armRFront, aw, 12, `translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.armRBack, aw, 12, `rotateY(180deg) translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.armRFront, 4, 12, `rotateY(-90deg) translateZ(${(aw * px) / 2}px)`)} />
+        </div>
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translate3d(${armOffset}px, ${-2 * px}px, 0)` }}>
+          <div style={imgStyle(faces.armLFront, aw, 12, `translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.armLBack, aw, 12, `rotateY(180deg) translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.armLFront, 4, 12, `rotateY(90deg) translateZ(${(aw * px) / 2}px)`)} />
+        </div>
+        {/* Right & Left Legs */}
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translate3d(${-2 * px}px, ${10 * px}px, 0)` }}>
+          <div style={imgStyle(faces.legRFront, 4, 12, `translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.legRBack, 4, 12, `rotateY(180deg) translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.legRFront, 4, 12, `rotateY(-90deg) translateZ(${2 * px}px)`)} />
+        </div>
+        <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translate3d(${2 * px}px, ${10 * px}px, 0)` }}>
+          <div style={imgStyle(faces.legLFront, 4, 12, `translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.legLBack, 4, 12, `rotateY(180deg) translateZ(${2 * px}px)`)} />
+          <div style={imgStyle(faces.legLFront, 4, 12, `rotateY(90deg) translateZ(${2 * px}px)`)} />
+        </div>
+        {/* Cape */}
+        {faces.capeBack && (
+          <div style={{ position: 'absolute', transformStyle: 'preserve-3d', transform: `translateY(${0 * px}px)` }}>
+            <div style={imgStyle(faces.capeBack, 10, 16, `rotateY(180deg) translateZ(${2.4 * px}px)`)} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -185,12 +372,12 @@ function SkinCanvas({ skinUrl, capeUrl = '', variant = 'classic', side = 'front'
   );
 }
 
-export default function SkinModal({ account, onClose, onStateUpdated }) {
+export default function SkinModal({ account, savedSkins = [], onClose, onStateUpdated }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [variant, setVariant] = useState('classic');
-  const [side, setSide] = useState('front'); // 'front' | 'back'
+  const [side, setSide] = useState('3d'); // '3d' | 'front' | 'back'
   const [error, setError] = useState('');
 
   const loadProfile = async () => {
@@ -294,12 +481,20 @@ export default function SkinModal({ account, onClose, onStateUpdated }) {
         <div className="p-5 grid grid-cols-[156px_1fr] gap-6 items-start">
           <div className="p-3.5 rounded-[5px] bg-[#09090B] border border-white/[0.08] flex flex-col items-center gap-3">
             {activeSkin?.url ? (
-              <SkinCanvas
-                skinUrl={activeSkin.url}
-                capeUrl={activeCape?.url || ''}
-                variant={activeSkin.variant || variant}
-                side={side}
-              />
+              side === '3d' ? (
+                <Interactive3DSkin
+                  skinUrl={activeSkin.url}
+                  capeUrl={activeCape?.url || ''}
+                  variant={activeSkin.variant || variant}
+                />
+              ) : (
+                <SkinCanvas
+                  skinUrl={activeSkin.url}
+                  capeUrl={activeCape?.url || ''}
+                  variant={activeSkin.variant || variant}
+                  side={side}
+                />
+              )
             ) : (
               <div className="h-48 flex items-center justify-center font-mono text-[11px] text-zinc-600">
                 No skin
@@ -307,7 +502,7 @@ export default function SkinModal({ account, onClose, onStateUpdated }) {
             )}
 
             <div className="w-full flex items-center gap-1 bg-[#111113] p-0.5 rounded-[4px] border border-white/[0.08]">
-              {['front', 'back'].map((dir) => (
+              {['3d', 'front', 'back'].map((dir) => (
                 <button
                   key={dir}
                   type="button"
@@ -320,6 +515,9 @@ export default function SkinModal({ account, onClose, onStateUpdated }) {
                 </button>
               ))}
             </div>
+            {side === '3d' && activeSkin?.url && (
+              <span className="font-mono text-[9.5px] text-zinc-600">Drag to rotate</span>
+            )}
           </div>
 
           <div className="space-y-5">
@@ -353,6 +551,84 @@ export default function SkinModal({ account, onClose, onStateUpdated }) {
                 <Upload className="w-3.5 h-3.5" />
                 <span>{busy ? 'Uploading...' : 'Select & Upload PNG'}</span>
               </button>
+            </div>
+
+            {/* Saved Skins Locker */}
+            <div className="space-y-2 pt-3 border-t border-white/[0.08]">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
+                  Saved Locker ({savedSkins.length})
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      const nextState = await window.glaunch.saveSkinToLocker({ variant });
+                      if (nextState) onStateUpdated(nextState);
+                    } catch (err) {
+                      setError(err.message);
+                    }
+                  }}
+                  className="text-[11px] text-zinc-300 hover:text-white flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Save PNG</span>
+                </button>
+              </div>
+
+              {savedSkins.length > 0 && (
+                <div className="max-h-24 overflow-y-auto space-y-1">
+                  {savedSkins.map((sk) => (
+                    <div
+                      key={sk.id}
+                      className="flex items-center justify-between gap-2 px-2 py-1 rounded-[4px] bg-[#09090B] border border-white/[0.08]"
+                    >
+                      <div className="min-w-0 flex items-center gap-2">
+                        <span className="text-[11.5px] text-zinc-200 truncate">{sk.name}</span>
+                        <span className="font-mono text-[9.5px] text-zinc-500 uppercase shrink-0">
+                          {sk.variant}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            setError('');
+                            try {
+                              const res = await window.glaunch.uploadSavedSkin({
+                                accountId: account.id,
+                                skinId: sk.id
+                              });
+                              if (res?.profile) setProfile(res.profile);
+                              if (res?.state) onStateUpdated(res.state);
+                            } catch (err) {
+                              setError(err.message || 'Failed applying skin.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                          className="px-2 py-0.5 rounded-[3px] accent-bg text-[10px] font-semibold"
+                        >
+                          Apply
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const nextState = await window.glaunch.deleteSavedSkin(sk.id);
+                            if (nextState) onStateUpdated(nextState);
+                          }}
+                          className="p-1 text-zinc-500 hover:text-red-400"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 pt-3 border-t border-white/[0.08]">

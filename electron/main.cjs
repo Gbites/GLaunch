@@ -3,7 +3,8 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawn, execFile } = require('node:child_process');
 const { promisify } = require('node:util');
-const { app, BrowserWindow, ipcMain, dialog, shell, session, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, nativeImage, Tray, Menu } = require('electron');
+const AdmZip = require('adm-zip');
 const { ConfigStore, makeOfflineAccount } = require('./services/configStore.cjs');
 const {
   scanJavaRuntimes,
@@ -29,6 +30,9 @@ const skinService = require('./services/skinService.cjs');
 const execFileAsync = promisify(execFile);
 
 let mainWindow = null;
+let appTray = null;
+let isTrayModeHidden = false;
+let pendingExitStatus = null;
 let configStore = null;
 let activeChild = null;
 let activeVersionId = null;
@@ -85,6 +89,64 @@ function trimLauncherMemory({ clearNetworkCache = false } = {}) {
 function sendToUI(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, payload);
+  }
+}
+
+function exitTrayMode(statusPayload = null) {
+  isTrayModeHidden = false;
+  if (appTray) {
+    try { appTray.destroy(); } catch {}
+    appTray = null;
+  }
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    if (statusPayload) pendingExitStatus = statusPayload;
+    createWindow();
+  } else {
+    if (!mainWindow.isVisible()) mainWindow.show();
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+}
+
+function enterTrayMode() {
+  if (isTrayModeHidden) return;
+  isTrayModeHidden = true;
+  if (!appTray) {
+    const iconPath = path.join(__dirname, 'icon.png');
+    const trayIcon = fs.existsSync(iconPath)
+      ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 })
+      : nativeImage.createEmpty();
+    appTray = new Tray(trayIcon);
+    appTray.setToolTip('GLaunch — Minecraft Running');
+    const rebuildMenu = () =>
+      Menu.buildFromTemplate([
+        { label: 'Show GLaunch', click: () => exitTrayMode() },
+        {
+          label: 'Stop Game',
+          enabled: Boolean(activeChild?.pid),
+          click: () => {
+            if (activeChild?.pid) {
+              spawn('taskkill', ['/pid', String(activeChild.pid), '/T', '/F'], { windowsHide: true });
+            }
+          }
+        },
+        { type: 'separator' },
+        {
+          label: 'Quit GLaunch',
+          click: () => {
+            isTrayModeHidden = false;
+            if (appTray) { try { appTray.destroy(); } catch {} appTray = null; }
+            app.quit();
+          }
+        }
+      ]);
+    appTray.setContextMenu(rebuildMenu());
+    appTray.on('double-click', () => exitTrayMode());
+  }
+  // Destroy renderer window completely while game plays for minimal background RAM
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.destroy();
+    mainWindow = null;
   }
 }
 
@@ -149,11 +211,20 @@ async function buildFullState(forceRescan = true) {
   const dirChanged = cachedForMinecraftDir !== config.minecraftDir;
 
   if (forceRescan || dirChanged || !cachedVersions) {
-    cachedVersions = listInstalledVersions(config.minecraftDir, config.lastPlayed || {});
+    cachedVersions = listInstalledVersions(
+      config.minecraftDir,
+      config.lastPlayed || {},
+      config.playtimeSec || {}
+    );
   } else {
-    // Refresh only lastPlayed timestamps without re-parsing all version JSONs
+    // Refresh timestamps and playtime without re-parsing version JSONs
     const lp = config.lastPlayed || {};
-    cachedVersions = cachedVersions.map((v) => ({ ...v, lastPlayed: lp[v.id] || null }));
+    const pt = config.playtimeSec || {};
+    cachedVersions = cachedVersions.map((v) => ({
+      ...v,
+      lastPlayed: lp[v.id] || null,
+      playtimeSec: Math.max(0, Number(pt[v.id]) || 0)
+    }));
   }
 
   if (forceRescan || dirChanged || !cachedRuntimes) {
@@ -213,6 +284,10 @@ function createWindow() {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
+    if (pendingExitStatus) {
+      sendToUI('launcher:status', pendingExitStatus);
+      pendingExitStatus = null;
+    }
   });
 
   mainWindow.on('minimize', () => trimLauncherMemory({ clearNetworkCache: true }));
@@ -278,6 +353,8 @@ app.whenReady().then(() => {
       minecraftDir: config.minecraftDir,
       versionId: payload.versionId,
       versionUrl: payload.versionUrl,
+      loaderType: payload.loaderType || '',
+      loaderVersion: payload.loaderVersion || '',
       withFabric: Boolean(payload.withFabric),
       fabricLoaderVersion: payload.fabricLoaderVersion || '',
       onProgress: (prog) => sendToUI('launcher:progress', prog)
@@ -298,40 +375,57 @@ app.whenReady().then(() => {
   });
 
   // Named Instances
-  ipcMain.handle('instances:create', async (_, { name, versionId, copyFromGameDir = '', iconUrl = '' }) => {
-    const config = configStore.get();
-    const cleanName = (name || versionId || 'Instance').trim();
-    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
-    const id = `inst-${slug}-${Date.now().toString(36).slice(-4)}`;
-    const gameDir = path.join(config.minecraftDir, 'instances', id);
-    fs.mkdirSync(gameDir, { recursive: true });
-    fs.mkdirSync(path.join(gameDir, 'mods'), { recursive: true });
+  ipcMain.handle(
+    'instances:create',
+    async (_, { name, versionId, copyFromGameDir = '', iconUrl = '', installFpsPack = false }) => {
+      const config = configStore.get();
+      const cleanName = (name || versionId || 'Instance').trim();
+      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
+      const id = `inst-${slug}-${Date.now().toString(36).slice(-4)}`;
+      const gameDir = path.join(config.minecraftDir, 'instances', id);
+      fs.mkdirSync(gameDir, { recursive: true });
+      fs.mkdirSync(path.join(gameDir, 'mods'), { recursive: true });
 
-    if (copyFromGameDir && fs.existsSync(copyFromGameDir)) {
-      for (const sub of ['mods', 'config', 'resourcepacks', 'shaderpacks']) {
-        const src = path.join(copyFromGameDir, sub);
-        if (fs.existsSync(src)) {
-          fs.cpSync(src, path.join(gameDir, sub), { recursive: true });
+      if (copyFromGameDir && fs.existsSync(copyFromGameDir)) {
+        for (const sub of ['mods', 'config', 'resourcepacks', 'shaderpacks']) {
+          const src = path.join(copyFromGameDir, sub);
+          if (fs.existsSync(src)) {
+            fs.cpSync(src, path.join(gameDir, sub), { recursive: true });
+          }
         }
       }
+
+      if (installFpsPack) {
+        const versions = listInstalledVersions(config.minecraftDir, config.lastPlayed || {}, config.playtimeSec || {});
+        const baseVer = versions.find((v) => v.id === versionId);
+        if (baseVer) {
+          await modrinthService.installFpsOptimizationPack({
+            targetDir: path.join(gameDir, 'mods'),
+            gameVersion: baseVer.mcVersion,
+            loader: (baseVer.loader || 'fabric').toLowerCase(),
+            onProgress: (prog) => sendToUI('launcher:progress', prog)
+          });
+        }
+      }
+
+      const newInst = {
+        id,
+        name: cleanName,
+        versionId,
+        gameDir,
+        iconUrl: iconUrl || 'block:grass',
+        ramMb: null,
+        javaPath: '',
+        jvmArgs: '',
+        playtimeSec: 0,
+        createdAt: new Date().toISOString()
+      };
+
+      const nextInstances = [newInst, ...(config.instances || [])];
+      configStore.update({ instances: nextInstances, selectedVersionId: id });
+      return buildFullState(false);
     }
-
-    const newInst = {
-      id,
-      name: cleanName,
-      versionId,
-      gameDir,
-      iconUrl: iconUrl || 'block:grass',
-      ramMb: null,
-      javaPath: '',
-      jvmArgs: '',
-      createdAt: new Date().toISOString()
-    };
-
-    const nextInstances = [newInst, ...(config.instances || [])];
-    configStore.update({ instances: nextInstances, selectedVersionId: id });
-    return buildFullState(false);
-  });
+  );
 
   ipcMain.handle('instances:pickIcon', async () => {
     const pick = await dialog.showOpenDialog(mainWindow, {
@@ -416,8 +510,98 @@ app.whenReady().then(() => {
     return { instance: inst, state: await buildFullState() };
   });
 
-  // Quick-Play Worlds & Servers
+  // Quick-Play Worlds & Servers + World Backups + Screenshots
   ipcMain.handle('quickPlay:list', async (_, gameDir) => listQuickPlayTargets(gameDir));
+
+  ipcMain.handle('instance:backupWorld', async (_, { gameDir, folder }) => {
+    if (!gameDir || !folder) throw new Error('Invalid world directory');
+    const worldDir = path.join(gameDir, 'saves', folder);
+    if (!fs.existsSync(worldDir)) throw new Error(`World folder "${folder}" not found.`);
+    const backupsDir = path.join(gameDir, 'backups');
+    fs.mkdirSync(backupsDir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const safeName = folder.replace(/[^a-z0-9._-]+/gi, '-');
+    const fileName = `${safeName}-${stamp}.zip`;
+    const backupPath = path.join(backupsDir, fileName);
+
+    const zip = new AdmZip();
+    zip.addLocalFolder(worldDir, folder);
+    zip.writeZip(backupPath);
+    return { backupPath, fileName, backupsDir };
+  });
+
+  ipcMain.handle('instance:listScreenshots', async (_, gameDir) => {
+    if (!gameDir) return [];
+    const dir = path.join(gameDir, 'screenshots');
+    if (!fs.existsSync(dir)) return [];
+    const items = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.png')) continue;
+      const fullPath = path.join(dir, entry.name);
+      const stat = fs.statSync(fullPath);
+      items.push({
+        fileName: entry.name,
+        fullPath,
+        sizeBytes: stat.size,
+        mtimeMs: stat.mtimeMs
+      });
+    }
+    items.sort((a, b) => b.mtimeMs - a.mtimeMs);
+    return items.slice(0, 36);
+  });
+
+  ipcMain.handle('instance:readScreenshot', async (_, filePath) => {
+    if (!filePath || !fs.existsSync(filePath)) return '';
+    const img = nativeImage.createFromPath(filePath);
+    if (img.isEmpty()) return '';
+    const sz = img.getSize();
+    const thumb = sz.width > 380 ? img.resize({ width: 380, quality: 'good' }) : img;
+    return `data:image/png;base64,${thumb.toPNG().toString('base64')}`;
+  });
+
+  ipcMain.handle('instance:deleteScreenshot', async (_, { gameDir, fileName }) => {
+    if (!gameDir || !fileName) return [];
+    const safePath = path.join(gameDir, 'screenshots', path.basename(fileName));
+    if (fs.existsSync(safePath)) fs.unlinkSync(safePath);
+    return [];
+  });
+
+  ipcMain.handle('launcher:checkAppUpdate', async () => {
+    const currentVersion = app.getVersion();
+    try {
+      const res = await fetch('https://api.github.com/repos/Gbites/GLaunch/releases/latest', {
+        headers: { 'User-Agent': `GLaunch/${currentVersion}` }
+      });
+      if (!res.ok) return { currentVersion, hasUpdate: false };
+      const rel = await res.json();
+      const tag = String(rel.tag_name || '').replace(/^v/i, '').trim();
+      const cmp = (a, b) => {
+        const pa = a.split('.').map((n) => Number.parseInt(n, 10) || 0);
+        const pb = b.split('.').map((n) => Number.parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+          if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+        }
+        return 0;
+      };
+      const hasUpdate = Boolean(tag && cmp(tag, currentVersion) > 0);
+      return {
+        currentVersion,
+        latestVersion: tag || currentVersion,
+        hasUpdate,
+        releaseUrl: rel.html_url || 'https://github.com/Gbites/GLaunch/releases'
+      };
+    } catch {
+      return { currentVersion, hasUpdate: false };
+    }
+  });
+
+  ipcMain.handle('os:openExternal', async (_, url) => {
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+      await shell.openExternal(url);
+      return true;
+    }
+    return false;
+  });
 
   // Launch & Kill
   ipcMain.handle('launcher:launch', async (_, payload) => {
@@ -473,6 +657,21 @@ app.whenReady().then(() => {
         onExit: (code) => {
           activeChild = null;
           activeVersionId = null;
+          const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtMs) / 1000));
+          const latestCfg = configStore.get();
+          if (resolved.isInstance) {
+            const nextInsts = (latestCfg.instances || []).map((i) =>
+              i.id === resolved.targetId
+                ? { ...i, playtimeSec: (Number(i.playtimeSec) || 0) + elapsedSec }
+                : i
+            );
+            configStore.update({ instances: nextInsts });
+          } else {
+            const pt = { ...(latestCfg.playtimeSec || {}) };
+            pt[resolved.targetId] = (Number(pt[resolved.targetId]) || 0) + elapsedSec;
+            configStore.update({ playtimeSec: pt });
+          }
+
           const crashReport = analyzeCrash({
             exitCode: code,
             logs: runLogs,
@@ -480,11 +679,18 @@ app.whenReady().then(() => {
             startedAtMs
           });
           runLogs.length = 0;
-          setStatus('idle', { exitCode: code, crashReport });
-          sendToUI('launcher:log', `[GLaunch] Process exited with code ${code ?? 0}`);
-          if (mainWindow && !mainWindow.isDestroyed()) {
-            if (config.launchBehavior === 'hide') mainWindow.show();
-            else if (config.launchBehavior === 'minimize' && mainWindow.isMinimized()) mainWindow.restore();
+          const exitPayload = { status: 'idle', activeVersionId: null, exitCode: code, crashReport };
+          launcherStatus = 'idle';
+
+          if (isTrayModeHidden) {
+            exitTrayMode(exitPayload);
+          } else {
+            sendToUI('launcher:status', exitPayload);
+            sendToUI('launcher:log', `[GLaunch] Process exited with code ${code ?? 0}`);
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              if (config.launchBehavior === 'hide') mainWindow.show();
+              else if (config.launchBehavior === 'minimize' && mainWindow.isMinimized()) mainWindow.restore();
+            }
           }
         }
       });
@@ -503,12 +709,16 @@ app.whenReady().then(() => {
       setStatus('running');
       trimLauncherMemory({ clearNetworkCache: true });
 
-      if (mainWindow && !mainWindow.isDestroyed()) {
+      const preLaunchState = await buildFullState(false);
+
+      if (config.launchBehavior === 'tray') {
+        enterTrayMode();
+      } else if (mainWindow && !mainWindow.isDestroyed()) {
         if (config.launchBehavior === 'hide') mainWindow.hide();
         else if (config.launchBehavior === 'minimize') mainWindow.minimize();
       }
 
-      return { ok: true, state: await buildFullState(false) };
+      return { ok: true, state: preLaunchState };
     } catch (err) {
       activeChild = null;
       activeVersionId = null;
@@ -740,8 +950,61 @@ app.whenReady().then(() => {
   ipcMain.handle('skin:fetchTexture', async (_, url) =>
     skinService.fetchTextureDataUrl(url)
   );
+
+  ipcMain.handle('skin:saveToLocker', async (_, { name = '', variant = 'classic' } = {}) => {
+    const pick = await dialog.showOpenDialog(mainWindow, {
+      title: 'Save Skin PNG to Locker (64×64 or 64×32)',
+      filters: [{ name: 'PNG Skin Texture', extensions: ['png'] }],
+      properties: ['openFile']
+    });
+    if (pick.canceled || pick.filePaths.length === 0) return null;
+    const filePath = pick.filePaths[0];
+    const buf = fs.readFileSync(filePath);
+    const dataUrl = `data:image/png;base64,${buf.toString('base64')}`;
+    const skinEntry = {
+      id: `skin-${Date.now().toString(36)}`,
+      name: (name || path.basename(filePath, '.png')).trim(),
+      variant: variant === 'slim' ? 'slim' : 'classic',
+      dataUrl,
+      createdAt: new Date().toISOString()
+    };
+    const config = configStore.get();
+    configStore.update({ savedSkins: [skinEntry, ...(config.savedSkins || [])].slice(0, 24) });
+    return buildFullState(false);
+  });
+
+  ipcMain.handle('skin:uploadSaved', async (_, { accountId, skinId }) => {
+    const config = configStore.get();
+    const saved = (config.savedSkins || []).find((s) => s.id === skinId);
+    if (!saved?.dataUrl) throw new Error('Saved skin not found.');
+    const base64 = saved.dataUrl.split(',')[1] || '';
+    const buf = Buffer.from(base64, 'base64');
+    const session = await getValidMsaSession(accountId);
+    const profile = await skinService.uploadSkinBuffer(
+      session.mcAccessToken,
+      buf,
+      `${saved.name || 'skin'}.png`,
+      saved.variant
+    );
+    const activeSkin = (profile.skins || []).find((s) => s.state === 'ACTIVE') || profile.skins?.[0];
+    configStore.update({
+      accounts: (configStore.get().accounts || []).map((a) =>
+        a.id === accountId ? { ...a, skinUrl: activeSkin?.url || a.skinUrl } : a
+      )
+    });
+    return { profile, state: await buildFullState(false) };
+  });
+
+  ipcMain.handle('skin:deleteSaved', async (_, skinId) => {
+    const config = configStore.get();
+    configStore.update({
+      savedSkins: (config.savedSkins || []).filter((s) => s.id !== skinId)
+    });
+    return buildFullState(false);
+  });
 });
 
 app.on('window-all-closed', () => {
+  if (isTrayModeHidden) return;
   if (process.platform !== 'darwin') app.quit();
 });

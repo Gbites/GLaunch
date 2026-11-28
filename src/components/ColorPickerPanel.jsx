@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { clampByte, hsvToRgb, rgbToHsv, rgbToHex } from '../utils/appearance';
+import { RotateCcw, Copy, Check } from 'lucide-react';
+import {
+  clampByte,
+  hsvToRgb,
+  rgbToHsv,
+  rgbToHex,
+  encodeThemeString,
+  decodeThemeString
+} from '../utils/appearance';
 
 const PRESET_SWATCHES = [
   { label: 'Monochrome', rgb: { r: 250, g: 250, b: 250 }, mode: 'monochrome' },
@@ -19,6 +26,9 @@ export default function ColorPickerPanel({ appearance, onUpdate }) {
 
   const hsv = rgbToHsv(appearance.rgb);
   const [brightness, setBrightness] = useState(() => Math.max(0.15, hsv.v || 1));
+  const [themeInput, setThemeInput] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [importErr, setImportErr] = useState('');
 
   useEffect(() => {
     const nextV = rgbToHsv(appearance.rgb).v;
@@ -287,6 +297,57 @@ export default function ColorPickerPanel({ appearance, onUpdate }) {
             />
           </div>
         )}
+      </div>
+
+      {/* Share / Import Theme Code */}
+      <div className="pt-3 border-t border-white/[0.06] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
+            Shareable Theme Code
+          </span>
+          <button
+            type="button"
+            onClick={async () => {
+              const code = encodeThemeString(appearance);
+              await navigator.clipboard?.writeText(code).catch(() => {});
+              setCopiedCode(true);
+              setTimeout(() => setCopiedCode(false), 1600);
+            }}
+            className="px-2 py-0.5 rounded-[3px] border border-white/10 text-[10.5px] font-mono text-zinc-300 hover:bg-white/[0.05] flex items-center gap-1"
+          >
+            {copiedCode ? <Check className="w-3 h-3 accent-text" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedCode ? 'Copied' : encodeThemeString(appearance)}</span>
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={themeInput}
+            onChange={(e) => {
+              setThemeInput(e.target.value);
+              setImportErr('');
+            }}
+            placeholder="Paste GLAUNCH:... code to import theme..."
+            className="flex-1 bg-[#09090B] border border-white/10 rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-white/30"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const decoded = decodeThemeString(themeInput);
+              if (!decoded) {
+                setImportErr('Invalid GLAUNCH theme string');
+                return;
+              }
+              onUpdate(decoded);
+              setThemeInput('');
+              setImportErr('');
+            }}
+            className="px-3 py-1.5 rounded-[4px] border border-white/15 bg-[#09090B] hover:bg-white/[0.06] text-[11px] font-medium text-zinc-200"
+          >
+            Import
+          </button>
+        </div>
+        {importErr && <div className="text-[10.5px] text-red-400">{importErr}</div>}
       </div>
     </div>
   );

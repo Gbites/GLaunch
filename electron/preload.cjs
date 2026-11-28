@@ -28,8 +28,17 @@ contextBridge.exposeInMainWorld('glaunch', {
   exportInstance: (targetId) => ipcRenderer.invoke('instances:export', targetId),
   importMrpack: () => ipcRenderer.invoke('instances:importMrpack'),
 
-  // Quick-Play
+  // Quick-Play, Backups & Screenshots
   listQuickPlay: (gameDir) => ipcRenderer.invoke('quickPlay:list', gameDir),
+  backupWorld: (payload) => ipcRenderer.invoke('instance:backupWorld', payload),
+  listScreenshots: (gameDir) => ipcRenderer.invoke('instance:listScreenshots', gameDir),
+  readScreenshot: (filePath) => ipcRenderer.invoke('instance:readScreenshot', filePath),
+  deleteScreenshot: (payload) => ipcRenderer.invoke('instance:deleteScreenshot', payload),
+
+  // App Updates & External Links
+  checkAppUpdate: () => ipcRenderer.invoke('launcher:checkAppUpdate'),
+  openExternal: (url) => ipcRenderer.invoke('os:openExternal', url),
+  setZoomFactor: (factor) => webFrame.setZoomFactor(Math.max(0.8, Math.min(1.25, Number(factor) || 1))),
 
   // Modrinth Content Hub (Mods, Shaders, Resource Packs, Modpacks)
   searchContent: (payload) => ipcRenderer.invoke('content:search', payload),
@@ -56,6 +65,9 @@ contextBridge.exposeInMainWorld('glaunch', {
   uploadSkin: (payload) => ipcRenderer.invoke('skin:upload', payload),
   setCape: (payload) => ipcRenderer.invoke('skin:setCape', payload),
   fetchTexture: (url) => ipcRenderer.invoke('skin:fetchTexture', url),
+  saveSkinToLocker: (payload) => ipcRenderer.invoke('skin:saveToLocker', payload),
+  uploadSavedSkin: (payload) => ipcRenderer.invoke('skin:uploadSaved', payload),
+  deleteSavedSkin: (skinId) => ipcRenderer.invoke('skin:deleteSaved', skinId),
 
   // Java & OS helpers
   scanJava: () => ipcRenderer.invoke('launcher:scanJava'),
