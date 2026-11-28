@@ -1105,8 +1105,8 @@
       if (!isDragging) return;
       const { wx, wy } = screenToWorld(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
       const { halfW, halfH } = getViewportBounds();
-      curX = THREE.MathUtils.clamp(wx, -halfW * 0.90, halfW * 0.90);
-      curY = THREE.MathUtils.clamp(wy, -halfH * 0.79, -halfH * 0.08);
+      curX = THREE.MathUtils.clamp(wx, -halfW * 0.92, halfW * 0.92);
+      curY = THREE.MathUtils.clamp(wy, -halfH * 0.90, halfH * 0.90);
       targetX = curX;
       targetY = curY;
       dragPauseUntil = performance.now() / 1000 + 3.5;
@@ -1208,8 +1208,8 @@
         if (Math.random() > 0.5) triggerWalkerHop(false);
       }
 
-      targetX = THREE.MathUtils.clamp(targetX, -halfW * 0.90, halfW * 0.90);
-      targetY = THREE.MathUtils.clamp(targetY, -halfH * 0.79, -halfH * 0.25);
+      targetX = THREE.MathUtils.clamp(targetX, -halfW * 0.92, halfW * 0.92);
+      targetY = THREE.MathUtils.clamp(targetY, -halfH * 0.90, halfH * 0.90);
 
       const dx = targetX - curX;
       const dy = targetY - curY;
