@@ -3,10 +3,25 @@
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
 - **Website:** https://gbites.github.io/GLaunch/
-- **Downloads (Windows `.exe`):** https://github.com/Gbites/GLaunch/releases
+- **Latest Release (Windows `.exe`):** https://github.com/Gbites/GLaunch/releases/latest
+- **All Releases:** https://github.com/Gbites/GLaunch/releases
 - **Support / Contact:** Discord **`gbite`** or [GitHub Issues](https://github.com/Gbites/GLaunch/issues)
 
 ![GLaunch Play View](./docs/assets/screen-play.png)
+
+---
+
+## What's New in v1.1.0
+
+1. **Multi-Loader Installers (5 Loaders)**: Directly install **Vanilla**, **Fabric**, **Quilt**, **NeoForge**, and **Forge** from **Versions -> Install New**.
+2. **1-Click FPS Boost Pack**: Auto-installs `Sodium`, `Lithium`, `FerriteCore`, `EntityCulling`, and `ModMenu` (or NeoForge/Forge equivalents) when creating an instance.
+3. **Expanded Instance Content Drawer**: Manage **Mods**, **Shaders**, **Resource Packs**, **Worlds** (with 1-click `.zip` backups), and **Screenshots** gallery inline in **Play**.
+4. **Session Playtime Telemetry**: Automatically tracks hours and minutes played per version and isolated instance.
+5. **Tray Mode (`lowest RAM`)**: Unloads the Electron renderer window while Minecraft is running and restores cleanly from the Windows tray or on game exit.
+6. **3D Skin Viewer & Saved Locker**: Pure-CSS interactive **3D drag-to-rotate** player & cape preview alongside Front/Back views plus a local **Saved Skins Locker**.
+7. **Console Log Filters & Support Bundle**: Filter live logs by **All / Errors / Warn** or keyword search, and copy an anonymized 1-click **Debug Report** for bug reports or Discord support (`gbite`).
+8. **In-App GitHub Update Checker**: Title bar update pill and Settings checker pointing straight to new GitHub Releases.
+9. **Shareable Theme Codes & UI Scale**: Export/import `GLAUNCH:...` theme presets and adjust Chromium zoom density (`90% · 100% · 110%`).
 
 ---
 

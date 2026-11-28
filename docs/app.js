@@ -2,32 +2,32 @@ const SCREENS = [
   {
     id: 'play',
     src: './assets/screen-play.png',
-    title: 'Play & Isolated Instances',
-    desc: 'Custom Minecraft block icons, direct Quick-Play worlds & servers, live per-instance Mods count, and hardware telemetry.'
+    title: 'Play, Instances & Content Drawer',
+    desc: '1-click FPS Boost Pack, isolated Mods/Shaders/Packs/Worlds .zip backups, Screenshot gallery, custom block icons, Playtime telemetry & Quick-Play.'
   },
   {
     id: 'mods',
     src: './assets/screen-mods.png',
     title: 'Modrinth Hub',
-    desc: 'Native Modrinth browser with loader & MC version filtering, Auto deps, version dropdown, and Layout switcher.'
+    desc: 'Native Modrinth browser with loader & MC version filtering, Auto deps, SHA-1 batch updates, version dropdown, and Layout switcher.'
   },
   {
     id: 'versions',
     src: './assets/screen-versions.png',
-    title: 'Versions & Loaders',
-    desc: 'Scans Vanilla, Fabric, OptiFine, Forge & NeoForge locally, installs new versions, or imports .mrpack bundles.'
+    title: '5 Loaders & Imports',
+    desc: 'Direct Vanilla, Fabric, Quilt, NeoForge & Forge installers alongside local version discovery and .mrpack modpack import.'
   },
   {
     id: 'settings',
     src: './assets/screen-settings.png',
-    title: 'Color Wheel, Dynamic RGB & Layouts',
-    desc: 'Customize UI accents with HSV color wheel, R/G/B inputs, continuous Dynamic RGB Cycle, and list layout presets.'
+    title: 'Themes, Scale, Tray & Updates',
+    desc: 'HSV color wheel, Dynamic RGB Cycle, Shareable GLAUNCH theme codes, UI Scale (90%–110%), Tray mode, Console Debug Reports & update checks.'
   },
   {
     id: 'skins',
     src: './assets/screen-skins.png',
-    title: 'Minecraft Skin & Capes Studio',
-    desc: 'Preview your player skin from Front & Back with equipped capes, upload Classic/Slim PNGs, and switch unlocked capes.'
+    title: '3D Skin Viewer & Saved Locker',
+    desc: 'Interactive 3D drag-to-rotate skin & cape preview plus Front/Back views, Classic/Slim PNG upload, Saved Skins Locker, and 1-click capes.'
   }
 ];
 
