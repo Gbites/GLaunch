@@ -652,6 +652,41 @@ a {
 }
 
 /* Floating Walker HUD Pill */
+#walker-drag-zone {
+  position: fixed;
+  width: 72px;
+  height: 96px;
+  top: -48px;
+  left: -36px;
+  z-index: 7;
+  cursor: grab;
+  border-radius: 12px;
+  /* Debug outline: border: 1px dashed red; */
+}
+
+#walker-drag-zone.dragging {
+  cursor: grabbing;
+}
+
+#walker-drag-zone::after {
+  content: '⠿ drag';
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  color: rgba(255,255,255,0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+#walker-drag-zone:hover::after {
+  opacity: 1;
+}
+
 .walker-hud {
   position: fixed;
   left: 16px;

@@ -1062,7 +1062,65 @@
     let popBounce = 0;
     let nextWaypointAt = 0;
     let lastScrollBucket = -1;
+    let isDragging = false;
+    let dragPauseUntil = 0;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
     walkerGroup.scale.setScalar(0.84);
+
+    // World <-> screen coordinate helpers (perspective cam at z=20, fov=45)
+    const worldToScreen = (wx, wy) => {
+      const { halfW, halfH } = getViewportBounds();
+      const sx = (wx / halfW + 1) / 2 * window.innerWidth;
+      const sy = (-wy / halfH + 1) / 2 * window.innerHeight;
+      return { sx, sy };
+    };
+    const screenToWorld = (sx, sy) => {
+      const { halfW, halfH } = getViewportBounds();
+      const wx = (sx / window.innerWidth * 2 - 1) * halfW;
+      const wy = -(sy / window.innerHeight * 2 - 1) * halfH;
+      return { wx, wy };
+    };
+
+    // Invisible drag handle div that tracks the character on screen
+    const dragZone = document.createElement('div');
+    dragZone.id = 'walker-drag-zone';
+    dragZone.title = 'Drag me!';
+    document.body.appendChild(dragZone);
+
+    dragZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      dragZone.setPointerCapture(e.pointerId);
+      dragZone.classList.add('dragging');
+      document.body.style.cursor = 'grabbing';
+      // Store offset from character center so it doesn't jump
+      const { sx, sy } = worldToScreen(curX, curY);
+      dragOffsetX = e.clientX - sx;
+      dragOffsetY = e.clientY - sy;
+      triggerWalkerHop(false);
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const { wx, wy } = screenToWorld(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
+      const { halfW, halfH } = getViewportBounds();
+      curX = THREE.MathUtils.clamp(wx, -halfW * 0.90, halfW * 0.90);
+      curY = THREE.MathUtils.clamp(wy, -halfH * 0.79, -halfH * 0.08);
+      targetX = curX;
+      targetY = curY;
+      dragPauseUntil = performance.now() / 1000 + 3.5;
+    });
+
+    document.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      dragZone.classList.remove('dragging');
+      document.body.style.cursor = '';
+      // Little bounce when dropped
+      triggerWalkerHop(false);
+      popBounce = 0.6;
+    });
 
     const triggerWalkerHop = (flip = true) => {
       hopVel = 0.24;
@@ -1124,7 +1182,7 @@
 
       // Scroll-reactive parkour hops along the safe bottom stage & outer viewport margins!
       const scrollBucket = Math.floor(pointerState.scrollNorm * 7);
-      if (scrollBucket !== lastScrollBucket && t > 0.6) {
+      if (!isDragging && t > dragPauseUntil && scrollBucket !== lastScrollBucket && t > 0.6) {
         lastScrollBucket = scrollBucket;
         const side = scrollBucket % 2 === 0 ? 1 : -1;
         targetX = side * Math.max(2.2, halfW * 0.89);
@@ -1133,7 +1191,7 @@
       }
 
       // Periodic autonomous patrol waypoints along webpage bottom floor & outer side margins
-      if (t > nextWaypointAt) {
+      if (!isDragging && t > dragPauseUntil && t > nextWaypointAt) {
         nextWaypointAt = t + 3.0 + Math.random() * 2.0;
         const lane = Math.floor(Math.random() * 4);
         if (lane === 0) {
@@ -1186,9 +1244,13 @@
       flipAngle = flipAngle > 0.05 ? flipAngle * 0.85 : 0;
       popBounce = THREE.MathUtils.lerp(popBounce, 0, 0.1);
 
-      const bob = Math.sin(t * 2.2) * 0.08;
+      const bob = isDragging ? 0 : Math.sin(t * 2.2) * 0.08;
       walkerGroup.position.set(curX, curY + bob, 0);
       accentLight.position.set(curX, curY + 2.2, 3);
+
+      // Keep drag zone div centered on the character's screen position
+      const { sx: dsx, sy: dsy } = worldToScreen(curX, curY + bob);
+      dragZone.style.transform = `translate(${dsx}px, ${dsy}px)`;
 
       charRig.root.position.set(0, hopHeight, 0);
       charRig.root.rotation.y = facingYaw;
