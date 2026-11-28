@@ -254,19 +254,33 @@ document.querySelectorAll('[data-copy-discord]').forEach((el) => {
   });
 });
 
-// Scroll Progress + Reveal Observer
-const updateScrollProgress = () => {
+// Scroll Progress + Guaranteed Reveal Observer (handles fast scrolls & anchor jumps)
+const revealEls = Array.from(document.querySelectorAll('.reveal'));
+revealEls.forEach((el, idx) => {
+  el.style.transitionDelay = `${(idx % 3) * 55}ms`;
+});
+
+const syncScrollAndReveals = () => {
   const docH = document.documentElement.scrollHeight - window.innerHeight;
   const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
   scrollBar.style.transform = `scaleX(${pct})`;
-};
-window.addEventListener('scroll', updateScrollProgress, { passive: true });
-updateScrollProgress();
 
-const revealEls = Array.from(document.querySelectorAll('.reveal'));
-revealEls.forEach((el, idx) => {
-  el.style.transitionDelay = `${(idx % 3) * 70}ms`;
-});
+  const cutoff = window.innerHeight * 0.96;
+  for (const el of revealEls) {
+    if (el.classList.contains('is-visible')) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= cutoff && rect.bottom >= 0) {
+      el.classList.add('is-visible');
+    } else if (rect.bottom < 0) {
+      el.classList.add('is-visible');
+    }
+  }
+};
+
+window.addEventListener('scroll', syncScrollAndReveals, { passive: true });
+window.addEventListener('resize', syncScrollAndReveals, { passive: true });
+window.addEventListener('hashchange', () => setTimeout(syncScrollAndReveals, 50));
+
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -277,12 +291,13 @@ if ('IntersectionObserver' in window) {
         }
       }
     },
-    { threshold: 0.12 }
+    { threshold: 0.01, rootMargin: '80px 0px' }
   );
   revealEls.forEach((el) => observer.observe(el));
 } else {
   revealEls.forEach((el) => el.classList.add('is-visible'));
 }
+syncScrollAndReveals();
 
 // Click ripple matching active accent
 const pulseLayer = document.getElementById('click-pulses');
