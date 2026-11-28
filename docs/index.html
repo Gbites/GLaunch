@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GLaunch — Minimalist Low-Memory Minecraft Launcher by Gbites</title>
+    <meta
+      name="description"
+      content="GLaunch is a lightweight, low-memory open-source Minecraft launcher by Gbites featuring isolated instances with custom block icons, per-instance mod lists, Modrinth integration, Microsoft login with skin & cape previews, auto Java setup, Quick-Play, RGB themes, and crash diagnosis."
+    />
+    <link rel="icon" type="image/png" href="./assets/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="click-pulses" aria-hidden="true"></div>
+
+    <!-- Top Navigation -->
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="#top" class="brand">
+          <img src="./assets/icon.png" alt="GLaunch icon" class="brand-icon" />
+          <span class="brand-name">GLAUNCH</span>
+          <span class="brand-tag">BY GBITES</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#gallery">Screenshots</a>
+          <a href="#performance">Performance</a>
+          <a href="#download">Download</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="theme-bar" role="group" aria-label="Try UI Accent Color">
+            <button type="button" class="swatch-btn active" data-accent="227,2,0" title="Crimson Red" style="--swatch: #e30200"></button>
+            <button type="button" class="swatch-btn" data-accent="34,211,238" title="Cyan" style="--swatch: #22d3ee"></button>
+            <button type="button" class="swatch-btn" data-accent="34,197,94" title="Emerald" style="--swatch: #22c55e"></button>
+            <button type="button" class="swatch-btn" data-accent="168,85,247" title="Violet" style="--swatch: #a855f7"></button>
+            <button type="button" class="swatch-btn" data-accent="250,250,250" title="Monochrome" style="--swatch: #fafafa"></button>
+            <button type="button" id="rgb-toggle" class="rgb-pill" title="Toggle live Dynamic RGB Cycle">
+              RGB
+            </button>
+          </div>
+          <a
+            href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-accent nav-dl"
+          >
+            Download v1.0
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-copy">
+            <div class="eyebrow">THE NEW GLAUNCH · OPEN SOURCE · MADE BY GBITES</div>
+            <h1>Launch Minecraft,<br />stripped of the bloat.</h1>
+            <p class="lead">
+              A lightweight Swiss-minimalist launcher engineered for low RAM usage, isolated
+              per-instance mod lists with custom block icons, Modrinth mods &amp; modpacks,
+              Microsoft login with skin &amp; cape previews, and real-time RGB customization.
+            </p>
+            <div class="hero-cta">
+              <a href="#download" class="btn btn-accent">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download for Windows
+              </a>
+              <a
+                href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
+                </svg>
+                GitHub Source
+              </a>
+            </div>
+
+            <div class="stat-strip">
+              <div class="stat-item">
+                <span class="stat-value">148.6 MB</span>
+                <span class="stat-label">Idle Private RAM</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-value">Vanilla → 26.x</span>
+                <span class="stat-label">Fabric, Forge &amp; NeoForge</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-value">MIT License</span>
+                <span class="stat-label">100% Open Source</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive App Preview Stage -->
+          <div class="showcase-shell">
+            <div class="showcase-tabs" role="tablist" aria-label="Launcher views">
+              <button type="button" class="tab-btn active" data-screen="play" role="tab" aria-selected="true">
+                Play &amp; Instances
+              </button>
+              <button type="button" class="tab-btn" data-screen="mods" role="tab" aria-selected="false">
+                Modrinth Hub
+              </button>
+              <button type="button" class="tab-btn" data-screen="versions" role="tab" aria-selected="false">
+                Versions &amp; Loaders
+              </button>
+              <button type="button" class="tab-btn" data-screen="settings" role="tab" aria-selected="false">
+                RGB &amp; Layout
+              </button>
+              <button type="button" class="tab-btn" data-screen="skins" role="tab" aria-selected="false">
+                Skins &amp; Capes
+              </button>
+            </div>
+
+            <div class="showcase-stage">
+              <img
+                id="showcase-img"
+                src="./assets/screen-play.png"
+                alt="GLaunch Play screen with Crimson accent theme, block icon, Quick-Play, and Mods button"
+              />
+              <button type="button" id="zoom-btn" class="zoom-pill" title="Expand screenshot">
+                Expand View
+              </button>
+            </div>
+
+            <div class="showcase-caption-bar">
+              <div>
+                <span id="showcase-title" class="caption-title">Play &amp; Isolated Instances</span>
+                <span id="showcase-desc" class="caption-desc">
+                  Direct Quick-Play launch targets, live per-instance Mods count, custom block icons, and instant Java/RAM specs.
+                </span>
+              </div>
+              <div class="stage-arrows">
+                <button type="button" id="prev-screen" class="icon-btn" aria-label="Previous screenshot">&#8592;</button>
+                <button type="button" id="next-screen" class="icon-btn" aria-label="Next screenshot">&#8594;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Bento Section -->
+      <section id="features" class="section border-top">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">CAPABILITIES</div>
+            <h2>Everything you need. Nothing in the way.</h2>
+            <p class="section-sub">
+              Built around isolated profiles, instant Modrinth downloads, crisp customization, and automatic setup for fresh installations.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <div class="card-tag">ISOLATED PROFILES</div>
+              <h3>Per-Instance Mod Lists &amp; Block Icons</h3>
+              <p>
+                Keep each instance cleanly separated with its own <code>mods/</code> list—add local
+                <code>.jar</code> files, toggle <code>.disabled</code>, or remove mods in place. Pick from 8 pixel Minecraft block icons or upload any custom image.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-tag">MODRINTH NATIVE</div>
+              <h3>Mods, Shaders, Packs &amp; .mrpack</h3>
+              <p>
+                Browse and search Modrinth natively by Minecraft version and loader (Fabric, Forge, NeoForge, Quilt). Resolves required dependencies automatically and batch-checks updates by SHA-1 hash.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-tag">AUTHENTICATION</div>
+              <h3>Microsoft Xbox Live &amp; Offline Play</h3>
+              <p>
+                Full Microsoft OAuth → Xbox Live → XSTS → Minecraft login stored encrypted at rest via OS <code>safeStorage</code>. Switch between multiple Microsoft or offline accounts in one popover.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-tag">COSMETICS</div>
+              <h3>Skin &amp; Cape Preview Studio</h3>
+              <p>
+                Inspect your active character from Front and Back in crisp pixel art, switch between Classic (4px) and Slim (3px) arms, upload new PNG skins, and swap unlocked capes instantly.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-tag">CUSTOMIZATION</div>
+              <h3>Color Wheel, RGB Cycle &amp; List Layouts</h3>
+              <p>
+                Dial in any accent via the HSV color wheel or R/G/B inputs, enable smooth Dynamic RGB spectrum cycling, and switch list density between Compact, Stacked Card, Large, and Grid views.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-tag">SMART LAUNCHER</div>
+              <h3>Auto Java, Quick-Play &amp; Crash Analysis</h3>
+              <p>
+                Detects Java 8/17/21/25 or installs official Mojang runtimes automatically, reads NBT saves &amp; server lists for direct Quick-Play launch, and diagnoses crashes with actionable fixes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Screenshot Gallery Strip -->
+      <section id="gallery" class="section border-top">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">GALLERY</div>
+            <h2>Real screenshots from GLaunch v1.0</h2>
+            <p class="section-sub">Click any view to inspect it full-screen.</p>
+          </div>
+
+          <div class="gallery-grid">
+            <button type="button" class="gallery-card" data-open-screen="play">
+              <div class="gallery-thumb">
+                <img src="./assets/screen-play.png" alt="Play View" loading="lazy" />
+              </div>
+              <div class="gallery-meta">
+                <strong>Play &amp; Instances</strong>
+                <span>Block icons · Quick Play · Per-instance mods</span>
+              </div>
+            </button>
+
+            <button type="button" class="gallery-card" data-open-screen="mods">
+              <div class="gallery-thumb">
+                <img src="./assets/screen-mods.png" alt="Modrinth Hub View" loading="lazy" />
+              </div>
+              <div class="gallery-meta">
+                <strong>Modrinth Hub</strong>
+                <span>Auto deps · Large layout · Version picker</span>
+              </div>
+            </button>
+
+            <button type="button" class="gallery-card" data-open-screen="versions">
+              <div class="gallery-thumb">
+                <img src="./assets/screen-versions.png" alt="Versions and Loaders View" loading="lazy" />
+              </div>
+              <div class="gallery-meta">
+                <strong>Versions &amp; Loaders</strong>
+                <span>Vanilla · Fabric · OptiFine · .mrpack import</span>
+              </div>
+            </button>
+
+            <button type="button" class="gallery-card" data-open-screen="settings">
+              <div class="gallery-thumb">
+                <img src="./assets/screen-settings.png" alt="Appearance Settings" loading="lazy" />
+              </div>
+              <div class="gallery-meta">
+                <strong>Appearance &amp; RGB Cycle</strong>
+                <span>Color wheel · R/G/B inputs · Layout presets</span>
+              </div>
+            </button>
+
+            <button type="button" class="gallery-card" data-open-screen="skins">
+              <div class="gallery-thumb thumb-centered">
+                <img src="./assets/screen-skins.png" alt="Skin and Capes Modal" loading="lazy" />
+              </div>
+              <div class="gallery-meta">
+                <strong>Skin &amp; Capes Modal</strong>
+                <span>Front/Back preview · PNG upload · 1-click capes</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Low-Memory Architecture Section -->
+      <section id="performance" class="section border-top">
+        <div class="container perf-layout">
+          <div class="perf-copy">
+            <div class="eyebrow">ARCHITECTURE</div>
+            <h2>Built to leave RAM for your game.</h2>
+            <p class="section-sub">
+              Desktop launchers shouldn't hog half a gigabyte in the background while modded Minecraft is trying to allocate memory. GLaunch is tuned from Chromium flags up to Node file streams.
+            </p>
+            <ul class="perf-list">
+              <li><strong>Single-process GPU &amp; V8 size optimization</strong> removes the extra Chromium GPU helper and cuts idle private memory by 72.7%.</li>
+              <li><strong>ZIP Central Directory JAR scanner</strong> reads only <code>fabric.mod.json</code> / <code>mods.toml</code> metadata entries instead of buffering whole JAR files.</li>
+              <li><strong>Streaming SHA-1 &amp; SHA-512 downloads</strong> pipe network chunks straight to disk with a tiny 64 KB buffer.</li>
+              <li><strong>Auto cache trim &amp; pause-on-hide</strong> purges Chromium image/HTTP caches and pauses RGB loops whenever minimized or playing.</li>
+            </ul>
+          </div>
+
+          <div class="perf-panel">
+            <div class="perf-panel-head">
+              <span class="mono-label">MEASURED WINDOWS X64 FOOTPRINT</span>
+              <span class="badge-accent">-72.7% PRIVATE RAM</span>
+            </div>
+
+            <div class="metric-block">
+              <div class="metric-row">
+                <span>Working Set (Total RAM)</span>
+                <span class="mono-num">621.3 MB → <strong>304.4 MB</strong></span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-before" style="width: 100%"></div>
+                <div class="bar-after" style="width: 49%"></div>
+              </div>
+            </div>
+
+            <div class="metric-block">
+              <div class="metric-row">
+                <span>Private Commit (Dedicated Memory)</span>
+                <span class="mono-num">543.6 MB → <strong>148.6 MB</strong></span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-before" style="width: 100%"></div>
+                <div class="bar-after" style="width: 27.3%"></div>
+              </div>
+            </div>
+
+            <div class="metric-block">
+              <div class="metric-row">
+                <span>Renderer Process (Private)</span>
+                <span class="mono-num">237.0 MB → <strong>39.9 MB</strong></span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-before" style="width: 100%"></div>
+                <div class="bar-after" style="width: 16.8%"></div>
+              </div>
+            </div>
+
+            <div class="perf-footnote">
+              Measured on Windows 11 x64 running packaged <code>GLaunch.exe</code> across 3 active processes vs default 4-process baseline.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download & Build Section -->
+      <section id="download" class="section border-top">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">GET GLAUNCH V1.0.0</div>
+            <h2>Ready in one click on Windows.</h2>
+            <p class="section-sub">
+              Your accounts, settings, and <code>.minecraft</code> files stay strictly local on your machine (<code>%APPDATA%\GLaunch</code>).
+            </p>
+          </div>
+
+          <div class="download-grid">
+            <div class="card download-card">
+              <div class="card-tag">RECOMMENDED · INSTALLER</div>
+              <h3>GLaunch Setup (.exe)</h3>
+              <p>
+                Guided Windows installer (87.6 MB) with custom installation folder support, automatic uninstaller, and Start Menu / Desktop shortcuts.
+              </p>
+              <a
+                href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-accent"
+              >
+                Download Setup.exe
+              </a>
+            </div>
+
+            <div class="card download-card">
+              <div class="card-tag">ZERO INSTALL · PORTABLE</div>
+              <h3>GLaunch Portable (.exe)</h3>
+              <p>
+                Single standalone executable (80.6 MB). Double-click and run anywhere with zero installation steps required.
+              </p>
+              <a
+                href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost"
+              >
+                Download Portable.exe
+              </a>
+            </div>
+
+            <div class="card download-card source-card">
+              <div class="card-tag">BUILD FROM SOURCE</div>
+              <h3>Run via Node.js 18+</h3>
+              <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-.git
+cd GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-
+npm install &amp;&amp; npm start</code></pre>
+              <button type="button" id="copy-cmd" class="btn btn-ghost">Copy Commands</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer border-top">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <img src="./assets/icon.png" alt="" class="footer-icon" />
+          <span><strong>GLAUNCH</strong> · Made by Gbites · MIT License</span>
+        </div>
+        <div class="footer-right">
+          <a
+            href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Releases
+          </a>
+          <a
+            href="https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Issues
+          </a>
+        </div>
+      </div>
+      <div class="container footer-disclaimer">
+        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+      </div>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Expanded screenshot">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close preview">&times;</button>
+      <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
