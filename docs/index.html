@@ -37,7 +37,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=111-3d5" />
+    <link rel="stylesheet" href="./styles.css?v=111-3d8" />
   </head>
   <body>
     <!-- Fixed Living Background Layers -->
@@ -203,11 +203,16 @@
             </aside>
           </div>
 
-          <!-- Interactive 3D Tilt App Preview Stage -->
+          <!-- Interactive Real GLaunch App + Screenshots Switcher -->
           <div class="showcase-perspective">
-            <div id="showcase-shell" class="showcase-shell spotlight-card">
+            <div id="showcase-shell" class="showcase-shell spotlight-card is-live-demo">
               <div class="showcase-tabs" role="tablist" aria-label="Launcher views">
-                <button type="button" class="tab-btn active" data-screen="play" role="tab" aria-selected="true">
+                <button type="button" id="mode-demo-btn" class="tab-btn demo-pill active" role="tab" aria-selected="true">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  Live Interactive App
+                </button>
+                <span class="tab-divider" aria-hidden="true"></span>
+                <button type="button" class="tab-btn" data-screen="play" role="tab" aria-selected="false">
                   Play &amp; Instances
                 </button>
                 <button type="button" class="tab-btn" data-screen="mods" role="tab" aria-selected="false">
@@ -222,25 +227,35 @@
                 <button type="button" class="tab-btn" data-screen="skins" role="tab" aria-selected="false">
                   3D Skin &amp; Locker
                 </button>
+                <button type="button" id="demo-reset-btn" class="tab-reset-btn" title="Reset interactive demo state">
+                  Reset Demo
+                </button>
               </div>
 
               <div class="showcase-stage">
                 <div class="showcase-sheen" aria-hidden="true"></div>
+                <iframe
+                  id="demo-iframe"
+                  src="./demo/index.html?v=111-3d6"
+                  title="Interactive GLaunch Application Demo"
+                  loading="eager"
+                ></iframe>
                 <img
                   id="showcase-img"
+                  class="hidden"
                   src="./assets/screen-play.png"
                   alt="GLaunch Play screen with Crimson accent theme, block icon, Quick-Play, and Mods button"
                 />
-                <button type="button" id="zoom-btn" class="zoom-pill" title="Expand screenshot">
+                <button type="button" id="zoom-btn" class="zoom-pill hidden" title="Expand screenshot">
                   Expand View
                 </button>
               </div>
 
               <div class="showcase-caption-bar">
                 <div>
-                  <span id="showcase-title" class="caption-title">Play, Instances &amp; Content Drawer</span>
+                  <span id="showcase-title" class="caption-title">Live GLaunch v1.1.1 — Interactive Browser Demo</span>
                   <span id="showcase-desc" class="caption-desc">
-                    1-click FPS Boost Pack, isolated Mods/Shaders/Packs/Worlds .zip backups, Screenshot gallery, custom block icons, Playtime telemetry &amp; Quick-Play.
+                    Try the real launcher UI right here — browse Modrinth mods, switch loaders, tweak RGB/surfaces in Settings, or spin the 3D skin locker.
                   </span>
                 </div>
                 <div class="stage-arrows">
@@ -633,8 +648,8 @@ npm install &amp;&amp; npm start</code></pre>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="./vendor/three-lite.js?v=111-3d5"></script>
-    <script src="./three-scene.js?v=111-3d5"></script>
-    <script src="./app.js?v=111-3d5"></script>
+    <script src="./vendor/three-lite.js?v=111-3d8"></script>
+    <script src="./three-scene.js?v=111-3d8"></script>
+    <script src="./app.js?v=111-3d8"></script>
   </body>
 </html>

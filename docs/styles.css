@@ -847,9 +847,26 @@ a {
   opacity: 1;
 }
 
+.showcase-shell.is-live-demo,
+.showcase-shell.is-live-demo:hover {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+.showcase-shell.is-live-demo::before,
+.showcase-shell.is-live-demo .showcase-sheen,
+.showcase-shell.is-live-demo .stage-arrows {
+  display: none;
+}
+
+.showcase-shell.is-live-demo .showcase-tabs {
+  transform: none !important;
+}
+
 .showcase-tabs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
@@ -858,6 +875,9 @@ a {
 }
 
 .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 14px;
   border-radius: 5px;
   border: 1px solid transparent;
@@ -867,6 +887,39 @@ a {
   font-weight: 500;
   cursor: pointer;
   transition: all 170ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-btn.demo-pill .live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.tab-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-strong);
+  margin: 0 4px;
+}
+
+.tab-reset-btn {
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.tab-reset-btn:hover {
+  color: var(--text);
+  border-color: rgba(var(--accent-rgb), 0.55);
 }
 
 .tab-btn:hover {
@@ -883,12 +936,32 @@ a {
 
 .showcase-stage {
   position: relative;
+  width: 100%;
   background: #09090b;
   aspect-ratio: 1015 / 646;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.showcase-shell.is-live-demo .showcase-stage {
+  aspect-ratio: auto;
+  height: clamp(540px, 72vh, 660px);
+  display: block;
+}
+
+#demo-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #09090b;
+}
+
+#demo-iframe.hidden,
+.showcase-stage .hidden {
+  display: none !important;
 }
 
 .showcase-stage img {

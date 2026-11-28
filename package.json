@@ -28,6 +28,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.js",
     "check:main": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.cjs')?[path.join(d,e.name)]:[]);for(const f of walk('electron'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});\"",
     "start": "npm run build && electron .",
     "launch": "electron .",

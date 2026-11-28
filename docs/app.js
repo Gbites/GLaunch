@@ -70,6 +70,8 @@ function applyAccentRgb(r, g, b) {
       [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
     hexBadge.textContent = hex;
   }
+  const demoFrame = document.getElementById('demo-iframe');
+  demoFrame?.contentWindow?.postMessage?.({ type: 'glaunch-accent', rgb: { r, g, b } }, '*');
 }
 window.__glaunchRgb = [227, 2, 0];
 
@@ -147,8 +149,42 @@ rgbBtn.addEventListener('click', () => {
   }
 });
 
-// Animated Tabbed Screenshot Showcase
+// Interactive Real App Demo + Screenshot Fallback Switcher
+const demoIframe = document.getElementById('demo-iframe');
+const modeDemoBtn = document.getElementById('mode-demo-btn');
+const demoResetBtn = document.getElementById('demo-reset-btn');
+const zoomBtnEl = document.getElementById('zoom-btn');
+const stageArrowsEl = document.querySelector('.stage-arrows');
+let showcaseMode = 'demo';
+
+function setShowcaseMode(mode) {
+  showcaseMode = mode === 'screenshots' ? 'screenshots' : 'demo';
+  const isDemo = showcaseMode === 'demo';
+  showcaseShell?.classList.toggle('is-live-demo', isDemo);
+  if (isDemo && showcaseShell) showcaseShell.style.transform = '';
+  demoIframe?.classList.toggle('hidden', !isDemo);
+  imgEl?.classList.toggle('hidden', isDemo);
+  zoomBtnEl?.classList.toggle('hidden', isDemo);
+  stageArrowsEl?.classList.toggle('hidden', isDemo);
+  modeDemoBtn?.classList.toggle('active', isDemo);
+  modeDemoBtn?.setAttribute('aria-selected', String(isDemo));
+  if (demoResetBtn) demoResetBtn.style.display = isDemo ? '' : 'none';
+
+  if (isDemo) {
+    titleEl.textContent = 'Live GLaunch v1.1.1 — Interactive Browser Demo';
+    descEl.textContent =
+      'Try the real launcher UI right here — browse Modrinth mods, switch loaders, tweak RGB/surfaces in Settings, or spin the 3D skin locker.';
+    tabBtns.forEach((b) => {
+      if (b.dataset.screen) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      }
+    });
+  }
+}
+
 function showScreen(index) {
+  setShowcaseMode('screenshots');
   activeIdx = (index + SCREENS.length) % SCREENS.length;
   const item = SCREENS[activeIdx];
   imgEl.classList.add('is-switching');
@@ -160,13 +196,31 @@ function showScreen(index) {
   titleEl.textContent = item.title;
   descEl.textContent = item.desc;
   tabBtns.forEach((b) => {
+    if (!b.dataset.screen) return;
     const isMatch = b.dataset.screen === item.id;
     b.classList.toggle('active', isMatch);
     b.setAttribute('aria-selected', String(isMatch));
   });
 }
 
+if (modeDemoBtn) {
+  modeDemoBtn.addEventListener('click', () => setShowcaseMode('demo'));
+}
+
+if (demoResetBtn) {
+  demoResetBtn.addEventListener('click', () => {
+    try {
+      demoIframe?.contentWindow?.localStorage?.removeItem('glaunch_web_demo_v1');
+      demoIframe?.contentWindow?.localStorage?.removeItem('glaunch:appearance:v1');
+    } catch {}
+    if (demoIframe) demoIframe.src = './demo/index.html?v=111-3d6&r=' + Date.now();
+    setShowcaseMode('demo');
+    showToast('Interactive demo state reset');
+  });
+}
+
 tabBtns.forEach((btn) => {
+  if (!btn.dataset.screen) return;
   btn.addEventListener('click', () => {
     const idx = SCREENS.findIndex((s) => s.id === btn.dataset.screen);
     if (idx >= 0) showScreen(idx);
@@ -176,9 +230,10 @@ tabBtns.forEach((btn) => {
 document.getElementById('prev-screen').addEventListener('click', () => showScreen(activeIdx - 1));
 document.getElementById('next-screen').addEventListener('click', () => showScreen(activeIdx + 1));
 
-// Subtle 3D tilt + specular sheen on Showcase frame
+// Subtle 3D tilt + specular sheen on Showcase frame (only in static screenshot mode)
 if (showcaseShell) {
   showcaseShell.addEventListener('pointermove', (e) => {
+    if (showcaseShell.classList.contains('is-live-demo')) return;
     const rect = showcaseShell.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
