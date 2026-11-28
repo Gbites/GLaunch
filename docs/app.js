@@ -59,10 +59,19 @@ function showToast(msg) {
 
 function applyAccentRgb(r, g, b) {
   currentRgb = [r, g, b];
+  window.__glaunchRgb = [r, g, b];
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
   root.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
   root.style.setProperty('--accent-fg', lum > 145 ? '#09090b' : '#fafafa');
+  const hexBadge = document.getElementById('hero-accent-badge');
+  if (hexBadge) {
+    const hex =
+      '#' +
+      [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    hexBadge.textContent = hex;
+  }
 }
+window.__glaunchRgb = [227, 2, 0];
 
 function hsvToRgb(h) {
   const s = 0.88;
@@ -124,6 +133,7 @@ swatchBtns.forEach((btn) => {
     btn.classList.add('active');
     const [r, g, b] = btn.dataset.accent.split(',').map(Number);
     applyAccentRgb(r, g, b);
+    window.glaunchTrigger3DPulse?.(0.85);
   });
 });
 
@@ -133,6 +143,7 @@ rgbBtn.addEventListener('click', () => {
     swatchBtns[0]?.click();
   } else {
     startRgbCycle();
+    window.glaunchTrigger3DPulse?.(1.1);
   }
 });
 
@@ -165,26 +176,47 @@ tabBtns.forEach((btn) => {
 document.getElementById('prev-screen').addEventListener('click', () => showScreen(activeIdx - 1));
 document.getElementById('next-screen').addEventListener('click', () => showScreen(activeIdx + 1));
 
-// Subtle 3D tilt on Showcase frame
+// Subtle 3D tilt + specular sheen on Showcase frame
 if (showcaseShell) {
   showcaseShell.addEventListener('pointermove', (e) => {
     const rect = showcaseShell.getBoundingClientRect();
-    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -3.5;
-    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 3.5;
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+    const rx = (ny - 0.5) * -5.5;
+    const ry = (nx - 0.5) * 6.5;
     showcaseShell.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    showcaseShell.style.setProperty('--sx', `${(nx * 100).toFixed(1)}%`);
+    showcaseShell.style.setProperty('--sy', `${(ny * 100).toFixed(1)}%`);
   });
   showcaseShell.addEventListener('pointerleave', () => {
     showcaseShell.style.transform = '';
   });
 }
 
-// Cursor Spotlight on Cards
+// 3D Parallax Micro-Tilt & Cursor Spotlight on Cards
 document.querySelectorAll('.spotlight-card').forEach((card) => {
+  const allowTilt = !card.classList.contains('showcase-shell') && !card.classList.contains('hero-3d-stage') && !card.classList.contains('stat-strip');
   card.addEventListener('pointermove', (e) => {
     const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    card.style.setProperty('--mx', `${px}px`);
+    card.style.setProperty('--my', `${py}px`);
+    if (allowTilt) {
+      const rx = ((py / Math.max(1, rect.height)) - 0.5) * -7;
+      const ry = ((px / Math.max(1, rect.width)) - 0.5) * 7;
+      card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      card.style.setProperty('--lift', '-4px');
+    }
   });
+  if (allowTilt) {
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+      card.style.setProperty('--lift', '0px');
+    });
+  }
 });
 
 // Lightbox Modal
@@ -315,8 +347,9 @@ window.addEventListener(
   true
 );
 
-// Living Pixel-Block Background Particles Canvas (pauses when hidden)
+// Living Pixel-Block Background Particles Fallback (runs only if WebGL is unavailable)
 (function initParticles() {
+  if (window.__glaunchWebGLReady) return;
   const canvas = document.getElementById('bg-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
