@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-.git"
+    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER.git"
   },
-  "homepage": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-#readme",
+  "homepage": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER#readme",
   "bugs": {
-    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/issues"
+    "url": "https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER/issues"
   },
   "keywords": [
     "minecraft",

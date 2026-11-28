@@ -2,7 +2,7 @@
 
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
-> **Project Website:** Built in [`docs/`](./docs/index.html) (GitHub Pages ready at `https://gbites.github.io/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-/`)
+> **Project Website:** Built in [`docs/`](./docs/index.html) (GitHub Pages ready at `https://gbites.github.io/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER/`)
 
 ---
 
@@ -42,8 +42,8 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ### Install & Run
 ```bash
-git clone https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-.git
-cd GLaunch-MINECRAFT-OPEN-SOURCE-CLIENT-
+git clone https://github.com/Gbites/GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER.git
+cd GLaunch-MINECRAFT-OPEN-SOURCE-LAUNCHER
 npm install
 npm start
 ```
