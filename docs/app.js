@@ -298,6 +298,9 @@ document.querySelectorAll('.skin-chip').forEach((chip) => {
   });
 });
 
+// Auto-spawn Gbites skin on load (after 3D engine is ready)
+setTimeout(() => spawnSkinByUsername('Gbites'), 1200);
+
 // Copy source command
 const copyBtn = document.getElementById('copy-cmd');
 copyBtn.addEventListener('click', async () => {
