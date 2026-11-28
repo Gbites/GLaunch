@@ -290,5 +290,38 @@ input[type='range'].swiss-slider:active::-webkit-slider-thumb {
 }
 
 .accent-glow:hover:not(:disabled) {
-  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.25);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), var(--glow-alpha, 0.25));
+}
+
+/* Custom Surface Themes & Structural Presets (Zero-JS CSS variables) */
+html[data-surface='graphite'] body,
+html[data-surface='graphite'] main {
+  background-color: #0e1015 !important;
+}
+
+html[data-surface='grid'] main {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html[data-corners='sharp'] * {
+  --ui-rad: 2px;
+}
+html[data-corners='sharp'] [class*='rounded-['] {
+  border-radius: 2px !important;
+}
+html[data-corners='soft'] [class*='rounded-\[4px\]'],
+html[data-corners='soft'] [class*='rounded-\[5px\]'],
+html[data-corners='soft'] [class*='rounded-\[6px\]'] {
+  border-radius: 10px !important;
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }

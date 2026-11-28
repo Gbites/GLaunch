@@ -62,7 +62,7 @@ export default function SettingsView({
             </h2>
           </div>
           <span className="font-mono text-[10.5px] tracking-[0.12em] text-zinc-500 uppercase">
-            GLaunch v1.1 · Made by Gbites
+            GLaunch v1.1.1 · Made by Gbites
           </span>
         </div>
 
@@ -139,6 +139,87 @@ export default function SettingsView({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {[
+              {
+                title: 'Surface Backdrop',
+                sub: 'Adjust launcher dark surface style or hairline grid',
+                key: 'surfaceTheme',
+                options: [
+                  { id: 'oled', label: 'OLED' },
+                  { id: 'graphite', label: 'Graphite' },
+                  { id: 'grid', label: 'Tech Grid' }
+                ]
+              },
+              {
+                title: 'Corner Radius',
+                sub: 'Choose card & control edge geometry',
+                key: 'cornerStyle',
+                options: [
+                  { id: 'sharp', label: 'Sharp' },
+                  { id: 'default', label: 'Balanced' },
+                  { id: 'soft', label: 'Soft' }
+                ]
+              },
+              {
+                title: 'Accent Glow',
+                sub: 'Adjust hover glow intensity around accent actions',
+                key: 'accentGlow',
+                options: [
+                  { id: 'off', label: 'Off' },
+                  { id: 'subtle', label: 'Subtle' },
+                  { id: 'vibrant', label: 'Vibrant' }
+                ]
+              }
+            ].map((group) => (
+              <div key={group.key} className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-[12.5px] font-medium text-zinc-100">{group.title}</div>
+                  <div className="text-[11px] text-zinc-500">{group.sub}</div>
+                </div>
+                <div className="flex items-center gap-1 bg-[#09090B] p-1 rounded-[4px] border border-white/[0.08]">
+                  {group.options.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdateAppearance?.({ [group.key]: opt.id })}
+                      className={`px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors ${
+                        (appearance[group.key] || group.options[0].id) === opt.id
+                          ? 'accent-bg font-semibold'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[12.5px] font-medium text-zinc-100">Minimal Motion (Low RAM)</div>
+                <div className="text-[11px] text-zinc-500">
+                  Disables UI transitions &amp; click ripple effects for instant response
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(appearance.reducedMotion)}
+                onClick={() => onUpdateAppearance?.({ reducedMotion: !appearance.reducedMotion })}
+                className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                  appearance.reducedMotion ? 'accent-bg' : 'bg-zinc-800'
+                }`}
+              >
+                <span
+                  style={{ backgroundColor: appearance.reducedMotion ? 'var(--accent-fg)' : undefined }}
+                  className={`w-4 h-4 rounded-full transition-transform ${
+                    appearance.reducedMotion ? 'translate-x-5' : 'bg-zinc-500 translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
           </div>
         </section>
@@ -448,12 +529,16 @@ export default function SettingsView({
               <div className="text-[13px] font-medium text-zinc-100">
                 {updateInfo?.hasUpdate
                   ? `Update Available: v${updateInfo.latestVersion}`
-                  : `GLaunch v${updateInfo?.currentVersion || '1.1.0'}`}
+                  : `GLaunch v${updateInfo?.currentVersion || '1.1.1'}`}
               </div>
               <div className="text-[11.5px] text-zinc-500">
                 {updateInfo?.hasUpdate
                   ? 'A newer release is published on GitHub.'
-                  : 'Checks github.com/Gbites/GLaunch for newer Windows releases.'}
+                  : updateInfo?.error
+                    ? 'Could not reach GitHub Releases right now.'
+                    : updateInfo?.checkedManually
+                      ? `Up to date — running latest release (v${updateInfo.currentVersion || '1.1.1'}).`
+                      : 'Checks github.com/Gbites/GLaunch for newer Windows releases.'}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">

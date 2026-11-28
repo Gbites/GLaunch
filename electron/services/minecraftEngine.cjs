@@ -5,7 +5,9 @@ const crypto = require('node:crypto');
 const { spawn, execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { Readable } = require('node:stream');
-const AdmZip = require('adm-zip');
+const APP_VERSION = require('../../package.json').version || '1.1.0';
+let AdmZipClass = null;
+const getAdmZip = () => (AdmZipClass ||= require('adm-zip'));
 
 const execFileAsync = promisify(execFile);
 const {
@@ -322,15 +324,17 @@ function resolveNeoForgeMap(versionsJson) {
   const map = new Map();
   // Versions look like 21.1.77 for MC 1.21.1 or 20.4.237 for MC 1.20.4
   for (const v of list) {
-    if (typeof v !== 'string' || v.includes('-beta') && map.size > 0) {
-      // Prefer stable where available
-    }
+    if (typeof v !== 'string') continue;
     const parts = v.split('.');
     if (parts.length < 2) continue;
     const major = Number.parseInt(parts[0], 10);
     const minor = Number.parseInt(parts[1], 10);
     if (Number.isNaN(major) || Number.isNaN(minor)) continue;
     const mcVer = minor === 0 ? `1.${major}` : `1.${major}.${minor}`;
+    const isBeta = v.includes('-beta') || v.includes('-alpha');
+    if (isBeta && map.has(mcVer) && !String(map.get(mcVer)).includes('-beta')) {
+      continue;
+    }
     map.set(mcVer, v);
   }
   return map;
@@ -500,6 +504,7 @@ async function ensureVersionFiles(minecraftDir, versionId, gameDir, onProgress) 
     onProgress?.({ stage: 'natives', message: 'Extracting native libraries...', percent: 48 });
     for (const item of pendingNatives) {
       if (!fs.existsSync(item.jarPath)) continue;
+      const AdmZip = getAdmZip();
       const zip = new AdmZip(item.jarPath);
       for (const entry of zip.getEntries()) {
         if (entry.isDirectory) continue;
@@ -905,7 +910,7 @@ async function launchMinecraft({
     version_type: merged.type || 'release',
     natives_directory: nativesDir,
     launcher_name: 'GLaunch',
-    launcher_version: '1.0.0',
+    launcher_version: APP_VERSION,
     classpath: classpath.join(path.delimiter),
     resolution_width: config.customWidth || 1280,
     resolution_height: config.customHeight || 720,
@@ -929,7 +934,7 @@ async function launchMinecraft({
     jvmArgs.push(
       `-Djava.library.path=${nativesDir}`,
       '-Dminecraft.launcher.brand=GLaunch',
-      '-Dminecraft.launcher.version=1.0.0',
+      `-Dminecraft.launcher.version=${APP_VERSION}`,
       '-cp',
       vars.classpath
     );

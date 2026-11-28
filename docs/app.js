@@ -20,8 +20,8 @@ const SCREENS = [
   {
     id: 'settings',
     src: './assets/screen-settings.png',
-    title: 'Themes, Scale, Tray & Updates',
-    desc: 'HSV color wheel, Dynamic RGB Cycle, Shareable GLAUNCH theme codes, UI Scale (90%–110%), Tray mode, Console Debug Reports & update checks.'
+    title: 'Themes, Surfaces, Scale, Tray & Updates',
+    desc: 'HSV color wheel, Dynamic RGB, Shareable GLAUNCH theme codes, OLED/Graphite/Tech Grid backdrops, Sharp/Balanced/Soft corners, Accent Glow, Minimal Motion, UI Scale, Tray mode & GitHub updates.'
   },
   {
     id: 'skins',
@@ -76,7 +76,7 @@ function hsvToRgb(h) {
   else if (h < 180) [r, g, b] = [0, c, x];
   else if (h < 240) [r, g, b] = [0, x, c];
   else if (h < 300) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
+  else[r, g, b] = [c, 0, x];
   return [
     Math.round((r + m) * 255),
     Math.round((g + m) * 255),
@@ -232,7 +232,7 @@ window.addEventListener('keydown', (e) => {
 const copyBtn = document.getElementById('copy-cmd');
 copyBtn.addEventListener('click', async () => {
   const text = document.getElementById('clone-cmd').innerText;
-  await navigator.clipboard?.writeText(text).catch(() => {});
+  await navigator.clipboard?.writeText(text).catch(() => { });
   copyBtn.textContent = 'Copied!';
   showToast('Build commands copied to clipboard');
   setTimeout(() => {
@@ -243,7 +243,7 @@ copyBtn.addEventListener('click', async () => {
 // Copy Discord handle: gbite
 document.querySelectorAll('[data-copy-discord]').forEach((el) => {
   el.addEventListener('click', async () => {
-    await navigator.clipboard?.writeText('gbite').catch(() => {});
+    await navigator.clipboard?.writeText('gbite').catch(() => { });
     showToast('Copied Discord handle: gbite');
     if (el.id === 'copy-discord-main') {
       el.textContent = 'Copied: gbite!';

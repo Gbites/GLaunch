@@ -57,12 +57,12 @@
             </button>
           </div>
           <a
-            href="https://github.com/Gbites/GLaunch/releases"
+            href="https://github.com/Gbites/GLaunch/releases/latest"
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-accent nav-dl"
           >
-            Download v1.1
+            Download v1.1.1
           </a>
         </div>
       </div>
@@ -75,14 +75,14 @@
           <div class="hero-copy hero-stagger">
             <div class="hero-pill">
               <span class="live-dot" aria-hidden="true"></span>
-              <span>THE NEW GLAUNCH · V1.1.0 RELEASE · MADE BY GBITES</span>
+              <span>THE NEW GLAUNCH · V1.1.1 RELEASE · MADE BY GBITES</span>
             </div>
             <h1>
               Launch Minecraft,<br />
               <span class="gradient-text">stripped of the bloat.</span>
             </h1>
             <p class="lead">
-              A lightweight Swiss-minimalist launcher engineered for low RAM usage, Vanilla/Fabric/Quilt/NeoForge/Forge installs, 1-click FPS Boost Packs, isolated instances with custom block icons &amp; world backups, 3D skin previews, and real-time RGB themes.
+              A lightweight Swiss-minimalist launcher engineered for low RAM usage (297.9 MB Working Set), Vanilla/Fabric/Quilt/NeoForge/Forge installs, 1-click FPS Boost Packs, isolated instances with block icons &amp; world backups, 3D skin previews, and deep visual customization.
             </p>
             <div class="hero-cta">
               <a href="#download" class="btn btn-accent btn-glow">
@@ -91,7 +91,7 @@
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                Download v1.1.0 (Windows)
+                Download v1.1.1 (Windows)
               </a>
               <a
                 href="https://github.com/Gbites/GLaunch"
@@ -114,18 +114,18 @@
 
             <div class="stat-strip spotlight-card">
               <div class="stat-item">
-                <span class="stat-value">187.8 MB</span>
+                <span class="stat-value">180.3 MB</span>
                 <span class="stat-label">Idle Private RAM</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-value">297.9 MB</span>
+                <span class="stat-label">Total Working Set</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
                 <span class="stat-value">5 Loaders</span>
                 <span class="stat-label">Vanilla · Fabric · Quilt · Neo · Forge</span>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <span class="stat-value">39.5 MB</span>
-                <span class="stat-label">Renderer Footprint</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
@@ -283,10 +283,10 @@
             </article>
 
             <article class="card spotlight-card reveal">
-              <div class="card-tag">V1.1.0 · THEMING</div>
-              <h3>Theme Codes, RGB &amp; UI Scale</h3>
+              <div class="card-tag">V1.1.1 · DEEP THEMING</div>
+              <h3>Surfaces, Corners, Glow &amp; Scale</h3>
               <p>
-                Dial custom HSV/RGB accents or Dynamic RGB spectrum cycling, copy or import <code>GLAUNCH:...</code> <strong>Theme Codes</strong>, switch list layouts, and adjust <strong>UI Scale</strong> (90%–110%).
+                Dial HSV/RGB or Dynamic RGB cycling, swap <strong>OLED / Graphite / Tech Grid</strong> surfaces, <strong>Sharp / Balanced / Soft</strong> corners, <strong>Accent Glow</strong>, <strong>Minimal Motion</strong>, <strong>UI Scale</strong> &amp; shareable <code>GLAUNCH:...</code> codes.
               </p>
             </article>
 
@@ -374,49 +374,49 @@
               Desktop launchers shouldn't hog half a gigabyte in the background while modded Minecraft is trying to allocate memory. GLaunch is tuned from Chromium flags up to Node file streams.
             </p>
             <ul class="perf-list">
-              <li><strong>Single-process GPU &amp; V8 size optimization</strong> removes the extra Chromium GPU helper and cuts idle private memory by 65.5% (<code>543.6 MB</code> → <code>187.8 MB</code>).</li>
+              <li><strong>Single-process GPU, lazy modules &amp; route splitting</strong> cuts idle private memory by 66.8% (<code>543.6 MB</code> → <code>180.3 MB</code>) and drops total RAM under 300 MB (<code>297.9 MB</code>).</li>
               <li><strong>ZIP Central Directory JAR scanner</strong> reads only <code>fabric.mod.json</code> / <code>mods.toml</code> metadata entries instead of buffering whole JAR files.</li>
               <li><strong>Streaming SHA-1 &amp; SHA-512 downloads</strong> pipe network chunks straight to disk with a tiny 64 KB buffer.</li>
-              <li><strong>Auto cache trim &amp; pause-on-hide</strong> purges Chromium image/HTTP caches and pauses RGB loops whenever minimized or playing.</li>
+              <li><strong>Auto cache trim &amp; Tray mode</strong> purges Chromium image/HTTP caches after paint and can unload the renderer window completely while playing.</li>
             </ul>
           </div>
 
           <div class="perf-panel spotlight-card reveal" id="perf-panel">
             <div class="perf-panel-head">
-              <span class="mono-label">MEASURED V1.1.0 WINDOWS X64 FOOTPRINT</span>
-              <span class="badge-accent">-65.5% PRIVATE RAM</span>
+              <span class="mono-label">MEASURED V1.1.1 WINDOWS X64 FOOTPRINT</span>
+              <span class="badge-accent">-66.8% PRIVATE RAM</span>
             </div>
 
             <div class="metric-block">
               <div class="metric-row">
                 <span>Working Set (Total RAM)</span>
-                <span class="mono-num">621.3 MB → <strong>316.6 MB</strong></span>
+                <span class="mono-num">621.3 MB → <strong>297.9 MB</strong></span>
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="--target-w: 51%"></div>
+                <div class="bar-after" style="--target-w: 47.9%"></div>
               </div>
             </div>
 
             <div class="metric-block">
               <div class="metric-row">
                 <span>Private Commit (Dedicated Memory)</span>
-                <span class="mono-num">543.6 MB → <strong>187.8 MB</strong></span>
+                <span class="mono-num">543.6 MB → <strong>180.3 MB</strong></span>
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="--target-w: 34.5%"></div>
+                <div class="bar-after" style="--target-w: 33.2%"></div>
               </div>
             </div>
 
             <div class="metric-block">
               <div class="metric-row">
                 <span>Renderer Process (Private)</span>
-                <span class="mono-num">237.0 MB → <strong>39.5 MB</strong></span>
+                <span class="mono-num">237.0 MB → <strong>36.1 MB</strong></span>
               </div>
               <div class="bar-track">
                 <div class="bar-before" style="width: 100%"></div>
-                <div class="bar-after" style="--target-w: 16.7%"></div>
+                <div class="bar-after" style="--target-w: 15.2%"></div>
               </div>
             </div>
 
@@ -431,7 +431,7 @@
       <section id="download" class="section border-top">
         <div class="container">
           <div class="section-head reveal">
-            <div class="eyebrow">GET GLAUNCH V1.1.0</div>
+            <div class="eyebrow">GET GLAUNCH V1.1.1</div>
             <h2>Ready in one click on Windows.</h2>
             <p class="section-sub">
               Your accounts, settings, and <code>.minecraft</code> files stay strictly local on your machine (<code>%APPDATA%\GLaunch</code>).
@@ -443,10 +443,10 @@
               <div class="card-tag">RECOMMENDED · INSTALLER</div>
               <h3>GLaunch Setup (.exe)</h3>
               <p>
-                Guided Windows installer (87.6 MB) with custom installation folder support, automatic uninstaller, and Start Menu / Desktop shortcuts.
+                Guided Windows installer (~88 MB) with custom installation folder support, automatic uninstaller, and Start Menu / Desktop shortcuts.
               </p>
               <a
-                href="https://github.com/Gbites/GLaunch/releases/download/v1.1.0/GLaunch-1.1.0-Setup.exe"
+                href="https://github.com/Gbites/GLaunch/releases/download/v1.1.1/GLaunch-1.1.1-Setup.exe"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-accent btn-glow"
@@ -459,10 +459,10 @@
               <div class="card-tag">ZERO INSTALL · PORTABLE</div>
               <h3>GLaunch Portable (.exe)</h3>
               <p>
-                Single standalone executable (80.6 MB). Double-click and run anywhere with zero installation steps required.
+                Single standalone executable (~81 MB). Double-click and run anywhere with zero installation steps required.
               </p>
               <a
-                href="https://github.com/Gbites/GLaunch/releases/download/v1.1.0/GLaunch-1.1.0-Portable.exe"
+                href="https://github.com/Gbites/GLaunch/releases/download/v1.1.1/GLaunch-1.1.1-Portable.exe"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-ghost"

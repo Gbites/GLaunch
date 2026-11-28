@@ -7,7 +7,11 @@ export const DEFAULT_APPEARANCE = {
   rgb: { r: 250, g: 250, b: 250 },
   rgbSpeed: 1.0,
   listStyle: 'compact', // 'compact' | 'card' | 'expanded' | 'grid'
-  uiScale: 1.0 // 0.9 | 1.0 | 1.1
+  uiScale: 1.0, // 0.9 | 1.0 | 1.1
+  surfaceTheme: 'oled', // 'oled' | 'graphite' | 'grid'
+  cornerStyle: 'default', // 'sharp' | 'default' | 'soft'
+  accentGlow: 'subtle', // 'off' | 'subtle' | 'vibrant'
+  reducedMotion: false
 };
 
 export function encodeThemeString(app) {
@@ -16,14 +20,17 @@ export function encodeThemeString(app) {
   const spd = Number(app?.rgbSpeed || 1).toFixed(1);
   const layout = app?.listStyle || 'compact';
   const scale = Number(app?.uiScale || 1).toFixed(2);
-  return `GLAUNCH:${mode}:${hex}:${spd}:${layout}:${scale}`;
+  const surf = app?.surfaceTheme || 'oled';
+  const rad = app?.cornerStyle || 'default';
+  const glow = app?.accentGlow || 'subtle';
+  return `GLAUNCH:${mode}:${hex}:${spd}:${layout}:${scale}:${surf}:${rad}:${glow}`;
 }
 
 export function decodeThemeString(input) {
   const raw = String(input || '').trim();
   const parts = raw.split(':');
   if (parts.length < 5 || parts[0].toUpperCase() !== 'GLAUNCH') return null;
-  const [, modeRaw, hexRaw, spdRaw, layoutRaw, scaleRaw] = parts;
+  const [, modeRaw, hexRaw, spdRaw, layoutRaw, scaleRaw, surfRaw, radRaw, glowRaw] = parts;
   const colorMode = ['monochrome', 'custom', 'rgb'].includes(modeRaw) ? modeRaw : 'custom';
   if (!/^[0-9a-fA-F]{6}$/.test(hexRaw || '')) return null;
   const rgb = {
@@ -36,7 +43,10 @@ export function decodeThemeString(input) {
   const uiScale = [0.9, 1.0, 1.1].includes(Number.parseFloat(scaleRaw))
     ? Number.parseFloat(scaleRaw)
     : 1.0;
-  return { colorMode, rgb, rgbSpeed, listStyle, uiScale };
+  const surfaceTheme = ['oled', 'graphite', 'grid'].includes(surfRaw) ? surfRaw : 'oled';
+  const cornerStyle = ['sharp', 'default', 'soft'].includes(radRaw) ? radRaw : 'default';
+  const accentGlow = ['off', 'subtle', 'vibrant'].includes(glowRaw) ? glowRaw : 'subtle';
+  return { colorMode, rgb, rgbSpeed, listStyle, uiScale, surfaceTheme, cornerStyle, accentGlow };
 }
 
 export function clampByte(n) {
@@ -124,7 +134,11 @@ function loadSavedAppearance() {
     };
     const rgbSpeed = Math.max(0.2, Math.min(4.0, Number(parsed.rgbSpeed) || 1.0));
     const uiScale = [0.9, 1.0, 1.1].includes(Number(parsed.uiScale)) ? Number(parsed.uiScale) : 1.0;
-    return { colorMode, rgb, rgbSpeed, listStyle, uiScale };
+    const surfaceTheme = ['oled', 'graphite', 'grid'].includes(parsed.surfaceTheme) ? parsed.surfaceTheme : 'oled';
+    const cornerStyle = ['sharp', 'default', 'soft'].includes(parsed.cornerStyle) ? parsed.cornerStyle : 'default';
+    const accentGlow = ['off', 'subtle', 'vibrant'].includes(parsed.accentGlow) ? parsed.accentGlow : 'subtle';
+    const reducedMotion = Boolean(parsed.reducedMotion);
+    return { colorMode, rgb, rgbSpeed, listStyle, uiScale, surfaceTheme, cornerStyle, accentGlow, reducedMotion };
   } catch {
     return DEFAULT_APPEARANCE;
   }
@@ -150,6 +164,15 @@ export function AppearanceProvider({ children }) {
   useEffect(() => {
     window.glaunch?.setZoomFactor?.(appearance.uiScale || 1.0);
   }, [appearance.uiScale]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.surface = appearance.surfaceTheme || 'oled';
+    root.dataset.corners = appearance.cornerStyle || 'default';
+    root.dataset.reducedMotion = appearance.reducedMotion ? 'true' : 'false';
+    const glowMap = { off: '0', subtle: '0.25', vibrant: '0.52' };
+    root.style.setProperty('--glow-alpha', glowMap[appearance.accentGlow] || '0.25');
+  }, [appearance.surfaceTheme, appearance.cornerStyle, appearance.accentGlow, appearance.reducedMotion]);
 
   useEffect(() => {
     if (appearance.colorMode === 'monochrome') {

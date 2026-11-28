@@ -4,28 +4,41 @@ const os = require('node:os');
 const { spawn, execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { app, BrowserWindow, ipcMain, dialog, shell, session, nativeImage, Tray, Menu } = require('electron');
-const AdmZip = require('adm-zip');
 const { ConfigStore, makeOfflineAccount } = require('./services/configStore.cjs');
-const {
-  scanJavaRuntimes,
-  installMojangJavaRuntime,
-  probeJavaExecutable
-} = require('./services/javaManager.cjs');
-const {
-  listInstalledVersions,
-  fetchRemoteVersions,
-  installRemoteVersion,
-  launchMinecraft
-} = require('./services/minecraftEngine.cjs');
-const modrinthService = require('./services/modrinthService.cjs');
-const {
-  signInWithMicrosoft,
-  ensureFreshMinecraftSession,
-  sanitizeAccountForUI
-} = require('./services/microsoftAuth.cjs');
-const { listQuickPlayTargets } = require('./services/nbtReader.cjs');
-const { analyzeCrash } = require('./services/crashAnalyzer.cjs');
-const skinService = require('./services/skinService.cjs');
+const { scanJavaRuntimes } = require('./services/javaManager.cjs');
+const { listInstalledVersions } = require('./services/minecraftEngine.cjs');
+
+let _admZip = null;
+let _engine = null;
+let _modrinth = null;
+let _auth = null;
+let _nbt = null;
+let _crash = null;
+let _skin = null;
+let _java = null;
+const getAdmZip = () => (_admZip ||= require('adm-zip'));
+const getEngine = () => (_engine ||= require('./services/minecraftEngine.cjs'));
+const getModrinth = () => (_modrinth ||= require('./services/modrinthService.cjs'));
+const getAuth = () => (_auth ||= require('./services/microsoftAuth.cjs'));
+const getQuickPlay = () => (_nbt ||= require('./services/nbtReader.cjs'));
+const getCrash = () => (_crash ||= require('./services/crashAnalyzer.cjs'));
+const getSkin = () => (_skin ||= require('./services/skinService.cjs'));
+const getJavaMgr = () => (_java ||= require('./services/javaManager.cjs'));
+
+function sanitizeAccountForUI(account) {
+  if (!account) return null;
+  const rawSkin = typeof account.skinUrl === 'string'
+    ? account.skinUrl.replace(/^http:\/\/textures\.minecraft\.net/i, 'https://textures.minecraft.net')
+    : '';
+  return {
+    id: account.id,
+    type: account.type,
+    name: account.name,
+    uuid: account.uuid || '',
+    skinUrl: rawSkin,
+    expiresAt: account.expiresAt || 0
+  };
+}
 
 const execFileAsync = promisify(execFile);
 
@@ -52,12 +65,18 @@ if (!gotSingleInstanceLock) {
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('in-process-gpu');
 app.commandLine.appendSwitch('enable-low-end-device-mode');
+app.commandLine.appendSwitch('num-raster-threads', '1');
+app.commandLine.appendSwitch('disable-background-networking');
+app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('disable-sync');
+app.commandLine.appendSwitch('disable-domain-reliability');
+app.commandLine.appendSwitch('no-pings');
 app.commandLine.appendSwitch(
   'disable-features',
-  'SpellCheck,BackForwardCache,Translate,MediaRouter,CalculateNativeWinOcclusion,OptimizationHints,InterestFeedContentSuggestions,HeavyAdIntervention'
+  'SpellCheck,BackForwardCache,Translate,MediaRouter,CalculateNativeWinOcclusion,OptimizationHints,InterestFeedContentSuggestions,HeavyAdIntervention,AutofillServerCommunication,CertificateTransparencyComponentUpdater'
 );
-app.commandLine.appendSwitch('js-flags', '--optimize-for-size --max-old-space-size=96');
-app.commandLine.appendSwitch('disk-cache-size', '8388608');
+app.commandLine.appendSwitch('js-flags', '--optimize-for-size --max-old-space-size=64');
+app.commandLine.appendSwitch('disk-cache-size', '4194304');
 app.commandLine.appendSwitch('media-cache-size', '1');
 app.commandLine.appendSwitch('renderer-process-limit', '1');
 
@@ -278,7 +297,9 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: false,
       spellcheck: false,
-      enableWebSQL: false
+      enableWebSQL: false,
+      backgroundThrottling: true,
+      v8CacheOptions: 'none'
     }
   });
 
@@ -288,6 +309,8 @@ function createWindow() {
       sendToUI('launcher:status', pendingExitStatus);
       pendingExitStatus = null;
     }
+    // Trim transient Chromium image/network startup caches once first paint finishes
+    setTimeout(() => trimLauncherMemory({ clearNetworkCache: true }), 1800);
   });
 
   mainWindow.on('minimize', () => trimLauncherMemory({ clearNetworkCache: true }));
@@ -307,7 +330,7 @@ async function getValidMsaSession(accountId) {
   const config = configStore.get();
   const acc = (config.accounts || []).find((a) => a.id === accountId && a.type === 'msa');
   if (!acc) throw new Error('Microsoft account not found.');
-  const session = await ensureFreshMinecraftSession(acc);
+  const session = await getAuth().ensureFreshMinecraftSession(acc);
   if (session.updatedAccount) {
     const nextAccounts = (config.accounts || []).map((a) =>
       a.id === acc.id ? session.updatedAccount : a
@@ -345,11 +368,11 @@ app.whenReady().then(() => {
   });
 
   // Remote versions
-  ipcMain.handle('launcher:fetchRemoteVersions', async () => fetchRemoteVersions());
+  ipcMain.handle('launcher:fetchRemoteVersions', async () => getEngine().fetchRemoteVersions());
 
   ipcMain.handle('launcher:installVersion', async (_, payload) => {
     const config = configStore.get();
-    const installedId = await installRemoteVersion({
+    const installedId = await getEngine().installRemoteVersion({
       minecraftDir: config.minecraftDir,
       versionId: payload.versionId,
       versionUrl: payload.versionUrl,
@@ -399,7 +422,7 @@ app.whenReady().then(() => {
         const versions = listInstalledVersions(config.minecraftDir, config.lastPlayed || {}, config.playtimeSec || {});
         const baseVer = versions.find((v) => v.id === versionId);
         if (baseVer) {
-          await modrinthService.installFpsOptimizationPack({
+          await getModrinth().installFpsOptimizationPack({
             targetDir: path.join(gameDir, 'mods'),
             gameVersion: baseVer.mcVersion,
             loader: (baseVer.loader || 'fabric').toLowerCase(),
@@ -482,7 +505,7 @@ app.whenReady().then(() => {
     });
     if (res.canceled || !res.filePath) return null;
 
-    return modrinthService.exportInstanceMrpack({
+    return getModrinth().exportInstanceMrpack({
       instanceName: resolved.instance?.name || resolved.version.name,
       version: resolved.version,
       gameDir: resolved.gameDir,
@@ -499,7 +522,7 @@ app.whenReady().then(() => {
     if (pick.canceled || pick.filePaths.length === 0) return null;
 
     const config = configStore.get();
-    const inst = await modrinthService.installModpack({
+    const inst = await getModrinth().installModpack({
       mrpackPath: pick.filePaths[0],
       minecraftDir: config.minecraftDir,
       onProgress: (prog) => sendToUI('launcher:progress', prog)
@@ -511,7 +534,7 @@ app.whenReady().then(() => {
   });
 
   // Quick-Play Worlds & Servers + World Backups + Screenshots
-  ipcMain.handle('quickPlay:list', async (_, gameDir) => listQuickPlayTargets(gameDir));
+  ipcMain.handle('quickPlay:list', async (_, gameDir) => getQuickPlay().listQuickPlayTargets(gameDir));
 
   ipcMain.handle('instance:backupWorld', async (_, { gameDir, folder }) => {
     if (!gameDir || !folder) throw new Error('Invalid world directory');
@@ -524,6 +547,7 @@ app.whenReady().then(() => {
     const fileName = `${safeName}-${stamp}.zip`;
     const backupPath = path.join(backupsDir, fileName);
 
+    const AdmZip = getAdmZip();
     const zip = new AdmZip();
     zip.addLocalFolder(worldDir, folder);
     zip.writeZip(backupPath);
@@ -572,7 +596,7 @@ app.whenReady().then(() => {
       const res = await fetch('https://api.github.com/repos/Gbites/GLaunch/releases/latest', {
         headers: { 'User-Agent': `GLaunch/${currentVersion}` }
       });
-      if (!res.ok) return { currentVersion, hasUpdate: false };
+      if (!res.ok) return { currentVersion, hasUpdate: false, error: `HTTP ${res.status}` };
       const rel = await res.json();
       const tag = String(rel.tag_name || '').replace(/^v/i, '').trim();
       const cmp = (a, b) => {
@@ -588,10 +612,11 @@ app.whenReady().then(() => {
         currentVersion,
         latestVersion: tag || currentVersion,
         hasUpdate,
+        upToDate: !hasUpdate,
         releaseUrl: rel.html_url || 'https://github.com/Gbites/GLaunch/releases'
       };
     } catch {
-      return { currentVersion, hasUpdate: false };
+      return { currentVersion, hasUpdate: false, error: 'Offline' };
     }
   });
 
@@ -642,7 +667,7 @@ app.whenReady().then(() => {
         authSession = await getValidMsaSession(activeAcc.id);
       }
 
-      const child = await launchMinecraft({
+      const child = await getEngine().launchMinecraft({
         version: resolved.version,
         instanceConfig: resolved.instance,
         config: configStore.get(),
@@ -672,7 +697,7 @@ app.whenReady().then(() => {
             configStore.update({ playtimeSec: pt });
           }
 
-          const crashReport = analyzeCrash({
+          const crashReport = getCrash().analyzeCrash({
             exitCode: code,
             logs: runLogs,
             gameDir: resolved.gameDir,
@@ -750,7 +775,7 @@ app.whenReady().then(() => {
     });
     if (res.canceled || res.filePaths.length === 0) return null;
     const picked = res.filePaths[0];
-    const info = await probeJavaExecutable(picked);
+    const info = await getJavaMgr().probeJavaExecutable(picked);
     if (!info) {
       throw new Error('The selected executable is not a valid Java runtime.');
     }
@@ -762,7 +787,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('launcher:installJavaRuntime', async (_, component) => {
     const config = configStore.get();
-    await installMojangJavaRuntime(config.minecraftDir, component, (prog) => {
+    await getJavaMgr().installMojangJavaRuntime(config.minecraftDir, component, (prog) => {
       sendToUI('launcher:progress', prog);
     });
     return buildFullState();
@@ -808,24 +833,24 @@ app.whenReady().then(() => {
   });
 
   // Modrinth Content Hub (Mods, Shaders, Resource Packs, Modpacks & Batch Updates)
-  ipcMain.handle('content:search', async (_, payload) => modrinthService.searchContent(payload));
+  ipcMain.handle('content:search', async (_, payload) => getModrinth().searchContent(payload));
   ipcMain.handle('content:getVersions', async (_, payload) =>
-    modrinthService.getProjectVersions(payload.projectId, payload.gameVersion, payload.loader, payload.projectType)
+    getModrinth().getProjectVersions(payload.projectId, payload.gameVersion, payload.loader, payload.projectType)
   );
   ipcMain.handle('content:install', async (_, payload) =>
-    modrinthService.installContent({
+    getModrinth().installContent({
       ...payload,
       onProgress: (prog) => sendToUI('launcher:progress', prog)
     })
   );
   ipcMain.handle('content:list', async (_, payload) =>
-    modrinthService.listInstalledContent(payload.targetDir, payload.projectType)
+    getModrinth().listInstalledContent(payload.targetDir, payload.projectType)
   );
   ipcMain.handle('content:toggle', async (_, payload) =>
-    modrinthService.toggleContent(payload.targetDir, payload.fileName, payload.projectType)
+    getModrinth().toggleContent(payload.targetDir, payload.fileName, payload.projectType)
   );
   ipcMain.handle('content:delete', async (_, payload) =>
-    modrinthService.deleteContent(payload.targetDir, payload.fileName, payload.projectType)
+    getModrinth().deleteContent(payload.targetDir, payload.fileName, payload.projectType)
   );
   ipcMain.handle('content:addLocal', async (_, { targetDir, projectType = 'mod' }) => {
     const filterMap = {
@@ -840,21 +865,21 @@ app.whenReady().then(() => {
       properties: ['openFile', 'multiSelections']
     });
     if (pick.canceled || pick.filePaths.length === 0) return { canceled: true };
-    const result = modrinthService.addLocalContent(targetDir, pick.filePaths, projectType);
+    const result = getModrinth().addLocalContent(targetDir, pick.filePaths, projectType);
     return { canceled: false, ...result };
   });
   ipcMain.handle('content:checkUpdates', async (_, payload) =>
-    modrinthService.checkContentUpdates(payload)
+    getModrinth().checkContentUpdates(payload)
   );
   ipcMain.handle('content:applyUpdates', async (_, payload) =>
-    modrinthService.applyContentUpdates({
+    getModrinth().applyContentUpdates({
       ...payload,
       onProgress: (prog) => sendToUI('launcher:progress', prog)
     })
   );
   ipcMain.handle('content:installModpack', async (_, payload) => {
     const config = configStore.get();
-    const inst = await modrinthService.installModpack({
+    const inst = await getModrinth().installModpack({
       ...payload,
       minecraftDir: config.minecraftDir,
       onProgress: (prog) => sendToUI('launcher:progress', prog)
@@ -866,7 +891,7 @@ app.whenReady().then(() => {
 
   // Accounts & Microsoft Auth
   ipcMain.handle('auth:loginMicrosoft', async () => {
-    const account = await signInWithMicrosoft(mainWindow);
+    const account = await getAuth().signInWithMicrosoft(mainWindow);
     const config = configStore.get();
     const existing = config.accounts || [];
     const filtered = existing.filter((a) => a.id !== account.id);
@@ -907,7 +932,7 @@ app.whenReady().then(() => {
   // Skins & Capes
   ipcMain.handle('skin:getProfile', async (_, accountId) => {
     const session = await getValidMsaSession(accountId);
-    const profile = await skinService.getMinecraftProfile(session.mcAccessToken);
+    const profile = await getSkin().getMinecraftProfile(session.mcAccessToken);
     const activeSkin = (profile.skins || []).find((s) => s.state === 'ACTIVE') || profile.skins?.[0];
     if (activeSkin?.url) {
       const config = configStore.get();
@@ -929,7 +954,7 @@ app.whenReady().then(() => {
     if (pick.canceled || pick.filePaths.length === 0) return null;
 
     const session = await getValidMsaSession(accountId);
-    const profile = await skinService.uploadSkin(session.mcAccessToken, pick.filePaths[0], variant);
+    const profile = await getSkin().uploadSkin(session.mcAccessToken, pick.filePaths[0], variant);
     const activeSkin = (profile.skins || []).find((s) => s.state === 'ACTIVE') || profile.skins?.[0];
 
     const config = configStore.get();
@@ -943,12 +968,12 @@ app.whenReady().then(() => {
 
   ipcMain.handle('skin:setCape', async (_, { accountId, capeId }) => {
     const session = await getValidMsaSession(accountId);
-    const profile = await skinService.setActiveCape(session.mcAccessToken, capeId);
+    const profile = await getSkin().setActiveCape(session.mcAccessToken, capeId);
     return { profile, state: await buildFullState(false) };
   });
 
   ipcMain.handle('skin:fetchTexture', async (_, url) =>
-    skinService.fetchTextureDataUrl(url)
+    getSkin().fetchTextureDataUrl(url)
   );
 
   ipcMain.handle('skin:saveToLocker', async (_, { name = '', variant = 'classic' } = {}) => {
@@ -980,7 +1005,7 @@ app.whenReady().then(() => {
     const base64 = saved.dataUrl.split(',')[1] || '';
     const buf = Buffer.from(base64, 'base64');
     const session = await getValidMsaSession(accountId);
-    const profile = await skinService.uploadSkinBuffer(
+    const profile = await getSkin().uploadSkinBuffer(
       session.mcAccessToken,
       buf,
       `${saved.name || 'skin'}.png`,
