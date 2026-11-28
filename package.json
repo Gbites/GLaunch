@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Gbites/Glaunch.git"
+    "url": "https://github.com/Gbites/GLaunch.git"
   },
-  "homepage": "https://github.com/Gbites/Glaunch#readme",
+  "homepage": "https://github.com/Gbites/GLaunch#readme",
   "bugs": {
-    "url": "https://github.com/Gbites/Glaunch/issues"
+    "url": "https://github.com/Gbites/GLaunch/issues"
   },
   "keywords": [
     "minecraft",

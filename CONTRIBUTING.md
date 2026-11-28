@@ -11,8 +11,8 @@ Thank you for contributing to GLaunch!
 
 ### Setup
 ```bash
-git clone https://github.com/Gbites/Glaunch.git
-cd Glaunch
+git clone https://github.com/Gbites/GLaunch.git
+cd GLaunch
 npm install
 ```
 
