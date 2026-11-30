@@ -16,20 +16,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
-      - name: Syntax check Electron main & services
-        run: npm run check:main
+      - name: Check formatting and compile targets
+        run: cargo check --all-targets --locked
 
-      - name: Build renderer bundle
-        run: npm run build
+      - name: Run unit tests
+        run: cargo test --locked
 
   release-win64:
     needs: verify
@@ -41,19 +38,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
-      - name: Build Windows x64 Setup & Portable EXE
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npm run release
+      - name: Build Pure Rust Release binary
+        run: cargo build --release --locked
+
+      - name: Package Windows x64 Portable & NSIS Setup EXE
+        shell: pwsh
+        run: |
+          $cargoToml = Get-Content Cargo.toml -Raw
+          if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
+            $ver = $Matches[1]
+          } else {
+            throw "Could not parse version from Cargo.toml"
+          }
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item target\release\glaunch.exe "release\GLaunch-$ver-Portable.exe" -Force
+
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
+          if (-not $makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          }
+          if (-not $makensis) {
+            choco install nsis -y
+            $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          }
+          & $makensis "/DVERSION=$ver" installer\glaunch.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem release | Select-Object Name, Length
 
       - name: Upload EXE build artifacts
         uses: actions/upload-artifact@v4

@@ -468,8 +468,8 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
-  padding: 14px 20px;
+  gap: 14px;
+  padding: 13px 16px;
   background: rgba(17, 17, 19, 0.86);
   border: 1px solid var(--border);
   border-radius: 8px;

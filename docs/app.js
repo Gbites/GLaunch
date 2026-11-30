@@ -171,7 +171,7 @@ function setShowcaseMode(mode) {
   if (demoResetBtn) demoResetBtn.style.display = isDemo ? '' : 'none';
 
   if (isDemo) {
-    titleEl.textContent = 'Live GLaunch v2.0.0 — Interactive Browser Demo';
+    titleEl.textContent = 'Live GLaunch v3.0.0 — Interactive Browser Demo';
     descEl.textContent =
       'Temporary sandbox (resets on refresh, file uploads disabled) — browse Modrinth, switch loaders, test Customize backdrops & accents, or inspect the 3D skin viewer.';
     tabBtns.forEach((b) => {
@@ -213,7 +213,7 @@ if (demoResetBtn) {
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch_web_demo_v1');
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch:appearance:v1');
     } catch {}
-    if (demoIframe) demoIframe.src = './demo/index.html?v=200-1&r=' + Date.now();
+    if (demoIframe) demoIframe.src = './demo/index.html?v=300-1&r=' + Date.now();
     setShowcaseMode('demo');
     showToast('Interactive demo state reset');
   });
