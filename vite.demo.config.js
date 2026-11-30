@@ -9,8 +9,8 @@ export default defineConfig({
     {
       name: 'rename-demo-index',
       closeBundle() {
-        const from = path.resolve(__dirname, '../docs/demo/demo.html');
-        const to = path.resolve(__dirname, '../docs/demo/index.html');
+        const from = path.resolve(__dirname, 'docs/demo/demo.html');
+        const to = path.resolve(__dirname, 'docs/demo/index.html');
         if (fs.existsSync(from)) {
           fs.renameSync(from, to);
         }
@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   base: './',
   build: {
-    outDir: '../docs/demo',
+    outDir: 'docs/demo',
     emptyOutDir: true,
     rollupOptions: {
       input: path.resolve(__dirname, 'demo.html')

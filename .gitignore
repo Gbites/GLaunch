@@ -1,8 +1,4 @@
-# Rust / Cargo build outputs
-target/
-**/*.pdb
-
-# Legacy Electron dependencies & build outputs
+# Dependencies & build outputs
 node_modules/
 dist/
 release/
