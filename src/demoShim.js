@@ -158,34 +158,27 @@ const DEMO_FALLBACK_MODS = [
 
 function buildInitialStore() {
   const shot1 = makeSampleScreenshot('1.21.4 Fabric · 412 FPS (Sodium)', '#0f172a', '#7c2d12', '#14532d');
-  const shot2 = makeSampleScreenshot('Gbites Overworld · BSL Shaders', '#09090b', '#312e81', '#1e293b');
+  const shot2 = makeSampleScreenshot('Survival Overworld · BSL Shaders', '#09090b', '#312e81', '#1e293b');
   return {
     config: {
-      minecraftDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft',
-      selectedVersionId: 'inst-gbites-survival',
-      activeAccountId: 'msa:gbites',
+      minecraftDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
+      selectedVersionId: 'inst-survival-fps',
+      activeAccountId: 'offline:player',
       accounts: [
         {
-          id: 'msa:gbites',
-          type: 'msa',
-          name: 'Gbites',
-          skinUrl: 'https://mc-heads.net/skin/Gbites',
-          variant: 'slim'
-        },
-        {
-          id: 'offline:notch',
+          id: 'offline:player',
           type: 'offline',
-          name: 'Notch',
-          skinUrl: 'https://mc-heads.net/skin/Notch',
+          name: 'Player',
+          skinUrl: '',
           variant: 'classic'
         }
       ],
       instances: [
         {
-          id: 'inst-gbites-survival',
+          id: 'inst-survival-fps',
           name: 'Survival FPS+',
           versionId: '1.21.4-fabric',
-          gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps',
+          gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps',
           ramMb: 4096,
           javaPath: '',
           jvmArgs: '',
@@ -198,7 +191,7 @@ function buildInitialStore() {
           id: 'inst-creative-lab',
           name: 'Redstone Creative Lab',
           versionId: '1.21.4',
-          gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\creative-lab',
+          gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\creative-lab',
           ramMb: 3072,
           javaPath: '',
           jvmArgs: '',
@@ -210,17 +203,17 @@ function buildInitialStore() {
       ],
       savedSkins: [
         {
-          id: 'skin-gbites',
-          name: 'Gbites Cyber',
-          variant: 'slim',
-          dataUrl: 'https://mc-heads.net/skin/Gbites',
+          id: 'skin-steve',
+          name: 'Classic Steve',
+          variant: 'classic',
+          dataUrl: 'https://mc-heads.net/skin/Steve',
           createdAt: new Date().toISOString()
         },
         {
-          id: 'skin-notch',
-          name: 'Notch Classic',
-          variant: 'classic',
-          dataUrl: 'https://mc-heads.net/skin/Notch',
+          id: 'skin-alex',
+          name: 'Slim Alex',
+          variant: 'slim',
+          dataUrl: 'https://mc-heads.net/skin/Alex',
           createdAt: new Date().toISOString()
         }
       ],
@@ -231,7 +224,7 @@ function buildInitialStore() {
       customWidth: 1280,
       customHeight: 720,
       launchBehavior: 'tray',
-      pinnedVersions: ['inst-gbites-survival', '1.21.4-fabric', '1.20.1-forge'],
+      pinnedVersions: ['inst-survival-fps', '1.21.4-fabric', '1.20.1-forge'],
       profileOverrides: {},
       customJavaPaths: [],
       lastPlayed: { '1.21.4-fabric': new Date(Date.now() - 7200_000).toISOString() },
@@ -245,7 +238,7 @@ function buildInitialStore() {
         loader: 'Fabric',
         kind: 'fabric',
         requiredJava: 21,
-        gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft',
+        gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
         lastPlayed: new Date(Date.now() - 7200_000).toISOString(),
         playtimeSec: 8220
       },
@@ -256,7 +249,7 @@ function buildInitialStore() {
         loader: 'Vanilla',
         kind: 'release',
         requiredJava: 21,
-        gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft',
+        gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
         lastPlayed: null,
         playtimeSec: 1920
       },
@@ -267,7 +260,7 @@ function buildInitialStore() {
         loader: 'NeoForge',
         kind: 'neoforge',
         requiredJava: 21,
-        gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft',
+        gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
         lastPlayed: null,
         playtimeSec: 600
       },
@@ -278,7 +271,7 @@ function buildInitialStore() {
         loader: 'Forge',
         kind: 'forge',
         requiredJava: 17,
-        gameDir: 'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft',
+        gameDir: 'C:\\Users\\Player\\AppData\\Roaming\\.minecraft',
         lastPlayed: null,
         playtimeSec: 3600
       }
@@ -289,18 +282,18 @@ function buildInitialStore() {
         rawVersion: '21.0.5',
         vendor: 'Microsoft Build of OpenJDK',
         arch: 'x64',
-        path: 'C:\\Users\\Gbites\\AppData\\Local\\.glaunch\\runtime\\java-21\\bin\\javaw.exe'
+        path: 'C:\\Users\\Player\\AppData\\Local\\.glaunch\\runtime\\java-21\\bin\\javaw.exe'
       },
       {
         major: 17,
         rawVersion: '17.0.12',
         vendor: 'Eclipse Adoptium',
         arch: 'x64',
-        path: 'C:\\Users\\Gbites\\AppData\\Local\\.glaunch\\runtime\\java-17\\bin\\javaw.exe'
+        path: 'C:\\Users\\Player\\AppData\\Local\\.glaunch\\runtime\\java-17\\bin\\javaw.exe'
       }
     ],
     contentByDir: {
-      'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\mods': [
+      'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\mods': [
         {
           fileName: 'sodium-fabric-0.6.5+mc1.21.4.jar',
           enabled: true,
@@ -350,7 +343,7 @@ function buildInitialStore() {
           source: 'modrinth'
         }
       ],
-      'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\shaderpacks': [
+      'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\shaderpacks': [
         {
           fileName: 'BSL_v8.4.zip',
           enabled: true,
@@ -361,7 +354,7 @@ function buildInitialStore() {
           source: 'modrinth'
         }
       ],
-      'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\resourcepacks': [
+      'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps\\resourcepacks': [
         {
           fileName: 'Faithful_32x_1.21.zip',
           enabled: true,
@@ -374,9 +367,9 @@ function buildInitialStore() {
       ]
     },
     quickPlayByDir: {
-      'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps': {
+      'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps': {
         worlds: [
-          { folder: 'Gbites_Overworld', name: 'Gbites Overworld', lastPlayed: Date.now() - 1800_000 },
+          { folder: 'Survival_Overworld', name: 'Survival Overworld', lastPlayed: Date.now() - 1800_000 },
           { folder: 'Redstone_Test', name: 'Redstone Vault', lastPlayed: Date.now() - 86400_000 }
         ],
         servers: [
@@ -386,7 +379,7 @@ function buildInitialStore() {
       }
     },
     screenshotsByDir: {
-      'C:\\Users\\Gbites\\AppData\\Roaming\\.minecraft\\instances\\survival-fps': [
+      'C:\\Users\\Player\\AppData\\Roaming\\.minecraft\\instances\\survival-fps': [
         {
           fileName: '2026-11-28_18.40.12.png',
           fullPath: 'demo://shot-1',
@@ -890,18 +883,7 @@ window.glaunch = {
   },
 
   loginMicrosoft: async () => {
-    const id = 'msa:alex-demo';
-    if (!store.config.accounts.some((a) => a.id === id)) {
-      store.config.accounts.push({
-        id,
-        type: 'msa',
-        name: 'jeb_',
-        skinUrl: 'https://mc-heads.net/skin/jeb_',
-        variant: 'classic'
-      });
-    }
-    store.config.activeAccountId = id;
-    saveStore();
+    emitLog('[Auth] Microsoft sign-in is available in the desktop app; demo stays on offline Player.');
     return getFullState();
   },
 
@@ -930,7 +912,7 @@ window.glaunch = {
 
   removeAccount: async (accountId) => {
     const rem = store.config.accounts.filter((a) => a.id !== accountId);
-    store.config.accounts = rem.length > 0 ? rem : [{ id: 'msa:gbites', type: 'msa', name: 'Gbites', skinUrl: 'https://mc-heads.net/skin/Gbites', variant: 'slim' }];
+    store.config.accounts = rem.length > 0 ? rem : [{ id: 'offline:player', type: 'offline', name: 'Player', skinUrl: '', variant: 'classic' }];
     if (store.config.activeAccountId === accountId) {
       store.config.activeAccountId = store.config.accounts[0].id;
     }
@@ -942,13 +924,13 @@ window.glaunch = {
     const acc = store.config.accounts.find((a) => a.id === accountId) || store.config.accounts[0];
     return {
       profile: {
-        name: acc?.name || 'Gbites',
+        name: acc?.name || 'Player',
         skins: [
           {
             id: 'active-skin',
             state: 'ACTIVE',
-            url: acc?.skinUrl || `https://mc-heads.net/skin/${encodeURIComponent(acc?.name || 'Gbites')}`,
-            variant: (acc?.variant || 'slim').toUpperCase()
+            url: acc?.skinUrl || `https://mc-heads.net/skin/${encodeURIComponent(acc?.name || 'Steve')}`,
+            variant: (acc?.variant || 'classic').toUpperCase()
           }
         ],
         capes: CAPES.map((c) => ({ ...c, state: c.id === store.activeCapeId ? 'ACTIVE' : 'INACTIVE' }))
@@ -966,7 +948,7 @@ window.glaunch = {
     const acc = store.config.accounts.find((a) => a.id === accountId) || store.config.accounts[0];
     return {
       profile: {
-        skins: [{ id: 'active', state: 'ACTIVE', url: acc?.skinUrl || 'https://mc-heads.net/skin/Gbites', variant: (acc?.variant || 'slim').toUpperCase() }],
+        skins: [{ id: 'active', state: 'ACTIVE', url: acc?.skinUrl || 'https://mc-heads.net/skin/Steve', variant: (acc?.variant || 'classic').toUpperCase() }],
         capes: CAPES.map((c) => ({ ...c, state: c.id === store.activeCapeId ? 'ACTIVE' : 'INACTIVE' }))
       },
       state: getFullState()
@@ -1014,7 +996,7 @@ window.glaunch = {
         rawVersion: `${major}.0.2`,
         vendor: 'Mojang Runtime (Demo)',
         arch: 'x64',
-        path: `C:\\Users\\Gbites\\.glaunch\\runtime\\${comp}\\bin\\javaw.exe`
+        path: `C:\\Users\\Player\\.glaunch\\runtime\\${comp}\\bin\\javaw.exe`
       });
     }
     saveStore();

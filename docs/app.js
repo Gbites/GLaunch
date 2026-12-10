@@ -1,31 +1,31 @@
 const SCREENS = [
   {
     id: 'play',
-    src: './assets/screen-play.png',
+    src: './assets/screen-play.png?v=200-2',
     title: 'Play, Instances & Content Drawer',
     desc: '1-click FPS Boost Pack, isolated Mods/Shaders/Packs/Worlds .zip backups, Screenshot gallery, custom block icons, Playtime telemetry & Quick-Play.'
   },
   {
     id: 'mods',
-    src: './assets/screen-mods.png',
+    src: './assets/screen-mods.png?v=200-2',
     title: 'Modrinth Hub',
     desc: 'Native Modrinth browser with loader & MC version filtering, Auto deps, SHA-1 batch updates, version dropdown, and Layout switcher.'
   },
   {
     id: 'versions',
-    src: './assets/screen-versions.png',
+    src: './assets/screen-versions.png?v=200-2',
     title: '5 Loaders & Imports',
     desc: 'Direct Vanilla, Fabric, Quilt, NeoForge & Forge installers alongside local version discovery and .mrpack modpack import.'
   },
   {
     id: 'settings',
-    src: './assets/screen-settings.png',
+    src: './assets/screen-settings.png?v=200-2',
     title: 'Themes, Surfaces, Scale, Tray & Updates',
     desc: 'HSV color wheel, Dynamic RGB, Shareable GLAUNCH theme codes, OLED/Graphite/Tech Grid backdrops, Sharp/Balanced/Soft corners, Accent Glow, Minimal Motion, UI Scale, Tray mode & GitHub updates.'
   },
   {
     id: 'skins',
-    src: './assets/screen-skins.png',
+    src: './assets/screen-skins.png?v=200-2',
     title: '3D Skin Viewer & Saved Locker',
     desc: 'Interactive 3D drag-to-rotate skin & cape preview plus Front/Back views, Classic/Slim PNG upload, Saved Skins Locker, and 1-click capes.'
   }
@@ -213,7 +213,7 @@ if (demoResetBtn) {
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch_web_demo_v1');
       demoIframe?.contentWindow?.localStorage?.removeItem('glaunch:appearance:v1');
     } catch {}
-    if (demoIframe) demoIframe.src = './demo/index.html?v=200-1&r=' + Date.now();
+    if (demoIframe) demoIframe.src = './demo/index.html?v=200-2&r=' + Date.now();
     setShowcaseMode('demo');
     showToast('Interactive demo state reset');
   });

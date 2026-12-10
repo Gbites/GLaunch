@@ -30,8 +30,8 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 | **Modrinth Hub** | **Versions & Loaders** |
 | :---: | :---: |
 | ![Modrinth Hub](./docs/assets/screen-mods.png) | ![Versions & Loaders](./docs/assets/screen-versions.png) |
-| **Appearance & Dynamic RGB** | **Skin & Capes Studio** |
-| ![Appearance Settings](./docs/assets/screen-settings.png) | ![Skin & Capes Modal](./docs/assets/screen-skins.png) |
+| **Customize Studio & Wallpapers** | **Skin & Capes Studio** |
+| ![Customize Studio](./docs/assets/screen-settings.png) | ![Skin & Capes Modal](./docs/assets/screen-skins.png) |
 
 ---
 
@@ -53,7 +53,7 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 ### Appearance & Customization
 - **Real-Time Accent Color Picker & Theme Codes**: Interactive HSV color wheel, brightness slider, `R / G / B` sliders and numeric (`0–255`) inputs, quick swatches, contrast-aware text color (`--accent-fg`), and **Shareable `GLAUNCH:...` Theme Codes** to copy or import presets.
 - **Dynamic RGB Cycle**: Continuous hue cycle across all UI accents with adjustable cycle speed (`0.2×–4.0×`), throttled cleanly and paused automatically when minimized or hidden.
-- **Surface Backdrops, Corners, Glow & UI Scale**: Switch between **OLED**, **Graphite**, and **Tech Grid** backdrops, **Sharp / Balanced / Soft** corner radii, **Accent Glow** (`Off / Subtle / Vibrant`), **Minimal Motion (Low RAM)**, **Compact / Stacked Card / Large / Grid** list layouts, and Chromium zoom density (`90% · 100% · 110%`).
+- **Dedicated Customize Studio, Custom Photo & Surfaces**: Switch between **Aurora Aura**, **Voxel Dusk**, **Midnight Peak**, **Tech Grid**, **Graphite**, and **Pure OLED** backdrops or pick any **Custom Photo** wallpaper (resized cleanly to a low-RAM `1440px` JPEG) with configurable **Darkness Overlay** (`25%–92%`) & **Backdrop Blur** (`0px–18px`), **Sharp / Balanced / Soft** corner radii, **Accent Glow** (`Off / Subtle / Vibrant`), **Minimal Motion (Low RAM)**, **Compact / Stacked Card / Large / Grid** list layouts, and Chromium zoom density (`90% · 100% · 110%`).
 
 ### Low-Memory Architecture
 - **Chromium, V8 & Lazy Loading**: Hardware-acceleration disabled with `--in-process-gpu`, `--enable-low-end-device-mode`, `--num-raster-threads=1`, `--optimize-for-size --max-old-space-size=64`, background networking/component updaters disabled, single-instance lock, route-level `React.lazy()` code splitting, deferred Electron service module requires, post-paint cache trimming, and optional **Tray mode** unload while playing.
