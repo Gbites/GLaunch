@@ -404,6 +404,18 @@ document.querySelectorAll('[data-preview-bg]').forEach((chip) => {
   });
 });
 
+// Biome Mood Strip -> syncs accent across website, 3D scene & live demo iframe
+document.querySelectorAll('[data-biome-accent]').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    stopRgbCycle();
+    const [r, g, b] = pill.dataset.biomeAccent.split(',').map(Number);
+    applyAccentRgb(r, g, b);
+    swatchBtns.forEach((bEl) => bEl.classList.toggle('active', bEl.dataset.accent === pill.dataset.biomeAccent));
+    window.glaunchTrigger3DPulse?.(0.95);
+    showToast(`Theme switched to ${pill.textContent.trim()}`);
+  });
+});
+
 // Smart OS Auto-Detect for Download Recommendation (keeps all 8 links accessible!)
 (function detectVisitorOS() {
   const ua = (navigator.userAgent || '').toLowerCase();
