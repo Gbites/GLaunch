@@ -69,10 +69,8 @@ if (!gotSingleInstanceLock) {
   app.quit();
 }
 
-// Low-memory Chromium & V8 tuning for lightweight desktop footprint
+// Low-memory Chromium & V8 tuning (out-of-process GPU avoids 0xC0000005 crashes on OAuth window teardown)
 app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('in-process-gpu');
-app.commandLine.appendSwitch('enable-low-end-device-mode');
 app.commandLine.appendSwitch('num-raster-threads', '1');
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
@@ -92,10 +90,13 @@ const disabledFeatures = [
   'CertificateTransparencyComponentUpdater'
 ];
 app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
-app.commandLine.appendSwitch('js-flags', '--optimize-for-size --max-old-space-size=64');
+app.commandLine.appendSwitch('js-flags', '--optimize-for-size --max-old-space-size=128');
 app.commandLine.appendSwitch('disk-cache-size', '4194304');
 app.commandLine.appendSwitch('media-cache-size', '1');
-app.commandLine.appendSwitch('renderer-process-limit', '1');
+
+process.on('unhandledRejection', (err) => {
+  console.error('[GLaunch] Unhandled rejection:', err?.message || err);
+});
 
 app.on('second-instance', () => {
   if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -339,6 +340,12 @@ function createWindow() {
   mainWindow.on('hide', () => trimLauncherMemory({ clearNetworkCache: true }));
   mainWindow.on('maximize', () => sendToUI('window:maximized-changed', true));
   mainWindow.on('unmaximize', () => sendToUI('window:maximized-changed', false));
+  mainWindow.webContents.on('render-process-gone', (_, details) => {
+    console.error('[GLaunch] Renderer process gone:', details?.reason || 'unknown');
+    if (details?.reason !== 'clean-exit' && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.reload();
+    }
+  });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) {

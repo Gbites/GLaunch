@@ -37,7 +37,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=200-2" />
+    <link rel="stylesheet" href="./styles.css?v=210-1" />
   </head>
   <body>
     <!-- Fixed Living Background Layers -->
@@ -85,7 +85,7 @@
             rel="noopener noreferrer"
             class="btn btn-accent nav-dl"
           >
-            Download v2.0.0
+            Download v2.1.0
           </a>
         </div>
       </div>
@@ -99,14 +99,14 @@
             <div class="hero-copy hero-stagger">
               <div class="hero-pill">
                 <span class="live-dot" aria-hidden="true"></span>
-                <span>THE NEW GLAUNCH · V2.0.0 RELEASE · MADE BY GBITES</span>
+                <span>GLAUNCH · V2.1.0 RELEASE · WINDOWS · MACOS · LINUX</span>
               </div>
               <h1>
                 Launch Minecraft,<br />
                 <span class="gradient-text">stripped of the bloat.</span>
               </h1>
               <p class="lead">
-                A lightweight Swiss-minimalist launcher engineered for low RAM usage, custom photo &amp; preset wallpapers in a dedicated Customize Studio, Vanilla/Fabric/Quilt/NeoForge/Forge installs, 1-click FPS Boost Packs, 3D skin previews, and 1-click self-updates.
+                A lightweight Swiss-minimalist launcher engineered for low RAM usage on Windows, macOS, and Linux — with custom photo &amp; preset wallpapers in Customize Studio, Vanilla/Fabric/Quilt/NeoForge/Forge installs, 1-click FPS Boost Packs, 3D skin previews, and 1-click updates.
               </p>
               <div class="hero-cta">
                 <a href="#download" class="btn btn-accent btn-glow">
@@ -115,7 +115,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  Download v2.0.0 (Windows)
+                  Download v2.1.0
                 </a>
                 <a
                   href="https://github.com/Gbites/GLaunch"
@@ -236,7 +236,7 @@
                 <div class="showcase-sheen" aria-hidden="true"></div>
                 <iframe
                   id="demo-iframe"
-                  src="./demo/index.html?v=200-2"
+                  src="./demo/index.html?v=210-1"
                   title="Interactive GLaunch Application Demo"
                   loading="eager"
                 ></iframe>
@@ -253,7 +253,7 @@
 
               <div class="showcase-caption-bar">
                 <div>
-                  <span id="showcase-title" class="caption-title">Live GLaunch v2.0.0 — Interactive Browser Demo</span>
+                  <span id="showcase-title" class="caption-title">Live GLaunch v2.1.0 — Interactive Browser Demo</span>
                   <span id="showcase-desc" class="caption-desc">
                     Temporary sandbox (resets on refresh, file uploads disabled) — browse Modrinth, switch loaders, test Customize backdrops &amp; accents, or inspect the 3D skin viewer.
                   </span>
@@ -515,54 +515,107 @@
       <section id="download" class="section border-top">
         <div class="container">
           <div class="section-head reveal">
-            <div class="eyebrow">GET GLAUNCH V2.0.0</div>
-            <h2>Ready in one click on Windows.</h2>
+            <div class="eyebrow">GET GLAUNCH V2.1.0</div>
+            <h2>Windows, macOS, and Linux.</h2>
             <p class="section-sub">
-              Your accounts, settings, and <code>.minecraft</code> files stay strictly local on your machine (<code>%APPDATA%\GLaunch</code>).
+              Your accounts, settings, and Minecraft files stay strictly local on your machine (<code>%APPDATA%\.minecraft</code>, <code>~/Library/Application Support/minecraft</code>, or <code>~/.minecraft</code>).
             </p>
           </div>
 
           <div class="download-grid">
             <div class="card spotlight-card download-card reveal">
-              <div class="card-tag">RECOMMENDED · INSTALLER</div>
-              <h3>GLaunch Setup (.exe)</h3>
-              <p>
-                Guided Windows installer (~88 MB) with custom installation folder support, automatic uninstaller, and Start Menu / Desktop shortcuts.
-              </p>
-              <a
-                href="https://github.com/Gbites/GLaunch/releases/download/v2.0.0/GLaunch-2.0.0-Setup.exe"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-accent btn-glow"
-              >
-                Download Setup.exe
-              </a>
+              <div>
+                <div class="card-tag">WINDOWS 10/11 · X64</div>
+                <h3>Windows (.exe)</h3>
+                <p>
+                  Guided installer with Desktop / Start Menu shortcuts, or standalone zero-install portable executable.
+                </p>
+              </div>
+              <div class="download-actions">
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-Setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-accent btn-glow"
+                >
+                  Download Setup.exe
+                </a>
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-Portable.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost"
+                >
+                  Download Portable.exe
+                </a>
+              </div>
             </div>
 
             <div class="card spotlight-card download-card reveal">
-              <div class="card-tag">ZERO INSTALL · PORTABLE</div>
-              <h3>GLaunch Portable (.exe)</h3>
-              <p>
-                Single standalone executable (~81 MB). Double-click and run anywhere with zero installation steps required.
-              </p>
-              <a
-                href="https://github.com/Gbites/GLaunch/releases/download/v2.0.0/GLaunch-2.0.0-Portable.exe"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-ghost"
-              >
-                Download Portable.exe
-              </a>
+              <div>
+                <div class="card-tag">MACOS · ARM64 &amp; X64</div>
+                <h3>macOS (.dmg)</h3>
+                <p>
+                  Native builds for Apple Silicon and Intel Macs with macOS traffic-light window controls and Finder shortcuts.
+                </p>
+                <div class="download-note">Unsigned build: right-click → Open on first launch if Gatekeeper warns.</div>
+              </div>
+              <div class="download-actions">
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-macOS-arm64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-accent btn-glow"
+                >
+                  Apple Silicon (.dmg)
+                </a>
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-macOS-x64.dmg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost"
+                >
+                  Intel x64 (.dmg)
+                </a>
+              </div>
             </div>
 
-            <div class="card spotlight-card download-card source-card reveal">
+            <div class="card spotlight-card download-card reveal">
+              <div>
+                <div class="card-tag">LINUX · X64</div>
+                <h3>Linux (AppImage &amp; .deb)</h3>
+                <p>
+                  Universal AppImage (<code>chmod +x</code> to run) or Debian/Ubuntu <code>.deb</code> package with XDG <code>.desktop</code> menu entry support.
+                </p>
+              </div>
+              <div class="download-actions">
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-Linux-x86_64.AppImage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-accent btn-glow"
+                >
+                  Download .AppImage
+                </a>
+                <a
+                  href="https://github.com/Gbites/GLaunch/releases/download/v2.1.0/GLaunch-2.1.0-Linux-amd64.deb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost"
+                >
+                  Download .deb
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card spotlight-card download-card source-card download-source-wide reveal">
+            <div>
               <div class="card-tag">BUILD FROM SOURCE</div>
               <h3>Run via Node.js 18+</h3>
-              <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch.git
-cd GLaunch
-npm install &amp;&amp; npm start</code></pre>
-              <button type="button" id="copy-cmd" class="btn btn-ghost">Copy Commands</button>
             </div>
+            <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch.git &amp;&amp; cd GLaunch &amp;&amp; npm install &amp;&amp; npm start</code></pre>
+            <button type="button" id="copy-cmd" class="btn btn-ghost">Copy Commands</button>
           </div>
         </div>
       </section>
@@ -648,8 +701,8 @@ npm install &amp;&amp; npm start</code></pre>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="./vendor/three-lite.js?v=200-2"></script>
-    <script src="./three-scene.js?v=200-2"></script>
-    <script src="./app.js?v=200-2"></script>
+    <script src="./vendor/three-lite.js?v=210-1"></script>
+    <script src="./three-scene.js?v=210-1"></script>
+    <script src="./app.js?v=210-1"></script>
   </body>
 </html>

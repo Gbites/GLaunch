@@ -27,11 +27,15 @@ function parseXuidFromJwt(mcToken) {
 
 function encryptTokens(tokenObj) {
   const json = JSON.stringify(tokenObj);
-  if (safeStorage?.isEncryptionAvailable?.()) {
-    return {
-      encrypted: true,
-      payload: safeStorage.encryptString(json).toString('base64')
-    };
+  try {
+    if (safeStorage?.isEncryptionAvailable?.()) {
+      return {
+        encrypted: true,
+        payload: safeStorage.encryptString(json).toString('base64')
+      };
+    }
+  } catch {
+    // Fall back to base64 if OS keychain / keyring denies access
   }
   return {
     encrypted: false,
@@ -225,15 +229,35 @@ function openMicrosoftLoginWindow(parentWindow) {
     authWin.setMenu(null);
 
     let finished = false;
+    const closeAuthWindowSoon = () => {
+      if (authWin.isDestroyed()) return;
+      try { authWin.hide(); } catch {}
+      setTimeout(() => {
+        if (!authWin.isDestroyed()) authWin.close();
+      }, 0);
+    };
     const handleUrl = (url) => {
       if (finished || !url || !url.startsWith(REDIRECT_URI)) return false;
-      const queryStr = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
-      const params = new URLSearchParams(queryStr);
-      const code = params.get('code');
-      const err = params.get('error_description') || params.get('error');
+      let code = null;
+      let err = null;
+      try {
+        const parsed = new URL(url);
+        code = parsed.searchParams.get('code');
+        err = parsed.searchParams.get('error_description') || parsed.searchParams.get('error');
+        if (!code && parsed.hash) {
+          const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+          code = hashParams.get('code');
+          err = err || hashParams.get('error_description') || hashParams.get('error');
+        }
+      } catch {
+        const queryStr = url.includes('?') ? url.slice(url.indexOf('?') + 1).split('#')[0] : '';
+        const params = new URLSearchParams(queryStr);
+        code = params.get('code');
+        err = params.get('error_description') || params.get('error');
+      }
 
       finished = true;
-      if (!authWin.isDestroyed()) authWin.close();
+      closeAuthWindowSoon();
 
       if (code) {
         resolve(code);
@@ -243,6 +267,12 @@ function openMicrosoftLoginWindow(parentWindow) {
       return true;
     };
 
+    authWin.webContents.setWindowOpenHandler(({ url }) => {
+      if (url && /^https:\/\//i.test(url)) {
+        authWin.loadURL(url).catch(() => {});
+      }
+      return { action: 'deny' };
+    });
     authWin.webContents.on('will-redirect', (event, url) => {
       if (handleUrl(url)) event.preventDefault();
     });
@@ -250,16 +280,38 @@ function openMicrosoftLoginWindow(parentWindow) {
       handleUrl(url);
     });
     authWin.webContents.on('did-finish-load', () => {
-      handleUrl(authWin.webContents.getURL());
+      if (!authWin.isDestroyed()) handleUrl(authWin.webContents.getURL());
+    });
+    authWin.webContents.on('render-process-gone', (_, details) => {
+      if (finished) return;
+      finished = true;
+      closeAuthWindowSoon();
+      reject(new Error(`Microsoft sign-in window crashed (${details?.reason || 'unknown'}). Please try again.`));
+    });
+    authWin.webContents.on('did-fail-load', (_, errorCode, errorDesc, validatedURL, isMainFrame) => {
+      if (finished || !isMainFrame || errorCode === -3) return;
+      if (validatedURL && validatedURL.startsWith(REDIRECT_URI)) {
+        handleUrl(validatedURL);
+        return;
+      }
+      finished = true;
+      closeAuthWindowSoon();
+      reject(new Error(`Could not load Microsoft sign-in page (${errorDesc || errorCode}).`));
     });
 
     authWin.on('closed', () => {
       if (!finished) {
+        finished = true;
         reject(new Error('Microsoft sign-in cancelled.'));
       }
     });
 
-    authWin.loadURL(authUrl);
+    authWin.loadURL(authUrl).catch((err) => {
+      if (finished || /ERR_ABORTED/i.test(err?.message || '')) return;
+      finished = true;
+      closeAuthWindowSoon();
+      reject(new Error(err?.message || 'Failed to open Microsoft sign-in page.'));
+    });
   });
 }
 

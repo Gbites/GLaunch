@@ -1362,6 +1362,37 @@ a {
   gap: 16px;
 }
 
+.download-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.download-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.download-note {
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 1.4;
+}
+
+.download-source-wide {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.download-source-wide pre {
+  margin: 0;
+  flex: 1 1 320px;
+}
+
 .download-card {
   display: flex;
   flex-direction: column;

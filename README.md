@@ -12,7 +12,14 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ---
 
-## What's New in v2.0.0
+## What's New in v2.1.0
+
+1. **Linux & macOS Support**: Full cross-platform support for **Windows x64**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` AppImage & `.deb`)** — including OS-native Minecraft directories, Java runtime scanning & Mojang POSIX symlinks/chmod (`jre.bundle`), native `rules`/natives handling (`-XstartOnFirstThread` on macOS), macOS `hiddenInset` traffic-light title bar, Linux `.desktop` & macOS `.app` shortcuts, cross-platform updater asset selection, and a 3-OS GitHub Actions release matrix.
+2. **Fixed Microsoft Sign-In Crash**: Fixed the native Electron `0xC0000005` crash when closing the Microsoft OAuth window after sign-in by removing `in-process-gpu` / `renderer-process-limit=1` / `enable-low-end-device-mode`, raising the V8 heap cap (`--max-old-space-size=128`), deferring OAuth window teardown, and adding safe error guards for `loadURL`, `safeStorage`, popups, `#fragment` redirects, and renderer recovery.
+
+---
+
+## Previously in v2.0.0
 
 1. **Dedicated Customize Studio Tab & Custom Photo Wallpapers**: Moved all visual styling out of Settings into a dedicated **Customize** tab in the left navigation bar — complete with **Aurora Aura**, **Voxel Dusk**, **Midnight Peak**, **Tech Grid**, **Graphite**, and **Pure OLED** presets, a native **Put Custom Photo** image picker (automatically resized to a crisp low-RAM `1440px` JPEG on desktop), configurable **Darkness Overlay** (`25%–92%`) & **Backdrop Blur** (`0px–18px`), translucent glass headers/cards, plus **Sharp / Balanced / Soft** corners (bug-fixed!), **Accent Glow**, **UI Scale**, and **Shareable `GLAUNCH:...` Theme Codes**.
 2. **Multi-Loader Installers (5 Loaders)**: Directly install **Vanilla**, **Fabric**, **Quilt**, **NeoForge** (stable-prioritized), and **Forge** from **Versions -> Install New**.
