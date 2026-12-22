@@ -678,8 +678,8 @@ window.glaunch = {
   },
 
   checkAppUpdate: async () => ({
-    currentVersion: '2.1.0',
-    latestVersion: '2.1.0',
+    currentVersion: '2.1.2',
+    latestVersion: '2.1.2',
     hasUpdate: false,
     upToDate: true,
     releaseUrl: 'https://github.com/Gbites/GLaunch/releases/latest',

@@ -1,6 +1,6 @@
 {
   "name": "glaunch",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "description": "GLaunch — Lightweight Swiss Minimalist Minecraft Launcher by Gbites",
   "author": "Gbites",
   "license": "MIT",
@@ -37,6 +37,8 @@
     "release": "npm run build && electron-builder --win nsis portable --publish never",
     "release:win": "npm run build && electron-builder --win nsis portable --publish never",
     "release:mac": "npm run build && electron-builder --mac dmg zip --arm64 --x64 --publish never",
+    "release:mac:arm64": "npm run build && electron-builder --mac dmg zip --arm64 --publish never",
+    "release:mac:x64": "npm run build && electron-builder --mac dmg zip --x64 --publish never",
     "release:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
   },
   "build": {

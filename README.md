@@ -2,7 +2,7 @@
 
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
-- **Supported Platforms:** **Windows 10/11 (x64)**, **macOS (Apple Silicon `arm64`; `x64` build script ready)**, and **Linux (x64 AppImage & `.deb`)**
+- **Supported Platforms:** **Windows 10/11 (x64)**, **macOS Apple Silicon (`arm64`)**, **macOS Intel (`x64`)**, and **Linux (x64 AppImage & `.deb`)**
 - **Website:** https://gbites.github.io/GLaunch/
 - **Latest Release:** https://github.com/Gbites/GLaunch/releases/latest
 - **All Releases:** https://github.com/Gbites/GLaunch/releases
@@ -12,7 +12,13 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 
 ---
 
-## What's New in v2.1.0
+## What's New in v2.1.2
+
+1. **Separate macOS Intel (`x64`) Support**: Added a dedicated native `macos-15-intel` CI build producing separate **macOS Intel (`x64`)** `.dmg` and `.zip` binaries alongside **macOS Apple Silicon (`arm64`)**, **Windows x64**, and **Linux x64**.
+
+---
+
+## Previously in v2.1.0
 
 1. **Linux & macOS Support**: Full cross-platform support for **Windows x64**, **macOS (Apple Silicon `arm64` & Intel `x64`)**, and **Linux (`x64` AppImage & `.deb`)** — including OS-native Minecraft directories, Java runtime scanning & Mojang POSIX symlinks/chmod (`jre.bundle`), native `rules`/natives handling (`-XstartOnFirstThread` on macOS), macOS `hiddenInset` traffic-light title bar, Linux `.desktop` & macOS `.app` shortcuts, cross-platform updater asset selection, and a 3-OS GitHub Actions release matrix.
 2. **Fixed Microsoft Sign-In Crash**: Fixed the native Electron `0xC0000005` crash when closing the Microsoft OAuth window after sign-in by removing `in-process-gpu` / `renderer-process-limit=1` / `enable-low-end-device-mode`, raising the V8 heap cap (`--max-old-space-size=128`), deferring OAuth window teardown, and adding safe error guards for `loadURL`, `safeStorage`, popups, `#fragment` redirects, and renderer recovery.
@@ -100,7 +106,8 @@ npm start
 | `npm start` | Build renderer bundle and launch Electron desktop window |
 | `npm run package` | Build unpacked Windows x64 folder in `release/GLaunch-win32-x64/` |
 | `npm run release:win` | Build Windows x64 `Setup.exe` & `Portable.exe` in `release/` |
-| `npm run release:mac` | Build macOS `arm64` & `x64` `.dmg` & `.zip` packages in `release/` |
+| `npm run release:mac:arm64` | Build macOS Apple Silicon (`arm64`) `.dmg` & `.zip` packages in `release/` |
+| `npm run release:mac:x64` | Build macOS Intel (`x64`) `.dmg` & `.zip` packages in `release/` |
 | `npm run release:linux` | Build Linux x64 `.AppImage` & `.deb` packages in `release/` |
 
 > On Windows PowerShell during development, if `ELECTRON_RUN_AS_NODE` is set in your terminal environment, clear it before launching Electron manually (`Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`), or use `GLaunch.bat`.
