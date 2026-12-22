@@ -21,7 +21,7 @@ const SCREENS = [
     id: 'settings',
     src: './assets/screen-settings.png?v=200-2',
     title: 'Themes, Surfaces, Scale, Tray & Updates',
-    desc: 'HSV color wheel, Dynamic RGB, Shareable GLAUNCH theme codes, OLED/Graphite/Tech Grid backdrops, Sharp/Balanced/Soft corners, Accent Glow, Minimal Motion, UI Scale, Tray mode & GitHub updates.'
+    desc: 'Customize Studio with Aurora Aura, Voxel Dusk, Midnight Peak & Custom Photo wallpapers, Blur/Dim sliders, HSV color wheel, Dynamic RGB, GLAUNCH theme codes, UI Scale, Tray mode & GitHub updates.'
   },
   {
     id: 'skins',
@@ -250,7 +250,7 @@ if (showcaseShell) {
 
 // 3D Parallax Micro-Tilt & Cursor Spotlight on Cards
 document.querySelectorAll('.spotlight-card').forEach((card) => {
-  const allowTilt = !card.classList.contains('showcase-shell') && !card.classList.contains('hero-3d-stage') && !card.classList.contains('stat-strip');
+  const allowTilt = !card.classList.contains('showcase-shell') && !card.classList.contains('hero-3d-stage') && !card.classList.contains('stat-strip') && !card.classList.contains('download-source-wide') && !card.classList.contains('contact-card');
   card.addEventListener('pointermove', (e) => {
     const rect = card.getBoundingClientRect();
     const px = e.clientX - rect.left;
@@ -258,11 +258,11 @@ document.querySelectorAll('.spotlight-card').forEach((card) => {
     card.style.setProperty('--mx', `${px}px`);
     card.style.setProperty('--my', `${py}px`);
     if (allowTilt) {
-      const rx = ((py / Math.max(1, rect.height)) - 0.5) * -7;
-      const ry = ((px / Math.max(1, rect.width)) - 0.5) * 7;
+      const rx = ((py / Math.max(1, rect.height)) - 0.5) * -4.2;
+      const ry = ((px / Math.max(1, rect.width)) - 0.5) * 4.2;
       card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
       card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-      card.style.setProperty('--lift', '-4px');
+      card.style.setProperty('--lift', '-3px');
     }
   });
   if (allowTilt) {

@@ -484,7 +484,7 @@
     floorGrid.position.set(0, -8.5, -12);
     scene.add(floorGrid);
 
-    const accentGridMat = new THREE.LineBasicMaterial({ color: 0xe30200, transparent: true, opacity: 0.14 });
+    const accentGridMat = new THREE.LineBasicMaterial({ color: 0xe30200, transparent: true, opacity: 0.08 });
     const farGrid = new THREE.GridHelper(90, 18, 0xe30200, 0x18181b);
     farGrid.material = accentGridMat;
     farGrid.position.set(0, 10.5, -18);
@@ -500,8 +500,8 @@
     scene.add(blocksMesh);
 
     const heroRing = new THREE.Mesh(
-      new THREE.TorusGeometry(13.5, 0.035, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0xe30200, transparent: true, opacity: 0.22 })
+      new THREE.TorusGeometry(13.5, 0.025, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xe30200, transparent: true, opacity: 0.075 })
     );
     heroRing.position.set(0, 0, -14);
     scene.add(heroRing);
