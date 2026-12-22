@@ -250,7 +250,7 @@ if (showcaseShell) {
 
 // 3D Parallax Micro-Tilt & Cursor Spotlight on Cards
 document.querySelectorAll('.spotlight-card').forEach((card) => {
-  const allowTilt = !card.classList.contains('showcase-shell') && !card.classList.contains('hero-3d-stage') && !card.classList.contains('stat-strip') && !card.classList.contains('download-source-wide') && !card.classList.contains('contact-card');
+  const allowTilt = !card.classList.contains('showcase-shell') && !card.classList.contains('hero-3d-stage') && !card.classList.contains('stat-strip') && !card.classList.contains('download-source-wide') && !card.classList.contains('contact-card') && !card.classList.contains('feature-customize');
   card.addEventListener('pointermove', (e) => {
     const rect = card.getBoundingClientRect();
     const px = e.clientX - rect.left;
@@ -363,17 +363,91 @@ document.querySelectorAll('.skin-chip').forEach((chip) => {
 // Immediately auto-spawn default Gbites skin on page load
 spawnSkinByUsername(skinInput?.value || 'Gbites', true);
 
-// Copy source command
+// Copy terminal command + interactive CLI tab switcher
+const CLI_COMMANDS = {
+  source: 'git clone https://github.com/Gbites/GLaunch.git && cd GLaunch && npm install && npm start',
+  linux: 'chmod +x GLaunch-2.1.2-Linux-x86_64.AppImage && ./GLaunch-2.1.2-Linux-x86_64.AppImage',
+  macos: 'xattr -cr /Applications/GLaunch.app && open /Applications/GLaunch.app'
+};
+const cloneCmdEl = document.querySelector('#clone-cmd code');
+document.querySelectorAll('.cli-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const key = tab.dataset.cli;
+    if (!CLI_COMMANDS[key] || !cloneCmdEl) return;
+    document.querySelectorAll('.cli-tab').forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    cloneCmdEl.textContent = CLI_COMMANDS[key];
+  });
+});
+
 const copyBtn = document.getElementById('copy-cmd');
 copyBtn.addEventListener('click', async () => {
   const text = document.getElementById('clone-cmd').innerText;
   await navigator.clipboard?.writeText(text).catch(() => { });
   copyBtn.textContent = 'Copied!';
-  showToast('Build commands copied to clipboard');
+  showToast('Commands copied to clipboard');
   setTimeout(() => {
     copyBtn.textContent = 'Copy Commands';
   }, 1800);
 });
+
+// Interactive Customize Studio Mini Preview inside Feature Bento
+const miniPreview = document.getElementById('mini-studio-preview');
+document.querySelectorAll('[data-preview-bg]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    if (!miniPreview) return;
+    miniPreview.dataset.bg = chip.dataset.previewBg;
+    document.querySelectorAll('[data-preview-bg]').forEach((c) => c.classList.toggle('active', c === chip));
+  });
+});
+
+// Smart OS Auto-Detect for Download Recommendation (keeps all 8 links accessible!)
+(function detectVisitorOS() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const plat = (navigator.platform || '').toLowerCase();
+  let key = 'win';
+  let label = 'Download for Windows';
+  let hint = 'Detected Windows x64 · Setup.exe (87.7 MB) or Portable.exe';
+  if (ua.includes('mac os') || plat.includes('mac')) {
+    const isIntel = ua.includes('intel') && !ua.includes('arm64');
+    key = isIntel ? 'mac-x64' : 'mac-arm';
+    label = isIntel ? 'Download for macOS Intel' : 'Download for Apple Silicon';
+    hint = isIntel
+      ? 'Detected macOS · Intel x64 (.dmg) & Apple Silicon builds below'
+      : 'Detected macOS · Apple Silicon ARM64 (.dmg) & Intel x64 below';
+  } else if (ua.includes('linux') || plat.includes('linux')) {
+    key = 'linux';
+    label = 'Download for Linux';
+    hint = 'Detected Linux x86_64 · AppImage (107.9 MB) or .deb';
+  }
+  const dlLabel = document.getElementById('hero-dl-label');
+  const osHint = document.getElementById('os-detect-hint');
+  if (dlLabel) dlLabel.textContent = label;
+  if (osHint) osHint.textContent = hint;
+  document.querySelector(`[data-os-card="${key}"]`)?.classList.add('is-recommended');
+  document.querySelector(`[data-os-pill="${key}"]`)?.classList.add('is-detected');
+})();
+
+// Floating Nav Scroll-Spy Active Pill
+(function initNavScrollSpy() {
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav]'));
+  const targets = navLinks.map((a) => ({ a, el: document.getElementById(a.dataset.nav) })).filter((t) => t.el);
+  if (!targets.length || !('IntersectionObserver' in window)) return;
+  const setActive = (id) => {
+    navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === id));
+  };
+  const spy = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]?.target?.id) setActive(visible[0].target.id);
+    },
+    { threshold: [0.15, 0.35], rootMargin: '-25% 0px -55% 0px' }
+  );
+  targets.forEach((t) => spy.observe(t.el));
+})();
 
 // Copy Discord handle: gbite
 document.querySelectorAll('[data-copy-discord]').forEach((el) => {
@@ -400,7 +474,7 @@ const syncScrollAndReveals = () => {
   const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
   scrollBar.style.transform = `scaleX(${pct})`;
 
-  const cutoff = window.innerHeight * 0.96;
+  const cutoff = window.innerHeight * 1.12;
   for (const el of revealEls) {
     if (el.classList.contains('is-visible')) continue;
     const rect = el.getBoundingClientRect();
@@ -426,7 +500,7 @@ if ('IntersectionObserver' in window) {
         }
       }
     },
-    { threshold: 0.01, rootMargin: '80px 0px' }
+    { threshold: 0.01, rootMargin: '180px 0px' }
   );
   revealEls.forEach((el) => observer.observe(el));
 } else {

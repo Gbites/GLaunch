@@ -626,7 +626,7 @@
         const sc = (1 - prevShock) * 14 + 0.5;
         shockwave.scale.set(sc, sc, 1);
         shockMat.color.copy(accentColor);
-        shockMat.opacity = prevShock * 0.45;
+        shockMat.opacity = prevShock * 0.11;
       } else {
         shockMat.opacity = 0;
       }
