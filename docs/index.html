@@ -46,25 +46,23 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=212-7" />
+    <link rel="stylesheet" href="./styles.css?v=212-6" />
   </head>
   <body>
-    <!-- Fixed Multi-Color Aurora & 3D World Backdrop -->
+    <!-- Fixed Living Background Layers -->
     <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
     <canvas id="walker-canvas" aria-hidden="true"></canvas>
     <div class="ambient-layer" aria-hidden="true">
-      <div class="aurora-mesh"></div>
-      <div class="nebula nebula-violet"></div>
-      <div class="nebula nebula-cyan"></div>
-      <div class="nebula nebula-emerald"></div>
-      <div class="nebula nebula-amber"></div>
+      <div class="horizon-glow"></div>
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
       <div class="grid-overlay"></div>
       <div class="vignette-overlay"></div>
     </div>
     <div id="click-pulses" aria-hidden="true"></div>
 
-    <!-- Floating Prismatic Pill Navigation -->
+    <!-- Floating Island Navigation -->
     <header class="site-header-wrap">
       <div class="site-header">
         <a href="#top" class="brand">
@@ -84,17 +82,16 @@
 
         <div class="nav-actions">
           <div class="theme-bar" role="group" aria-label="Try UI Accent Color">
-            <button type="button" class="swatch-btn active" data-accent="227,2,0" title="Nether Crimson" style="--swatch: #ef4444"></button>
-            <button type="button" class="swatch-btn" data-accent="34,211,238" title="Diamond Cyan" style="--swatch: #22d3ee"></button>
-            <button type="button" class="swatch-btn" data-accent="34,197,94" title="Overworld Emerald" style="--swatch: #22c55e"></button>
-            <button type="button" class="swatch-btn" data-accent="168,85,247" title="Amethyst Violet" style="--swatch: #a855f7"></button>
-            <button type="button" class="swatch-btn" data-accent="245,158,11" title="Glowstone Gold" style="--swatch: #f59e0b"></button>
-            <button type="button" class="swatch-btn" data-accent="236,72,153" title="Blossom Pink" style="--swatch: #ec4899"></button>
+            <button type="button" class="swatch-btn active" data-accent="227,2,0" title="Crimson Red" style="--swatch: #e30200"></button>
+            <button type="button" class="swatch-btn" data-accent="34,211,238" title="Cyan" style="--swatch: #22d3ee"></button>
+            <button type="button" class="swatch-btn" data-accent="34,197,94" title="Emerald" style="--swatch: #22c55e"></button>
+            <button type="button" class="swatch-btn" data-accent="168,85,247" title="Violet" style="--swatch: #a855f7"></button>
+            <button type="button" class="swatch-btn" data-accent="250,250,250" title="Monochrome" style="--swatch: #fafafa"></button>
             <button type="button" id="rgb-toggle" class="rgb-pill" title="Toggle live Dynamic RGB Cycle">
               RGB
             </button>
           </div>
-          <a href="#download" class="btn btn-spectrum nav-dl">
+          <a href="#download" class="btn btn-accent nav-dl">
             Get v2.1.2
           </a>
         </div>
@@ -102,25 +99,25 @@
     </header>
 
     <main id="top">
-      <!-- Vibrant Split Hero -->
+      <!-- Hero Section -->
       <section class="hero">
         <div class="container">
           <div class="hero-layout">
             <div class="hero-copy hero-stagger">
               <div class="hero-pill">
                 <span class="live-dot" aria-hidden="true"></span>
-                <span>V2.1.2 · WINDOWS · MACOS ARM/INTEL · LINUX</span>
+                <span>RELEASE V2.1.2 · OPEN SOURCE · MIT</span>
               </div>
               <h1>
                 Launch Minecraft,<br />
-                <span class="gradient-text">built in vivid speed.</span>
+                <span class="gradient-text">stripped of the bloat.</span>
               </h1>
               <p class="lead">
-                A colorful, ultra-clean open-source launcher crafted for low RAM and fast daily play — featuring <strong>Customize Studio</strong> wallpapers, 5 mod loaders, 1-click FPS packs, 3D skin previews, and hardened Microsoft sign-in.
+                A Swiss-minimalist launcher engineered for clean daily play on Windows, macOS (Apple Silicon &amp; Intel), and Linux — with custom photo wallpapers, 5 mod loaders, 1-click FPS packs, 3D skin previews, and hardened Microsoft auth.
               </p>
 
               <div class="hero-cta">
-                <a href="#download" id="hero-primary-dl" class="btn btn-spectrum btn-glow">
+                <a href="#download" id="hero-primary-dl" class="btn btn-accent btn-glow">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
@@ -128,7 +125,7 @@
                   </svg>
                   <span id="hero-dl-label">Download v2.1.2</span>
                 </a>
-                <a href="#demo" class="btn btn-emerald-ghost">
+                <a href="#demo" class="btn btn-ghost">
                   <span class="inline-live-dot" aria-hidden="true"></span>
                   Try Live Demo
                 </a>
@@ -136,7 +133,7 @@
                   href="https://github.com/Gbites/GLaunch"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass"
+                  class="btn btn-ghost"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
@@ -151,96 +148,106 @@
                 <span>Discord: <button type="button" class="inline-copy" data-copy-discord>gbite</button></span>
               </div>
 
-              <!-- Multi-Color Stat Tiles -->
               <div class="stat-strip spotlight-card">
-                <div class="stat-item" style="--st: 34,211,238">
+                <div class="stat-item">
                   <span class="stat-value">180.3 MB</span>
                   <span class="stat-label">Idle Private*</span>
                 </div>
-                <div class="stat-item" style="--st: 245,158,11">
+                <div class="stat-item">
                   <span class="stat-value">5 Loaders</span>
                   <span class="stat-label">Vanilla to Forge</span>
                 </div>
-                <div class="stat-item" style="--st: 168,85,247">
+                <div class="stat-item">
                   <span class="stat-value">4 Builds</span>
-                  <span class="stat-label">Win · Linux · Mac</span>
+                  <span class="stat-label">Win · Linux · ARM/x64</span>
                 </div>
-                <div class="stat-item" style="--st: 34,197,94">
+                <div class="stat-item">
                   <span class="stat-value">-66.8%</span>
-                  <span class="stat-label">RAM Drop*</span>
+                  <span class="stat-label">Baseline RAM Drop*</span>
                 </div>
               </div>
             </div>
 
-            <!-- Prismatic 3D World Portal Stage -->
-            <div class="stage-prism-frame">
-              <aside class="hero-3d-stage spotlight-card" aria-label="Interactive GLaunch 3D World">
-                <div class="hero-3d-hud">
-                  <div class="hero-3d-hud-left">
-                    <span class="hud-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="hero-world-badge" class="hero-3d-pill">LIVE 3D WORLD</span>
-                    <span id="hero-biome-badge" class="hero-biome-tag">OVERWORLD CORE</span>
-                  </div>
-                  <span id="hero-accent-badge" class="hero-3d-hex">#E30200</span>
+            <!-- Interactive 3D World Instrument Stage -->
+            <aside class="hero-3d-stage spotlight-card" aria-label="Interactive GLaunch 3D World">
+              <div class="hero-3d-hud">
+                <div class="hero-3d-hud-left">
+                  <span class="hud-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span id="hero-world-badge" class="hero-3d-pill">LIVE 3D WORLD</span>
+                  <span id="hero-biome-badge" class="hero-biome-tag">OVERWORLD CORE</span>
                 </div>
+                <span id="hero-accent-badge" class="hero-3d-hex">#E30200</span>
+              </div>
 
-                <div class="hero-3d-canvas-wrap">
-                  <canvas id="hero-3d-canvas"></canvas>
-                  <div class="hero-3d-float-status">
-                    <span id="skin-status-msg" class="hero-skin-status">GLaunch Scout · Roaming page</span>
-                    <div class="skin-presets">
-                      <button type="button" class="skin-chip" data-skin-user="Notch">Notch</button>
-                      <button type="button" class="skin-chip" data-skin-user="jeb_">jeb_</button>
-                    </div>
+              <div class="hero-3d-canvas-wrap">
+                <canvas id="hero-3d-canvas"></canvas>
+                <div class="hero-3d-float-status">
+                  <span id="skin-status-msg" class="hero-skin-status">GLaunch Scout · Roaming page</span>
+                  <div class="skin-presets">
+                    <button type="button" class="skin-chip" data-skin-user="Notch">Notch</button>
+                    <button type="button" class="skin-chip" data-skin-user="jeb_">jeb_</button>
                   </div>
                 </div>
+              </div>
 
-                <form id="skin-spawn-form" class="hero-skin-bar">
-                  <input
-                    id="skin-username-input"
-                    type="text"
-                    maxlength="16"
-                    value="Gbites"
-                    placeholder="MC username..."
-                    aria-label="Minecraft username"
-                    autocomplete="off"
-                  />
-                  <button type="submit" id="spawn-skin-btn" class="burst-btn">Spawn</button>
-                </form>
+              <form id="skin-spawn-form" class="hero-skin-bar">
+                <input
+                  id="skin-username-input"
+                  type="text"
+                  maxlength="16"
+                  value="Gbites"
+                  placeholder="MC username..."
+                  aria-label="Minecraft username"
+                  autocomplete="off"
+                />
+                <button type="submit" id="spawn-skin-btn" class="burst-btn">Spawn</button>
+              </form>
 
-                <div class="hero-3d-footer">
-                  <span class="hero-3d-hint">Drag to orbit · Double-click</span>
-                  <div class="hero-3d-actions">
-                    <button type="button" id="jump-3d-btn" class="burst-btn ghost-sm">Jump!</button>
-                    <button type="button" id="burst-3d-btn" class="burst-btn">Explode Core</button>
-                  </div>
+              <div class="hero-3d-footer">
+                <span class="hero-3d-hint">Drag to orbit · Double-click</span>
+                <div class="hero-3d-actions">
+                  <button type="button" id="jump-3d-btn" class="burst-btn ghost-sm">Jump!</button>
+                  <button type="button" id="burst-3d-btn" class="burst-btn">Explode Core</button>
                 </div>
-              </aside>
-            </div>
+              </div>
+            </aside>
           </div>
 
-          <!-- Colorful Biome Mood Strip (Syncs Accent Live with Site + 3D + Demo!) -->
-          <div class="biome-bar" role="group" aria-label="Switch Website Biome Theme">
-            <span class="biome-label">PICK A VIBE</span>
-            <button type="button" class="biome-pill" data-biome-accent="227,2,0" style="--bc: 239,68,68"><i></i>Nether Crimson</button>
-            <button type="button" class="biome-pill" data-biome-accent="34,211,238" style="--bc: 34,211,238"><i></i>Diamond Ocean</button>
-            <button type="button" class="biome-pill" data-biome-accent="34,197,94" style="--bc: 34,197,94"><i></i>Emerald Forest</button>
-            <button type="button" class="biome-pill" data-biome-accent="168,85,247" style="--bc: 168,85,247"><i></i>Amethyst End</button>
-            <button type="button" class="biome-pill" data-biome-accent="245,158,11" style="--bc: 245,158,11"><i></i>Glowstone Gold</button>
-            <button type="button" class="biome-pill" data-biome-accent="236,72,153" style="--bc: 236,72,153"><i></i>Cherry Blossom</button>
+          <!-- Platform Quick-Jump Rail -->
+          <div class="platform-rail">
+            <a href="#download" class="plat-pill" data-os-pill="win">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449 9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" /></svg>
+              <span>Windows 10/11</span>
+              <em>x64</em>
+            </a>
+            <a href="#download" class="plat-pill" data-os-pill="linux">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+              <span>Linux</span>
+              <em>AppImage · .deb</em>
+            </a>
+            <a href="#download" class="plat-pill" data-os-pill="mac-arm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3" /></svg>
+              <span>macOS Apple Silicon</span>
+              <em>ARM64</em>
+            </a>
+            <a href="#download" class="plat-pill" data-os-pill="mac-x64">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3" /></svg>
+              <span>macOS Intel</span>
+              <em>x86_64</em>
+            </a>
           </div>
 
           <!-- Interactive Real GLaunch App + Screenshots Theater -->
           <div id="demo" class="showcase-perspective">
             <div class="showcase-header-bar">
               <div class="section-kicker">
-                <span class="kicker-num k-emerald">01</span>
+                <span class="kicker-num">01</span>
                 <span class="eyebrow">INTERACTIVE SANDBOX</span>
               </div>
               <div class="sandbox-badges">
-                <span class="sb-emerald">TEMP SESSION</span>
-                <span class="sb-cyan">RESETS ON REFRESH</span>
-                <span class="sb-amber">NO FILE UPLOADS</span>
+                <span>TEMP SESSION</span>
+                <span>RESETS ON REFRESH</span>
+                <span>NO FILE UPLOADS</span>
               </div>
             </div>
 
@@ -312,53 +319,53 @@
         </div>
       </section>
 
-      <!-- Colorful Gradient Ticker -->
+      <!-- Smooth Kinetic Feature Ticker -->
       <div class="marquee-wrap border-top" aria-hidden="true">
         <div class="marquee-track">
           <div class="marquee-items">
-            <span class="mc-cyan">WINDOWS · MACOS ARM64 &amp; INTEL · LINUX</span><i>◆</i>
-            <span class="mc-amber">VANILLA · FABRIC · QUILT · NEOFORGE · FORGE</span><i>◆</i>
-            <span class="mc-violet">CUSTOMIZE STUDIO</span><i>◆</i>
-            <span class="mc-emerald">1-CLICK FPS BOOST PACK</span><i>◆</i>
-            <span class="mc-pink">WORLD .ZIP BACKUPS</span><i>◆</i>
-            <span class="mc-sky">3D SKIN &amp; LOCKER</span><i>◆</i>
-            <span class="mc-amber">PLAYTIME &amp; QUICK-PLAY</span><i>◆</i>
-            <span class="mc-emerald">HARDENED MICROSOFT AUTH</span><i>◆</i>
-            <span class="mc-violet">AUTO JAVA 8–25</span><i>◆</i>
-            <span class="mc-cyan">DEBUG BUNDLE</span><i>◆</i>
+            <span>WINDOWS · MACOS ARM64 &amp; INTEL · LINUX</span><i>•</i>
+            <span>VANILLA · FABRIC · QUILT · NEOFORGE · FORGE</span><i>•</i>
+            <span>CUSTOMIZE STUDIO</span><i>•</i>
+            <span>1-CLICK FPS BOOST PACK</span><i>•</i>
+            <span>WORLD .ZIP BACKUPS</span><i>•</i>
+            <span>3D SKIN &amp; LOCKER</span><i>•</i>
+            <span>PLAYTIME &amp; QUICK-PLAY</span><i>•</i>
+            <span>HARDENED MICROSOFT AUTH</span><i>•</i>
+            <span>AUTO JAVA 8–25</span><i>•</i>
+            <span>DEBUG BUNDLE</span><i>•</i>
           </div>
           <div class="marquee-items">
-            <span class="mc-cyan">WINDOWS · MACOS ARM64 &amp; INTEL · LINUX</span><i>◆</i>
-            <span class="mc-amber">VANILLA · FABRIC · QUILT · NEOFORGE · FORGE</span><i>◆</i>
-            <span class="mc-violet">CUSTOMIZE STUDIO</span><i>◆</i>
-            <span class="mc-emerald">1-CLICK FPS BOOST PACK</span><i>◆</i>
-            <span class="mc-pink">WORLD .ZIP BACKUPS</span><i>◆</i>
-            <span class="mc-sky">3D SKIN &amp; LOCKER</span><i>◆</i>
-            <span class="mc-amber">PLAYTIME &amp; QUICK-PLAY</span><i>◆</i>
-            <span class="mc-emerald">HARDENED MICROSOFT AUTH</span><i>◆</i>
-            <span class="mc-violet">AUTO JAVA 8–25</span><i>◆</i>
-            <span class="mc-cyan">DEBUG BUNDLE</span><i>◆</i>
+            <span>WINDOWS · MACOS ARM64 &amp; INTEL · LINUX</span><i>•</i>
+            <span>VANILLA · FABRIC · QUILT · NEOFORGE · FORGE</span><i>•</i>
+            <span>CUSTOMIZE STUDIO</span><i>•</i>
+            <span>1-CLICK FPS BOOST PACK</span><i>•</i>
+            <span>WORLD .ZIP BACKUPS</span><i>•</i>
+            <span>3D SKIN &amp; LOCKER</span><i>•</i>
+            <span>PLAYTIME &amp; QUICK-PLAY</span><i>•</i>
+            <span>HARDENED MICROSOFT AUTH</span><i>•</i>
+            <span>AUTO JAVA 8–25</span><i>•</i>
+            <span>DEBUG BUNDLE</span><i>•</i>
           </div>
         </div>
       </div>
 
-      <!-- Color-Coded 6-Column Feature Bento -->
-      <section id="features" class="section section-tint-violet border-top">
+      <!-- Asymmetric 6-Column Feature Bento -->
+      <section id="features" class="section border-top">
         <div class="container">
           <div class="section-head reveal">
             <div class="section-kicker">
-              <span class="kicker-num k-violet">02</span>
+              <span class="kicker-num">02</span>
               <span class="eyebrow">CAPABILITIES · V2.1.2</span>
             </div>
-            <h2>Everything you need. <span class="text-grad-violet">In full color.</span></h2>
+            <h2>Everything you need. Nothing in the way.</h2>
             <p class="section-sub">
-              Every module has its own job and visual rhythm — customize wallpapers, swap loaders in one click, and keep Minecraft fast everywhere.
+              Crafted with deliberate hierarchy — customize every backdrop, swap loaders in one click, and keep Minecraft fast on every desktop OS.
             </p>
           </div>
 
           <div class="bento-grid">
-            <!-- Row 1: Customize Studio (Violet/Pink, span 4) + 5 Loaders (Amber, span 2) -->
-            <article class="card bento-card span-4 spotlight-card reveal feature-customize" style="--card-c: 168,85,247; --card-c2: 236,72,153">
+            <!-- Row 1: Featured Wide Interactive Customize Studio (4) + 5 Loaders (2) -->
+            <article class="card bento-card span-4 spotlight-card reveal feature-customize">
               <div class="bento-split">
                 <div class="bento-copy">
                   <div class="card-head">
@@ -372,12 +379,10 @@
                     Dedicated sidebar tab with <strong>Aurora Aura</strong>, <strong>Voxel Dusk</strong>, <strong>Midnight Peak</strong> &amp; <strong>Custom Photo</strong> backdrops, blur/dim sliders, Dynamic RGB, corners &amp; <code>GLAUNCH:...</code> codes.
                   </p>
                   <div class="mini-backdrop-chips" role="group" aria-label="Preview backdrop preset">
-                    <button type="button" class="mini-chip active" data-preview-bg="aurora">Aurora</button>
+                    <button type="button" class="mini-chip active" data-preview-bg="aurora">Aurora Aura</button>
                     <button type="button" class="mini-chip" data-preview-bg="voxel">Voxel Dusk</button>
-                    <button type="button" class="mini-chip" data-preview-bg="midnight">Midnight</button>
-                    <button type="button" class="mini-chip" data-preview-bg="emerald">Emerald</button>
-                    <button type="button" class="mini-chip" data-preview-bg="sunset">Sunset</button>
-                    <button type="button" class="mini-chip" data-preview-bg="grid">Grid</button>
+                    <button type="button" class="mini-chip" data-preview-bg="midnight">Midnight Peak</button>
+                    <button type="button" class="mini-chip" data-preview-bg="grid">Tech Grid</button>
                   </div>
                 </div>
                 <div class="mini-studio-preview" id="mini-studio-preview" data-bg="aurora" aria-hidden="true">
@@ -399,7 +404,7 @@
               </div>
             </article>
 
-            <article class="card bento-card span-2 spotlight-card reveal" style="--card-c: 245,158,11">
+            <article class="card bento-card span-2 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>
@@ -407,18 +412,20 @@
                 <span class="card-tag">MULTI-LOADER</span>
               </div>
               <h3>5 Loaders &amp; .mrpack</h3>
-              <p>Direct installs with local discovery and clean Modrinth <code>.mrpack</code> imports.</p>
-              <div class="chip-cloud color-loaders">
-                <span class="ld-van">Vanilla</span>
-                <span class="ld-fab">Fabric</span>
-                <span class="ld-qui">Quilt</span>
-                <span class="ld-neo">NeoForge</span>
-                <span class="ld-for">Forge</span>
+              <p>
+                Direct installs alongside local profile auto-discovery and clean Modrinth <code>.mrpack</code> imports.
+              </p>
+              <div class="chip-cloud">
+                <span>Vanilla</span>
+                <span>Fabric</span>
+                <span>Quilt</span>
+                <span>NeoForge</span>
+                <span>Forge</span>
               </div>
             </article>
 
-            <!-- Row 2: Emerald / Cyan / Electric Blue -->
-            <article class="card bento-card span-2 spotlight-card reveal" style="--card-c: 16,185,129">
+            <!-- Row 2: Three Balanced 2-Col Cards -->
+            <article class="card bento-card span-2 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
@@ -435,7 +442,7 @@
               </div>
             </article>
 
-            <article class="card bento-card span-2 spotlight-card reveal" style="--card-c: 6,182,212">
+            <article class="card bento-card span-2 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>
@@ -443,14 +450,14 @@
                 <span class="card-tag">INSTANCE DRAWER</span>
               </div>
               <h3>Mods, Worlds &amp; Backups</h3>
-              <p>Toggle mods/shaders/packs in place, capture <code>.zip</code> backups, browse shots, and set block icons.</p>
+              <p>Toggle mods/shaders/packs in place, capture <code>.zip</code> world backups, browse screenshots, and assign block icons.</p>
               <div class="mini-kv-row">
                 <span>.zip Backups</span>
                 <span>Block Icons</span>
               </div>
             </article>
 
-            <article class="card bento-card span-2 spotlight-card reveal" style="--card-c: 59,130,246">
+            <article class="card bento-card span-2 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
@@ -458,15 +465,15 @@
                 <span class="card-tag">TELEMETRY</span>
               </div>
               <h3>Playtime &amp; Quick-Play</h3>
-              <p>Exact session tracking per instance plus binary NBT parsing to launch worlds and servers fast.</p>
+              <p>Exact session tracking per instance plus binary NBT parsing to launch saved worlds and servers in one click.</p>
               <div class="mini-kv-row">
                 <span>NBT Parser</span>
-                <span>Session Log</span>
+                <span>Per-Instance Log</span>
               </div>
             </article>
 
-            <!-- Row 3: Indigo / Mint Green -->
-            <article class="card bento-card span-3 spotlight-card reveal" style="--card-c: 99,102,241">
+            <!-- Row 3: Two Balanced 3-Col Hero Cards -->
+            <article class="card bento-card span-3 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
@@ -474,7 +481,9 @@
                 <span class="card-tag">CROSS-PLATFORM &amp; RUNTIME</span>
               </div>
               <h3>Native Windows, macOS (ARM/Intel) &amp; Linux</h3>
-              <p>Platform-aware directories, macOS traffic-light controls, Linux XDG menu entries, <strong>Tray Mode</strong>, and automatic Mojang <strong>Java 8–25</strong> setup.</p>
+              <p>
+                Platform-aware Minecraft directories, macOS traffic-light controls, Linux XDG menu entries, <strong>Tray Mode</strong>, and automatic Mojang <strong>Java 8–25</strong> setup.
+              </p>
               <div class="chip-cloud">
                 <span>Win x64</span>
                 <span>macOS ARM64</span>
@@ -485,7 +494,7 @@
               </div>
             </article>
 
-            <article class="card bento-card span-3 spotlight-card reveal" style="--card-c: 34,197,94">
+            <article class="card bento-card span-3 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
@@ -493,15 +502,17 @@
                 <span class="card-tag">AUTH &amp; UPDATES</span>
               </div>
               <h3>Hardened Microsoft Auth &amp; Self-Updater</h3>
-              <p>Isolated GPU process eliminates OAuth teardown crashes, tokens stay encrypted with OS <code>safeStorage</code>, and Settings fetches live GitHub updates.</p>
+              <p>
+                Isolated GPU process eliminates OAuth teardown crashes, tokens stay encrypted with OS <code>safeStorage</code>, and Settings fetches live GitHub updates.
+              </p>
               <div class="mini-status-list">
                 <span class="ms-ok"><i></i>GPU isolated · OAuth verified</span>
                 <span class="ms-ok"><i></i>Encrypted safeStorage tokens</span>
               </div>
             </article>
 
-            <!-- Row 4: Blossom Pink / Copper Orange -->
-            <article class="card bento-card span-3 spotlight-card reveal" style="--card-c: 236,72,153">
+            <!-- Row 4: Two Balanced 3-Col Detail Cards -->
+            <article class="card bento-card span-3 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
@@ -509,7 +520,9 @@
                 <span class="card-tag">COSMETICS</span>
               </div>
               <h3>3D Skin Viewer &amp; Saved Locker</h3>
-              <p>Drag-to-rotate 3D preview with cape swapping, Classic/Slim PNG support, Front/Back views, and your local Saved Skins Locker.</p>
+              <p>
+                Drag-to-rotate 3D preview with cape swapping, Classic/Slim PNG support, Front/Back views, and your local Saved Skins Locker.
+              </p>
               <div class="chip-cloud">
                 <span>Classic 4px</span>
                 <span>Slim 3px</span>
@@ -518,7 +531,7 @@
               </div>
             </article>
 
-            <article class="card bento-card span-3 spotlight-card reveal" style="--card-c: 249,115,22">
+            <article class="card bento-card span-3 spotlight-card reveal">
               <div class="card-head">
                 <span class="card-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
@@ -528,29 +541,28 @@
               <h3>Console Filters &amp; Debug Bundle</h3>
               <p>Filter live logs, diagnose crashes automatically, and copy anonymized reports for Discord support (<code>gbite</code>).</p>
               <div class="mini-log-preview" aria-hidden="true">
-                <div class="ml-line"><span class="ml-tag ml-info">INFO</span>Java 21 runtime verified</div>
-                <div class="ml-line"><span class="ml-tag ml-warn">CHECK</span>SHA-1 cache · 0 outdated mods</div>
-                <div class="ml-line"><span class="ml-tag ml-ok">READY</span>Instance launched · 180.3 MB idle</div>
+                <div class="ml-line"><span class="ml-tag">INFO</span>Java 21 runtime verified</div>
+                <div class="ml-line"><span class="ml-tag ok">READY</span>Instance launched · 180.3 MB idle</div>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- Colorful Hero-Split Magazine Gallery -->
-      <section id="gallery" class="section section-tint-cyan border-top">
+      <!-- Hero-Split Magazine Gallery (2 Large + 3 Even) -->
+      <section id="gallery" class="section border-top">
         <div class="container">
           <div class="section-head reveal">
             <div class="section-kicker">
-              <span class="kicker-num k-cyan">03</span>
+              <span class="kicker-num">03</span>
               <span class="eyebrow">GALLERY</span>
             </div>
-            <h2>Real screenshots from <span class="text-grad-cyan">GLaunch</span></h2>
+            <h2>Real screenshots from GLaunch</h2>
             <p class="section-sub">Click any view to inspect it full-screen inside the lightbox.</p>
           </div>
 
           <div class="gallery-grid">
-            <button type="button" class="gallery-card spotlight-card reveal span-half" data-open-screen="play" style="--card-c: 239,68,68">
+            <button type="button" class="gallery-card spotlight-card reveal span-half" data-open-screen="play">
               <div class="gallery-thumb">
                 <img src="./assets/screen-play.png?v=200-2" alt="Play View" />
                 <span class="gallery-inspect">Inspect &#8599;</span>
@@ -561,7 +573,7 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card spotlight-card reveal span-half" data-open-screen="settings" style="--card-c: 168,85,247">
+            <button type="button" class="gallery-card spotlight-card reveal span-half" data-open-screen="settings">
               <div class="gallery-thumb">
                 <img src="./assets/screen-settings.png?v=200-2" alt="Customize Studio and Wallpapers" />
                 <span class="gallery-inspect">Inspect &#8599;</span>
@@ -572,7 +584,7 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="mods" style="--card-c: 34,197,94">
+            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="mods">
               <div class="gallery-thumb">
                 <img src="./assets/screen-mods.png?v=200-2" alt="Modrinth Hub View" />
                 <span class="gallery-inspect">Inspect &#8599;</span>
@@ -583,7 +595,7 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="versions" style="--card-c: 245,158,11">
+            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="versions">
               <div class="gallery-thumb">
                 <img src="./assets/screen-versions.png?v=200-2" alt="Versions and Loaders View" />
                 <span class="gallery-inspect">Inspect &#8599;</span>
@@ -594,7 +606,7 @@
               </div>
             </button>
 
-            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="skins" style="--card-c: 34,211,238">
+            <button type="button" class="gallery-card spotlight-card reveal span-third" data-open-screen="skins">
               <div class="gallery-thumb thumb-centered">
                 <img src="./assets/screen-skins.png?v=200-2" alt="Skin and Capes Modal" />
                 <span class="gallery-inspect">Inspect &#8599;</span>
@@ -608,41 +620,41 @@
         </div>
       </section>
 
-      <!-- Multi-Color Gradient Performance Showcase -->
-      <section id="performance" class="section section-tint-emerald border-top">
+      <!-- Dramatic Low-Memory Architecture Section -->
+      <section id="performance" class="section border-top">
         <div class="container perf-layout">
           <div class="perf-copy reveal">
             <div class="section-kicker">
-              <span class="kicker-num k-emerald">04</span>
+              <span class="kicker-num">04</span>
               <span class="eyebrow">ARCHITECTURE</span>
             </div>
-            <h2>Built to leave <span class="text-grad-emerald">RAM for your game.</span></h2>
+            <h2>Built to leave RAM for your game.</h2>
             <p class="section-sub">
               Launchers shouldn't sit on half a gigabyte while modded Minecraft is trying to allocate memory. GLaunch is tuned from route splitting down to Node file streams.
             </p>
             <div class="arch-steps">
-              <div class="arch-step" style="--sc: 34,211,238">
+              <div class="arch-step">
                 <span class="arch-num">01</span>
                 <div>
                   <strong>Lazy modules &amp; route splitting</strong>
                   <span>Cuts idle private memory to <code>180.3 MB</code> on the measured Windows x64 baseline.</span>
                 </div>
               </div>
-              <div class="arch-step" style="--sc: 168,85,247">
+              <div class="arch-step">
                 <span class="arch-num">02</span>
                 <div>
                   <strong>Stable GPU isolation (v2.1+)</strong>
                   <span>Keeps Microsoft OAuth sign-in windows isolated to eliminate native teardown crashes.</span>
                 </div>
               </div>
-              <div class="arch-step" style="--sc: 245,158,11">
+              <div class="arch-step">
                 <span class="arch-num">03</span>
                 <div>
                   <strong>ZIP Central Directory JAR scanner</strong>
                   <span>Reads only <code>fabric.mod.json</code> / <code>mods.toml</code> instead of buffering whole JARs.</span>
                 </div>
               </div>
-              <div class="arch-step" style="--sc: 34,197,94">
+              <div class="arch-step">
                 <span class="arch-num">04</span>
                 <div>
                   <strong>Streaming SHA-1/512 &amp; Tray mode</strong>
@@ -656,12 +668,12 @@
             <div class="perf-hero-stat">
               <div>
                 <span class="mono-label">WINDOWS X64 BASELINE</span>
-                <div class="perf-big-num">-66.8%</div>
+                <div class="perf-big-num">-66.8<span>%</span></div>
               </div>
-              <span class="badge-emerald">PRIVATE RAM DROP</span>
+              <span class="badge-accent">PRIVATE RAM DROP</span>
             </div>
 
-            <div class="metric-card" style="--mc1: #22d3ee; --mc2: #3b82f6">
+            <div class="metric-card">
               <div class="metric-row">
                 <span class="metric-title">Working Set (Total RAM)</span>
                 <span class="metric-delta">-52.0%</span>
@@ -673,7 +685,7 @@
               </div>
             </div>
 
-            <div class="metric-card" style="--mc1: #a855f7; --mc2: #ec4899">
+            <div class="metric-card">
               <div class="metric-row">
                 <span class="metric-title">Private Commit (Dedicated)</span>
                 <span class="metric-delta">-66.8%</span>
@@ -685,7 +697,7 @@
               </div>
             </div>
 
-            <div class="metric-card" style="--mc1: #10b981; --mc2: #84cc16">
+            <div class="metric-card">
               <div class="metric-row">
                 <span class="metric-title">Renderer Process (Private)</span>
                 <span class="metric-delta">-84.8%</span>
@@ -704,22 +716,22 @@
         </div>
       </section>
 
-      <!-- Brand-Colored 2x2 OS Download Matrix + Prismatic CLI Bar -->
+      <!-- Download Matrix + Interactive CLI Command Tabs -->
       <section id="download" class="section border-top">
         <div class="container">
           <div class="section-head reveal">
             <div class="section-kicker">
-              <span class="kicker-num k-amber">05</span>
+              <span class="kicker-num">05</span>
               <span class="eyebrow">GET GLAUNCH V2.1.2</span>
             </div>
-            <h2>Windows, macOS, and <span class="text-grad-sunset">Linux.</span></h2>
+            <h2>Windows, macOS, and Linux.</h2>
             <p class="section-sub">
               Your accounts, settings, and Minecraft files stay strictly local (<code>%APPDATA%\.minecraft</code>, <code>~/Library/Application Support/minecraft</code>, or <code>~/.minecraft</code>).
             </p>
           </div>
 
           <div class="download-grid">
-            <div class="card spotlight-card download-card reveal" data-os-card="win" style="--os-c: 14,165,233; --os-c2: 56,189,248">
+            <div class="card spotlight-card download-card reveal" data-os-card="win">
               <svg class="os-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449 9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" /></svg>
               <div class="dl-top">
                 <div class="dl-header">
@@ -739,7 +751,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-Setup.exe"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-os dl-btn"
+                  class="btn btn-accent btn-glow dl-btn"
                 >
                   <span>Download Setup.exe</span>
                   <span class="file-pill">87.7 MB</span>
@@ -748,7 +760,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-Portable.exe"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass dl-btn"
+                  class="btn btn-ghost dl-btn"
                 >
                   <span>Download Portable.exe</span>
                   <span class="file-pill">80.6 MB</span>
@@ -756,7 +768,7 @@
               </div>
             </div>
 
-            <div class="card spotlight-card download-card reveal" data-os-card="linux" style="--os-c: 245,158,11; --os-c2: 249,115,22">
+            <div class="card spotlight-card download-card reveal" data-os-card="linux">
               <svg class="os-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
               <div class="dl-top">
                 <div class="dl-header">
@@ -777,7 +789,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-Linux-x86_64.AppImage"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-os dl-btn"
+                  class="btn btn-accent btn-glow dl-btn"
                 >
                   <span>Download .AppImage</span>
                   <span class="file-pill">107.9 MB</span>
@@ -786,7 +798,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-Linux-amd64.deb"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass dl-btn"
+                  class="btn btn-ghost dl-btn"
                 >
                   <span>Download .deb</span>
                   <span class="file-pill">85.1 MB</span>
@@ -794,7 +806,7 @@
               </div>
             </div>
 
-            <div class="card spotlight-card download-card reveal" data-os-card="mac-arm" style="--os-c: 168,85,247; --os-c2: 236,72,153">
+            <div class="card spotlight-card download-card reveal" data-os-card="mac-arm">
               <svg class="os-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3" /></svg>
               <div class="dl-top">
                 <div class="dl-header">
@@ -815,7 +827,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-macOS-arm64.dmg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-os dl-btn"
+                  class="btn btn-accent btn-glow dl-btn"
                 >
                   <span>Apple Silicon (.dmg)</span>
                   <span class="file-pill">102.6 MB</span>
@@ -824,7 +836,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-macOS-arm64.zip"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass dl-btn"
+                  class="btn btn-ghost dl-btn"
                 >
                   <span>Apple Silicon (.zip)</span>
                   <span class="file-pill">99.1 MB</span>
@@ -832,7 +844,7 @@
               </div>
             </div>
 
-            <div class="card spotlight-card download-card reveal" data-os-card="mac-x64" style="--os-c: 20,184,166; --os-c2: 34,211,238">
+            <div class="card spotlight-card download-card reveal" data-os-card="mac-x64">
               <svg class="os-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3" /></svg>
               <div class="dl-top">
                 <div class="dl-header">
@@ -853,7 +865,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-macOS-x64.dmg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-os dl-btn"
+                  class="btn btn-accent btn-glow dl-btn"
                 >
                   <span>Intel x64 (.dmg)</span>
                   <span class="file-pill">106.8 MB</span>
@@ -862,7 +874,7 @@
                   href="https://github.com/Gbites/GLaunch/releases/download/v2.1.2/GLaunch-2.1.2-macOS-x64.zip"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass dl-btn"
+                  class="btn btn-ghost dl-btn"
                 >
                   <span>Intel x64 (.zip)</span>
                   <span class="file-pill">103.3 MB</span>
@@ -871,28 +883,26 @@
             </div>
           </div>
 
-          <!-- Prismatic Terminal Quick Commands Bar -->
-          <div class="cli-prism-wrap reveal">
-            <div class="card spotlight-card download-source-wide">
-              <div class="cli-tabs" role="tablist" aria-label="Quick terminal commands">
-                <button type="button" class="cli-tab active" data-cli="source" role="tab" aria-selected="true">Source</button>
-                <button type="button" class="cli-tab" data-cli="linux" role="tab" aria-selected="false">Linux AppImage</button>
-                <button type="button" class="cli-tab" data-cli="macos" role="tab" aria-selected="false">macOS Gatekeeper</button>
-              </div>
-              <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch.git &amp;&amp; cd GLaunch &amp;&amp; npm install &amp;&amp; npm start</code></pre>
-              <button type="button" id="copy-cmd" class="btn btn-glass">Copy Commands</button>
+          <!-- Terminal Quick Commands Bar -->
+          <div class="card spotlight-card download-source-wide reveal">
+            <div class="cli-tabs" role="tablist" aria-label="Quick terminal commands">
+              <button type="button" class="cli-tab active" data-cli="source" role="tab" aria-selected="true">Source</button>
+              <button type="button" class="cli-tab" data-cli="linux" role="tab" aria-selected="false">Linux AppImage</button>
+              <button type="button" class="cli-tab" data-cli="macos" role="tab" aria-selected="false">macOS Gatekeeper</button>
             </div>
+            <pre id="clone-cmd"><code>git clone https://github.com/Gbites/GLaunch.git &amp;&amp; cd GLaunch &amp;&amp; npm install &amp;&amp; npm start</code></pre>
+            <button type="button" id="copy-cmd" class="btn btn-ghost">Copy Commands</button>
           </div>
         </div>
       </section>
 
-      <!-- Vibrant Blurple Discord Support Banner -->
+      <!-- Contact & Support (Discord: gbite) -->
       <section id="contact" class="section border-top">
         <div class="container">
           <div class="contact-card spotlight-card reveal">
             <div class="contact-copy">
               <div class="section-kicker">
-                <span class="kicker-num k-discord">06</span>
+                <span class="kicker-num">06</span>
                 <span class="eyebrow">CONTACT &amp; SUPPORT</span>
               </div>
               <h2>Need help or want to get in touch?</h2>
@@ -915,14 +925,14 @@
               </div>
 
               <div class="contact-btns">
-                <button type="button" id="copy-discord-main" class="btn btn-discord btn-glow" data-copy-discord>
+                <button type="button" id="copy-discord-main" class="btn btn-accent btn-glow" data-copy-discord>
                   Copy Discord: gbite
                 </button>
                 <a
                   href="https://github.com/Gbites/GLaunch/issues"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-glass"
+                  class="btn btn-ghost"
                 >
                   Open GitHub Issue
                 </a>
@@ -933,7 +943,7 @@
       </section>
     </main>
 
-    <!-- Studio Footer with Rainbow Spectrum Ghost Wordmark -->
+    <!-- Studio Footer with Giant Ghost Wordmark -->
     <footer class="site-footer border-top">
       <div class="container footer-inner">
         <div class="footer-left">
@@ -976,7 +986,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="./vendor/three-lite.js?v=212-2"></script>
-    <script src="./three-scene.js?v=212-4"></script>
-    <script src="./app.js?v=212-6"></script>
+    <script src="./three-scene.js?v=212-3"></script>
+    <script src="./app.js?v=212-5"></script>
   </body>
 </html>

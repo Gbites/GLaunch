@@ -466,12 +466,12 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080913, 0.032);
+    scene.fog = new THREE.FogExp2(0x09090b, 0.036);
 
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
     camera.position.set(0, 1.8, 18);
 
-    scene.add(new THREE.AmbientLight(0xe0e7ff, 0.52));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
     const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
     keyLight.position.set(8, 16, 12);
     scene.add(keyLight);
