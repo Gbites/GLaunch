@@ -36,7 +36,7 @@
     "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|docs|bin|tests|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\"",
     "release": "npm run build && electron-builder --win nsis portable --publish never",
     "release:win": "npm run build && electron-builder --win nsis portable --publish never",
-    "release:mac": "npm run build && electron-builder --mac dmg zip --publish never",
+    "release:mac": "npm run build && electron-builder --mac dmg zip --arm64 --x64 --publish never",
     "release:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
   },
   "build": {

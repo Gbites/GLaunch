@@ -2,7 +2,7 @@
 
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
-- **Supported Platforms:** **Windows 10/11 (x64)**, **macOS (Apple Silicon arm64 & Intel x64)**, and **Linux (x64 AppImage & `.deb`)**
+- **Supported Platforms:** **Windows 10/11 (x64)**, **macOS (Apple Silicon `arm64`; `x64` build script ready)**, and **Linux (x64 AppImage & `.deb`)**
 - **Website:** https://gbites.github.io/GLaunch/
 - **Latest Release:** https://github.com/Gbites/GLaunch/releases/latest
 - **All Releases:** https://github.com/Gbites/GLaunch/releases
