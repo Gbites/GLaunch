@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import InstanceIcon, { DEFAULT_BLOCK_ICON, InstanceIconPicker } from './InstanceIcon';
 import InstanceContentDrawer from './InstanceContentDrawer';
+import { joinPath } from '../utils/pathJoin';
 
 function formatPlaytime(seconds) {
   const s = Math.max(0, Number(seconds) || 0);
@@ -116,7 +117,7 @@ export default function PlayView({
   const effectiveJavaPath = selectedInstance?.javaPath || override.javaPath || '';
   const effectiveJvmArgs = selectedInstance?.jvmArgs ?? override.jvmArgs ?? '';
   const effectiveIconUrl = selectedInstance?.iconUrl || override.iconUrl || DEFAULT_BLOCK_ICON;
-  const instanceModsDir = effectiveGameDir ? `${effectiveGameDir}\\mods` : '';
+  const instanceModsDir = effectiveGameDir ? joinPath(effectiveGameDir, 'mods') : '';
 
   const createBaseVersion = useMemo(
     () =>
@@ -777,7 +778,7 @@ export default function PlayView({
                     updateOverride({
                       gameDir: override.gameDir
                         ? undefined
-                        : `${config.minecraftDir}\\instances\\${selectedId}`
+                        : joinPath(config.minecraftDir, 'instances', selectedId)
                     })
                   }
                   className={`px-2.5 py-1 rounded-[4px] border text-[11px] font-medium shrink-0 transition-colors ${override.gameDir

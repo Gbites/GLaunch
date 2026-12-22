@@ -464,6 +464,9 @@ function resetDemoState() {
 }
 
 window.glaunch = {
+  platform: 'win32',
+  arch: 'x64',
+  pathSep: '\\',
   minimize: async () => {
     emitLog('[GLaunch Demo] Window minimize requested (desktop-only window action).');
   },

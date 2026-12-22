@@ -11,7 +11,11 @@ on:
 
 jobs:
   verify:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,6 +32,9 @@ jobs:
       - name: Syntax check Electron main & services
         run: npm run check:main
 
+      - name: Run cross-platform unit tests
+        run: npm run test:platform
+
       - name: Build renderer bundle
         run: npm run build
 
@@ -35,8 +42,6 @@ jobs:
     needs: verify
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,9 +58,9 @@ jobs:
       - name: Build Windows x64 Setup & Portable EXE
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npm run release
+        run: npm run release:win
 
-      - name: Upload EXE build artifacts
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: GLaunch-Windows-x64
@@ -63,11 +68,81 @@ jobs:
             release/GLaunch-*-Setup.exe
             release/GLaunch-*-Portable.exe
 
+  release-linux:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Linux x64 AppImage & DEB
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run release:linux
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GLaunch-Linux-x64
+          path: |
+            release/GLaunch-*-Linux-*.AppImage
+            release/GLaunch-*-Linux-*.deb
+
+  release-macos:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build macOS (arm64 & x64) DMG & ZIP
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run release:mac
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GLaunch-macOS
+          path: |
+            release/GLaunch-*-macOS-*.dmg
+            release/GLaunch-*-macOS-*.zip
+
+  publish-release:
+    needs: [release-win64, release-linux, release-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            release/GLaunch-*-Setup.exe
-            release/GLaunch-*-Portable.exe
+          files: release-artifacts/*

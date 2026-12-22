@@ -1,7 +1,9 @@
 import React from 'react';
 import { Minus, Square, Copy, X, ArrowUpCircle } from 'lucide-react';
+import { getPlatform } from '../utils/pathJoin';
 
 export default function TitleBar({ status, isMaximized, updateInfo, onToggleMaximize, onOpenUpdate }) {
+  const isMac = getPlatform() === 'darwin';
   const statusMap = {
     idle: { label: 'READY', dot: 'bg-zinc-500' },
     preparing: { label: 'PREPARING', dot: 'bg-amber-400 animate-pulse' },
@@ -10,7 +12,10 @@ export default function TitleBar({ status, isMaximized, updateInfo, onToggleMaxi
   const st = statusMap[status] || statusMap.idle;
 
   return (
-    <header className="h-[38px] shrink-0 bg-[#09090B] border-b border-white/[0.08] flex items-center justify-between px-3.5 drag-region">
+    <header
+      onDoubleClick={isMac ? onToggleMaximize : undefined}
+      className={`h-[38px] shrink-0 bg-[#09090B] border-b border-white/[0.08] flex items-center justify-between pr-3.5 drag-region ${isMac ? 'pl-[78px]' : 'pl-3.5'}`}
+    >
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 group">
           <svg
@@ -53,32 +58,34 @@ export default function TitleBar({ status, isMaximized, updateInfo, onToggleMaxi
         <span className="font-mono text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
           Made by Gbites
         </span>
-        <div className="flex items-center h-full no-drag -mr-2">
-          <button
-            type="button"
-            onClick={() => window.glaunch.minimize()}
-            aria-label="Minimize window"
-            className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors"
-          >
-            <Minus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleMaximize}
-            aria-label="Maximize window"
-            className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors"
-          >
-            {isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => window.glaunch.close()}
-            aria-label="Close window"
-            className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-red-500/80 transition-colors"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        {!isMac && (
+          <div className="flex items-center h-full no-drag -mr-2">
+            <button
+              type="button"
+              onClick={() => window.glaunch.minimize()}
+              aria-label="Minimize window"
+              className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onToggleMaximize}
+              aria-label="Maximize window"
+              className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors"
+            >
+              {isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.glaunch.close()}
+              aria-label="Close window"
+              className="w-10 h-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-red-500/80 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

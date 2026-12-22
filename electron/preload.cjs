@@ -1,3 +1,4 @@
+const path = require('node:path');
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 ipcRenderer.on('launcher:trim-memory', () => {
@@ -5,6 +6,11 @@ ipcRenderer.on('launcher:trim-memory', () => {
 });
 
 contextBridge.exposeInMainWorld('glaunch', {
+  // Platform metadata
+  platform: process.platform,
+  arch: process.arch,
+  pathSep: path.sep,
+
   // Window controls
   minimize: () => ipcRenderer.invoke('window:minimize'),
   maximize: () => ipcRenderer.invoke('window:maximize'),

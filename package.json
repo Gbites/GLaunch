@@ -30,10 +30,14 @@
     "build": "vite build",
     "build:demo": "vite build --config vite.demo.config.js",
     "check:main": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.cjs')?[path.join(d,e.name)]:[]);for(const f of walk('electron'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});\"",
+    "test:platform": "node tests/platform.test.cjs",
     "start": "npm run build && electron .",
     "launch": "electron .",
-    "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|docs|bin|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\"",
-    "release": "npm run build && electron-builder --win nsis portable --publish never"
+    "package": "npm run build && electron-packager . GLaunch --platform=win32 --arch=x64 --icon=electron/icon.ico --out=release --overwrite --asar --ignore=\"^/(src|release|docs|bin|tests|\\\\.git|\\\\.github|GLaunch\\\\.lnk|GLaunch\\\\.bat|README\\\\.md|CONTRIBUTING\\\\.md|LICENSE|vite\\\\.config\\\\.js|tailwind\\\\.config\\\\.cjs|postcss\\\\.config\\\\.cjs)$\"",
+    "release": "npm run build && electron-builder --win nsis portable --publish never",
+    "release:win": "npm run build && electron-builder --win nsis portable --publish never",
+    "release:mac": "npm run build && electron-builder --mac dmg zip --publish never",
+    "release:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
   },
   "build": {
     "appId": "dev.gbites.glaunch",
@@ -76,6 +80,49 @@
     },
     "portable": {
       "artifactName": "GLaunch-${version}-Portable.${ext}"
+    },
+    "mac": {
+      "icon": "electron/icon-1024.png",
+      "category": "public.app-category.games",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GLaunch-${version}-macOS-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "electron/icon-1024.png",
+      "category": "Game",
+      "maintainer": "Gbites <Gbites@users.noreply.github.com>",
+      "synopsis": "Lightweight Swiss Minimalist Minecraft Launcher",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GLaunch-${version}-Linux-${arch}.${ext}"
     }
   },
   "dependencies": {

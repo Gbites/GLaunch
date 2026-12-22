@@ -7,6 +7,14 @@ const { app, BrowserWindow, ipcMain, dialog, shell, session, nativeImage, Tray, 
 const { ConfigStore, makeOfflineAccount } = require('./services/configStore.cjs');
 const { scanJavaRuntimes } = require('./services/javaManager.cjs');
 const { listInstalledVersions } = require('./services/minecraftEngine.cjs');
+const {
+  killProcessTree,
+  resolveMacAppBundlePath,
+  pickPreferredReleaseAsset,
+  isAllowedUpdateFileName,
+  escapeDesktopExecArg,
+  ensureExecutable
+} = require('./services/platform.cjs');
 
 let _admZip = null;
 let _engine = null;
@@ -71,10 +79,19 @@ app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('disable-sync');
 app.commandLine.appendSwitch('disable-domain-reliability');
 app.commandLine.appendSwitch('no-pings');
-app.commandLine.appendSwitch(
-  'disable-features',
-  'SpellCheck,BackForwardCache,Translate,MediaRouter,CalculateNativeWinOcclusion,OptimizationHints,InterestFeedContentSuggestions,HeavyAdIntervention,AutofillServerCommunication,CertificateTransparencyComponentUpdater'
-);
+const disabledFeatures = [
+  'SpellCheck',
+  'BackForwardCache',
+  'Translate',
+  'MediaRouter',
+  ...(process.platform === 'win32' ? ['CalculateNativeWinOcclusion'] : []),
+  'OptimizationHints',
+  'InterestFeedContentSuggestions',
+  'HeavyAdIntervention',
+  'AutofillServerCommunication',
+  'CertificateTransparencyComponentUpdater'
+];
+app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
 app.commandLine.appendSwitch('js-flags', '--optimize-for-size --max-old-space-size=64');
 app.commandLine.appendSwitch('disk-cache-size', '4194304');
 app.commandLine.appendSwitch('media-cache-size', '1');
@@ -132,8 +149,9 @@ function enterTrayMode() {
   isTrayModeHidden = true;
   if (!appTray) {
     const iconPath = path.join(__dirname, 'icon.png');
+    const traySize = process.platform === 'darwin' ? 18 : 16;
     const trayIcon = fs.existsSync(iconPath)
-      ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 })
+      ? nativeImage.createFromPath(iconPath).resize({ width: traySize, height: traySize })
       : nativeImage.createEmpty();
     appTray = new Tray(trayIcon);
     appTray.setToolTip('GLaunch — Minecraft Running');
@@ -145,7 +163,7 @@ function enterTrayMode() {
           enabled: Boolean(activeChild?.pid),
           click: () => {
             if (activeChild?.pid) {
-              spawn('taskkill', ['/pid', String(activeChild.pid), '/T', '/F'], { windowsHide: true });
+              killProcessTree(activeChild);
             }
           }
         },
@@ -274,6 +292,8 @@ async function buildFullState(forceRescan = true) {
     versions,
     runtimes,
     systemRamMb: cachedSystemRamMb,
+    platform: process.platform,
+    arch: process.arch,
     status: launcherStatus,
     activeVersionId
   };
@@ -281,16 +301,18 @@ async function buildFullState(forceRescan = true) {
 
 function createWindow() {
   const iconPath = path.join(__dirname, 'icon.png');
+  const isMac = process.platform === 'darwin';
   mainWindow = new BrowserWindow({
     width: 1020,
     height: 660,
     minWidth: 860,
     minHeight: 560,
-    frame: false,
+    ...(isMac
+      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 12, y: 12 } }
+      : { frame: false, titleBarStyle: 'hidden' }),
     backgroundColor: '#09090B',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     show: false,
-    titleBarStyle: 'hidden',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -643,10 +665,12 @@ app.whenReady().then(() => {
       };
       const hasUpdate = Boolean(tag && cmp(tag, currentVersion) > 0);
       const assets = Array.isArray(rel.assets) ? rel.assets : [];
-      const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
-      const preferred = isPortable
-        ? assets.find((a) => /portable\.exe$/i.test(a.name || '')) || assets.find((a) => /setup\.exe$/i.test(a.name || ''))
-        : assets.find((a) => /setup\.exe$/i.test(a.name || '')) || assets.find((a) => /\.exe$/i.test(a.name || ''));
+      const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE || process.env.APPIMAGE);
+      const preferred = pickPreferredReleaseAsset(assets, {
+        platform: process.platform,
+        arch: process.arch,
+        isPortable
+      });
 
       return {
         currentVersion,
@@ -669,7 +693,7 @@ app.whenReady().then(() => {
     }
   });
 
-  ipcMain.handle('launcher:downloadAndInstallUpdate', async (_, { url = '', fileName = 'GLaunch-Setup.exe' } = {}) => {
+  ipcMain.handle('launcher:downloadAndInstallUpdate', async (_, { url = '', fileName = '' } = {}) => {
     let parsedUrl;
     try {
       parsedUrl = new URL(url);
@@ -681,9 +705,21 @@ app.whenReady().then(() => {
       throw new Error('Untrusted update host.');
     }
 
-    const safeName = path.basename(fileName || 'GLaunch-Setup.exe').replace(/[^a-zA-Z0-9._-]/g, '_') || 'GLaunch-Setup.exe';
-    if (!safeName.toLowerCase().endsWith('.exe')) {
-      throw new Error('Update package must be a Windows .exe installer.');
+    const defaultName =
+      process.platform === 'win32'
+        ? 'GLaunch-Setup.exe'
+        : process.platform === 'darwin'
+          ? 'GLaunch-macOS.dmg'
+          : 'GLaunch-Linux.AppImage';
+    const safeName = path.basename(fileName || defaultName).replace(/[^a-zA-Z0-9._-]/g, '_') || defaultName;
+    if (!isAllowedUpdateFileName(safeName)) {
+      const expected =
+        process.platform === 'win32'
+          ? '.exe'
+          : process.platform === 'darwin'
+            ? '.dmg or .zip'
+            : '.AppImage, .deb, or .tar.gz';
+      throw new Error(`Update package must be a ${expected} file for this OS.`);
     }
 
     const destPath = path.join(os.tmpdir(), safeName);
@@ -745,22 +781,37 @@ app.whenReady().then(() => {
       throw err;
     }
 
-    if (/portable/i.test(safeName)) {
-      shell.showItemInFolder(destPath);
-      return { ok: true, launched: false, revealed: true, filePath: destPath };
+    if (process.platform === 'win32') {
+      if (/portable/i.test(safeName)) {
+        shell.showItemInFolder(destPath);
+        return { ok: true, launched: false, revealed: true, filePath: destPath };
+      }
+
+      const child = spawn(destPath, [], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: false
+      });
+      child.unref();
+
+      if (app.isPackaged) {
+        setTimeout(() => app.quit(), 450);
+      }
+      return { ok: true, launched: true, filePath: destPath };
     }
 
-    const child = spawn(destPath, [], {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: false
-    });
-    child.unref();
-
-    if (app.isPackaged) {
-      setTimeout(() => app.quit(), 450);
+    if (process.platform === 'darwin') {
+      const openErr = await shell.openPath(destPath);
+      if (openErr) shell.showItemInFolder(destPath);
+      return { ok: true, launched: !openErr, revealed: Boolean(openErr), filePath: destPath };
     }
-    return { ok: true, launched: true, filePath: destPath };
+
+    // Linux (.AppImage / .deb / .tar.gz)
+    if (safeName.toLowerCase().endsWith('.appimage')) {
+      ensureExecutable(destPath);
+    }
+    shell.showItemInFolder(destPath);
+    return { ok: true, launched: false, revealed: true, filePath: destPath };
   });
 
   ipcMain.handle('os:openExternal', async (_, url) => {
@@ -897,11 +948,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('launcher:kill', async () => {
-    if (!activeChild?.pid) return false;
-    spawn('taskkill', ['/pid', String(activeChild.pid), '/T', '/F'], {
-      windowsHide: true
-    });
-    return true;
+    return killProcessTree(activeChild);
   });
 
   // Java & OS helpers
@@ -911,9 +958,10 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('launcher:pickJava', async () => {
+    const isWin = process.platform === 'win32';
     const res = await dialog.showOpenDialog(mainWindow, {
-      title: 'Select Java Executable (java.exe)',
-      filters: [{ name: 'Java Executable', extensions: ['exe'] }],
+      title: isWin ? 'Select Java Executable (java.exe)' : 'Select Java Executable (java)',
+      ...(isWin ? { filters: [{ name: 'Java Executable', extensions: ['exe'] }] } : {}),
       properties: ['openFile']
     });
     if (res.canceled || res.filePaths.length === 0) return null;
@@ -955,24 +1003,86 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('os:createShortcut', async (_, location) => {
-    const baseDir = location === 'startmenu'
-      ? path.join(process.env.APPDATA || os.homedir(), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
-      : path.join(os.homedir(), 'Desktop');
-    const shortcutPath = path.join(baseDir, 'GLaunch.lnk');
-    const packagedExe = path.resolve(__dirname, '..', 'release', 'GLaunch-win32-x64', 'GLaunch.exe');
-    const targetExe = app.isPackaged
-      ? process.execPath
-      : fs.existsSync(packagedExe)
-        ? packagedExe
-        : path.resolve(__dirname, '..', 'GLaunch.bat');
-    const iconFile = path.resolve(__dirname, 'icon.ico');
-    const workDir = path.dirname(targetExe);
+    if (process.platform === 'win32') {
+      const baseDir = location === 'startmenu'
+        ? path.join(process.env.APPDATA || os.homedir(), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+        : path.join(os.homedir(), 'Desktop');
+      const shortcutPath = path.join(baseDir, 'GLaunch.lnk');
+      const packagedExe = path.resolve(__dirname, '..', 'release', 'GLaunch-win32-x64', 'GLaunch.exe');
+      const targetExe = app.isPackaged
+        ? process.execPath
+        : fs.existsSync(packagedExe)
+          ? packagedExe
+          : path.resolve(__dirname, '..', 'GLaunch.bat');
+      const iconFile = path.resolve(__dirname, 'icon.ico');
+      const workDir = path.dirname(targetExe);
 
-    const ps = `$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('${shortcutPath.replace(/'/g, "''")}'); $s.TargetPath = '${targetExe.replace(/'/g, "''")}'; $s.WorkingDirectory = '${workDir.replace(/'/g, "''")}'; $s.IconLocation = '${iconFile.replace(/'/g, "''")}'; $s.Description = 'GLaunch Minecraft Launcher'; $s.Save()`;
-    await execFileAsync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], {
-      windowsHide: true
-    });
-    return shortcutPath;
+      const ps = `$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('${shortcutPath.replace(/'/g, "''")}'); $s.TargetPath = '${targetExe.replace(/'/g, "''")}'; $s.WorkingDirectory = '${workDir.replace(/'/g, "''")}'; $s.IconLocation = '${iconFile.replace(/'/g, "''")}'; $s.Description = 'GLaunch Minecraft Launcher'; $s.Save()`;
+      await execFileAsync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], {
+        windowsHide: true
+      });
+      return shortcutPath;
+    }
+
+    if (process.platform === 'linux') {
+      const dataHome = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
+      const baseDir = location === 'startmenu'
+        ? path.join(dataHome, 'applications')
+        : path.join(os.homedir(), 'Desktop');
+      fs.mkdirSync(baseDir, { recursive: true });
+
+      const iconDir = path.join(dataHome, 'icons', 'hicolor', '256x256', 'apps');
+      fs.mkdirSync(iconDir, { recursive: true });
+      const iconSrc = path.join(__dirname, 'icon.png');
+      const iconDest = path.join(iconDir, 'glaunch.png');
+      if (fs.existsSync(iconSrc)) {
+        fs.copyFileSync(iconSrc, iconDest);
+      }
+
+      const targetExec = process.env.APPIMAGE || process.execPath;
+      const execLine = app.isPackaged
+        ? `${escapeDesktopExecArg(targetExec)} %U`
+        : `${escapeDesktopExecArg(process.execPath)} ${escapeDesktopExecArg(path.resolve(__dirname, '..'))} %U`;
+      const desktopFile = path.join(baseDir, location === 'startmenu' ? 'glaunch.desktop' : 'GLaunch.desktop');
+      const content = [
+        '[Desktop Entry]',
+        'Type=Application',
+        'Name=GLaunch',
+        'Comment=Lightweight Swiss Minimalist Minecraft Launcher',
+        `Exec=${execLine}`,
+        `Icon=${fs.existsSync(iconDest) ? iconDest : 'glaunch'}`,
+        'Terminal=false',
+        'Categories=Game;',
+        'StartupWMClass=GLaunch'
+      ].join('\n') + '\n';
+      fs.writeFileSync(desktopFile, content, 'utf8');
+      ensureExecutable(desktopFile);
+      return desktopFile;
+    }
+
+    // macOS
+    const appBundle = resolveMacAppBundlePath(process.execPath);
+    if (!appBundle || !fs.existsSync(appBundle)) {
+      throw new Error('Install the GLaunch.app bundle first (drag GLaunch to Applications).');
+    }
+    const baseDir = location === 'startmenu'
+      ? path.join(os.homedir(), 'Applications')
+      : path.join(os.homedir(), 'Desktop');
+    fs.mkdirSync(baseDir, { recursive: true });
+    const linkPath = path.join(baseDir, 'GLaunch.app');
+    if (path.resolve(linkPath) === path.resolve(appBundle)) {
+      return appBundle;
+    }
+    try {
+      const st = fs.lstatSync(linkPath);
+      if (st.isSymbolicLink()) fs.unlinkSync(linkPath);
+    } catch {
+      // Does not exist
+    }
+    if (!fs.existsSync(linkPath)) {
+      fs.symlinkSync(appBundle, linkPath, 'dir');
+    }
+    return linkPath;
   });
 
   // Modrinth Content Hub (Mods, Shaders, Resource Packs, Modpacks & Batch Updates)
@@ -1170,6 +1280,13 @@ app.whenReady().then(() => {
     });
     return buildFullState(false);
   });
+});
+
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    if (isTrayModeHidden) exitTrayMode();
+    else createWindow();
+  }
 });
 
 app.on('window-all-closed', () => {

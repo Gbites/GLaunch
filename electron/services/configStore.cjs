@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const { getDefaultMinecraftDir } = require('./platform.cjs');
 
 function makeOfflineAccount(username) {
   const clean = (username || 'Player').trim() || 'Player';
@@ -79,7 +80,7 @@ function normalizeSavedSkins(raw) {
 function getDefaultConfig() {
   const totalRamMb = Math.round(os.totalmem() / (1024 * 1024));
   const defaultRamMb = Math.min(4096, Math.max(2048, Math.floor(totalRamMb / 4 / 512) * 512));
-  const minecraftDir = path.join(process.env.APPDATA || os.homedir(), '.minecraft');
+  const minecraftDir = getDefaultMinecraftDir();
   const defaultAcc = makeOfflineAccount('Player');
 
   return {

@@ -16,6 +16,7 @@ const {
   installMojangJavaRuntime,
   COMPONENT_FOR_MAJOR
 } = require('./javaManager.cjs');
+const { getMojangOsName } = require('./platform.cjs');
 
 const VERSION_MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const FABRIC_GAME_VERSIONS_URL = 'https://meta.fabricmc.net/v2/versions/game';
@@ -45,25 +46,47 @@ function mavenToPath(coords) {
   return `${groupPath}/${artifact}/${version}/${fileName}`;
 }
 
+function getNativeClassifierTemplate(lib, osName = getMojangOsName()) {
+  if (!lib?.natives) return null;
+  if (osName === 'osx') return lib.natives.osx || lib.natives.macos || null;
+  return lib.natives[osName] || null;
+}
+
+function resolveNativeClassifierInfo(lib, template) {
+  const classifiers = lib?.downloads?.classifiers;
+  if (!classifiers || !template) return null;
+  const archBits = process.arch === 'x64' || process.arch === 'arm64' ? '64' : '32';
+  const base = template.replace('${arch}', archBits);
+  const candidates = process.arch === 'arm64'
+    ? [`${base}-arm64`, `${base}-aarch64`, base]
+    : [base];
+  for (const key of candidates) {
+    if (classifiers[key]?.path) return { classifier: key, info: classifiers[key] };
+  }
+  return null;
+}
+
 function libraryKey(lib) {
   if (!lib?.name) return JSON.stringify(lib);
   const [mainPart] = lib.name.split('@');
   const [group, artifact, , classifier] = mainPart.split(':');
-  const isNative = Boolean(lib.natives?.windows);
+  const isNative = Boolean(getNativeClassifierTemplate(lib));
   return `${group}:${artifact}:${classifier || ''}:${isNative ? 'native' : 'lib'}`;
 }
 
 function rulesMatch(rules, features = {}) {
   if (!Array.isArray(rules) || rules.length === 0) return true;
+  const osName = getMojangOsName();
   let allowed = false;
   for (const rule of rules) {
     let matches = true;
     if (rule.os) {
-      if (rule.os.name && rule.os.name !== 'windows') matches = false;
+      if (rule.os.name && rule.os.name !== osName) matches = false;
       if (rule.os.arch) {
-        const is64 = process.arch === 'x64';
-        if (rule.os.arch === 'x86' && is64) matches = false;
-        if ((rule.os.arch === 'x64' || rule.os.arch === 'amd64') && !is64) matches = false;
+        const ruleArch = String(rule.os.arch).toLowerCase();
+        if (ruleArch === 'x86' && process.arch !== 'ia32') matches = false;
+        if ((ruleArch === 'x64' || ruleArch === 'amd64') && process.arch !== 'x64') matches = false;
+        if ((ruleArch === 'arm64' || ruleArch === 'aarch64') && process.arch !== 'arm64') matches = false;
       }
       if (rule.os.version) {
         try {
@@ -186,7 +209,7 @@ function resolveVersionChain(minecraftDir, versionId) {
     visited.add(currentId);
     const json = readVersionJson(minecraftDir, currentId);
     if (!json) {
-      throw new Error(`Missing version JSON for "${currentId}" in ${minecraftDir}\\versions`);
+      throw new Error(`Missing version JSON for "${currentId}" in ${path.join(minecraftDir, 'versions')}`);
     }
     chain.unshift(json);
     currentId = json.inheritsFrom || null;
@@ -432,7 +455,8 @@ async function ensureVersionFiles(minecraftDir, versionId, gameDir, onProgress) 
   for (const lib of merged.libraries) {
     if (!rulesMatch(lib.rules)) continue;
 
-    const hasExplicitNativesOnly = Boolean(lib.natives?.windows) && !lib.downloads?.artifact;
+    const nativeClassifierTemplate = getNativeClassifierTemplate(lib);
+    const hasExplicitNativesOnly = Boolean(nativeClassifierTemplate) && !lib.downloads?.artifact;
     if (!hasExplicitNativesOnly) {
       const relPath = lib.downloads?.artifact?.path || mavenToPath(lib.name);
       const localJar = path.join(librariesDir, relPath);
@@ -458,12 +482,10 @@ async function ensureVersionFiles(minecraftDir, versionId, gameDir, onProgress) 
       }
     }
 
-    const nativeClassifierTemplate = lib.natives?.windows;
     if (nativeClassifierTemplate) {
-      const archBits = process.arch === 'x64' ? '64' : '32';
-      const classifier = nativeClassifierTemplate.replace('${arch}', archBits);
-      const nativeInfo = lib.downloads?.classifiers?.[classifier];
-      if (nativeInfo?.path) {
+      const resolved = resolveNativeClassifierInfo(lib, nativeClassifierTemplate);
+      if (resolved) {
+        const { classifier, info: nativeInfo } = resolved;
         const nativeJar = path.join(librariesDir, nativeInfo.path);
         if (!fs.existsSync(nativeJar) && nativeInfo.url) {
           pendingDownloads.push({
@@ -931,6 +953,9 @@ async function launchMinecraft({
   if (merged.arguments?.jvm?.length > 0) {
     jvmArgs.push(...collectArgValues(merged.arguments.jvm, features, vars));
   } else {
+    if (process.platform === 'darwin' && !jvmArgs.includes('-XstartOnFirstThread')) {
+      jvmArgs.push('-XstartOnFirstThread');
+    }
     jvmArgs.push(
       `-Djava.library.path=${nativesDir}`,
       '-Dminecraft.launcher.brand=GLaunch',
@@ -961,6 +986,7 @@ async function launchMinecraft({
 
   const child = spawn(javaExe, finalArgs, {
     cwd: gameDir,
+    detached: process.platform !== 'win32',
     windowsHide: false,
     stdio: ['ignore', 'pipe', 'pipe']
   });

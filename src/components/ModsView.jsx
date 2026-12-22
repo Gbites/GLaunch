@@ -15,6 +15,7 @@ import { useAppearance } from '../utils/appearance';
 import { getListContainerClass, getListItemClass } from '../utils/listLayout';
 import ListLayoutSwitcher from './ListLayoutSwitcher';
 import InstanceIcon from './InstanceIcon';
+import { joinPath } from '../utils/pathJoin';
 
 const CONTENT_TYPES = [
   { id: 'mod', label: 'Mods', subdir: 'mods' },
@@ -88,9 +89,9 @@ export default function ModsView({
 
   const activeMeta = CONTENT_TYPES.find((c) => c.id === contentType) || CONTENT_TYPES[0];
   const targetDir = useMemo(() => {
-    if (!activeMeta.subdir) return `${config.minecraftDir}\\instances`;
+    if (!activeMeta.subdir) return joinPath(config.minecraftDir, 'instances');
     const baseDir = target?.gameDir || config.minecraftDir;
-    return `${baseDir}\\${activeMeta.subdir}`;
+    return joinPath(baseDir, activeMeta.subdir);
   }, [config.minecraftDir, target, activeMeta.subdir]);
 
   const targetLoader = useMemo(() => {

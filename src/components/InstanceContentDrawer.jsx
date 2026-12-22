@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import InstanceIcon from './InstanceIcon';
+import { joinPath } from '../utils/pathJoin';
 
 const CONTENT_TABS = {
   mods: {
@@ -82,9 +83,9 @@ export default function InstanceContentDrawer({
   const activeContentMeta = CONTENT_TABS[drawerTab] || null;
   const activeFolderDir = useMemo(() => {
     if (!effectiveGameDir) return '';
-    if (activeContentMeta) return `${effectiveGameDir}\\${activeContentMeta.dirName}`;
-    if (drawerTab === 'worlds') return `${effectiveGameDir}\\saves`;
-    if (drawerTab === 'screenshots') return `${effectiveGameDir}\\screenshots`;
+    if (activeContentMeta) return joinPath(effectiveGameDir, activeContentMeta.dirName);
+    if (drawerTab === 'worlds') return joinPath(effectiveGameDir, 'saves');
+    if (drawerTab === 'screenshots') return joinPath(effectiveGameDir, 'screenshots');
     return effectiveGameDir;
   }, [effectiveGameDir, activeContentMeta, drawerTab]);
 
@@ -99,7 +100,7 @@ export default function InstanceContentDrawer({
     setTabLoading(true);
     try {
       const list = await window.glaunch.listInstalledContent({
-        targetDir: `${effectiveGameDir}\\${meta.dirName}`,
+        targetDir: joinPath(effectiveGameDir, meta.dirName),
         projectType: meta.projectType
       });
       setTabItems((prev) => ({ ...prev, [tabKey]: list || [] }));
@@ -162,7 +163,7 @@ export default function InstanceContentDrawer({
     }
     if (!activeContentMeta || !effectiveGameDir) return;
     const res = await window.glaunch.addLocalContent({
-      targetDir: `${effectiveGameDir}\\${activeContentMeta.dirName}`,
+      targetDir: joinPath(effectiveGameDir, activeContentMeta.dirName),
       projectType: activeContentMeta.projectType
     });
     if (!res?.canceled && res?.items) {
@@ -177,7 +178,7 @@ export default function InstanceContentDrawer({
     }
     if (!activeContentMeta || !effectiveGameDir) return;
     const next = await window.glaunch.toggleContent({
-      targetDir: `${effectiveGameDir}\\${activeContentMeta.dirName}`,
+      targetDir: joinPath(effectiveGameDir, activeContentMeta.dirName),
       fileName,
       projectType: activeContentMeta.projectType
     });
@@ -192,7 +193,7 @@ export default function InstanceContentDrawer({
     }
     if (!activeContentMeta || !effectiveGameDir) return;
     const next = await window.glaunch.deleteContent({
-      targetDir: `${effectiveGameDir}\\${activeContentMeta.dirName}`,
+      targetDir: joinPath(effectiveGameDir, activeContentMeta.dirName),
       fileName,
       projectType: activeContentMeta.projectType
     });

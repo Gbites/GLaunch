@@ -6,6 +6,7 @@ import ClickPulse from './components/ClickPulse';
 import BackdropLayer from './components/BackdropLayer';
 import { clearTextureCache } from './utils/textureLoader';
 import { useAppearance } from './utils/appearance';
+import { joinPath } from './utils/pathJoin';
 
 const VersionsView = lazy(() => import('./components/VersionsView'));
 const ModsView = lazy(() => import('./components/ModsView'));
@@ -152,11 +153,12 @@ export default function App() {
     const gDir = inst?.gameDir || state?.config?.minecraftDir || '';
     let mods = [];
     try {
-      if (gDir) mods = await window.glaunch.listInstalledContent({ targetDir: `${gDir}\\mods`, projectType: 'mod' });
+      if (gDir) mods = await window.glaunch.listInstalledContent({ targetDir: joinPath(gDir, 'mods'), projectType: 'mod' });
     } catch { }
     return [
       `=== GLaunch Support Bundle ===`,
       `App Version: v${updateInfo?.currentVersion || '2.0.0'}`,
+      `OS: ${window.glaunch?.platform || 'unknown'} (${window.glaunch?.arch || 'unknown'})`,
       `Profile: ${inst?.name || ver?.name || 'None'} (${inst ? 'Instance' : 'Version'})`,
       `Minecraft: ${inst?.mcVersion || ver?.mcVersion || '?'} | Loader: ${inst?.loader || ver?.loader || '?'}`,
       `RAM: ${inst?.ramMb || state?.config?.ramMb || 4096} MB | System RAM: ${state?.systemRamMb || '?'} MB`,

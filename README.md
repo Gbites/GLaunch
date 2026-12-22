@@ -2,8 +2,9 @@
 
 A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **React**, **Vite**, and **Tailwind CSS** — **Made by Gbites**.
 
+- **Supported Platforms:** **Windows 10/11 (x64)**, **macOS (Apple Silicon arm64 & Intel x64)**, and **Linux (x64 AppImage & `.deb`)**
 - **Website:** https://gbites.github.io/GLaunch/
-- **Latest Release (Windows `.exe`):** https://github.com/Gbites/GLaunch/releases/latest
+- **Latest Release:** https://github.com/Gbites/GLaunch/releases/latest
 - **All Releases:** https://github.com/Gbites/GLaunch/releases
 - **Support / Contact:** Discord **`gbite`** or [GitHub Issues](https://github.com/Gbites/GLaunch/issues)
 
@@ -65,9 +66,9 @@ A minimalist, low-memory desktop Minecraft launcher built with **Electron**, **R
 ## Getting Started
 
 ### Prerequisites
-- **Node.js 18+** (tested with Node 22)
+- **Node.js 18+** (tested with Node 20–24)
 - **npm**
-- **Windows 10/11 (x64)** for `.exe` packaging and Windows runtime/shortcut support
+- **Windows 10/11 (x64)**, **macOS (arm64 / x64)**, or **Linux (x64)**
 
 ### Install & Run
 ```bash
@@ -77,16 +78,23 @@ npm install
 npm start
 ```
 
+> **macOS note:** Release `.dmg` / `.zip` builds are unsigned. On first launch, right-click `GLaunch.app` → **Open**, or run `xattr -cr /Applications/GLaunch.app` if Gatekeeper displays a warning.  
+> **Linux note:** After downloading `.AppImage`, make it executable (`chmod +x GLaunch-*-Linux-x64.AppImage`) and run it, or install the `.deb` package (`sudo dpkg -i GLaunch-*-Linux-x64.deb`).
+
 ### Development Scripts
 
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Start Vite renderer dev server (`http://localhost:5173`) |
 | `npm run build` | Build production renderer bundle into `dist/` |
+| `npm run build:demo` | Build temporary browser demo bundle into `docs/demo/` |
 | `npm run check:main` | Syntax-check all Electron `.cjs` main & service modules |
+| `npm run test:platform` | Run cross-platform unit tests (`platform.cjs`, rules, Maven, UUIDs) |
 | `npm start` | Build renderer bundle and launch Electron desktop window |
 | `npm run package` | Build unpacked Windows x64 folder in `release/GLaunch-win32-x64/` |
-| `npm run release` | Build Windows x64 installer (`Setup.exe`) & standalone `Portable.exe` in `release/` |
+| `npm run release:win` | Build Windows x64 `Setup.exe` & `Portable.exe` in `release/` |
+| `npm run release:mac` | Build macOS `arm64` & `x64` `.dmg` & `.zip` packages in `release/` |
+| `npm run release:linux` | Build Linux x64 `.AppImage` & `.deb` packages in `release/` |
 
 > On Windows PowerShell during development, if `ELECTRON_RUN_AS_NODE` is set in your terminal environment, clear it before launching Electron manually (`Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`), or use `GLaunch.bat`.
 
@@ -111,6 +119,7 @@ Glaunch/
 │       ├── minecraftEngine.cjs # Version manifest, dependency download & game launch
 │       ├── modrinthService.cjs # Modrinth search, dependency resolution, .mrpack & JAR reader
 │       ├── nbtReader.cjs       # Binary NBT reader for Quick-Play worlds & servers
+│       ├── platform.cjs        # Cross-platform OS/arch paths, process kill, updater & shortcut helpers
 │       └── skinService.cjs     # Mojang profile skin upload & cape switching
 ├── src/
 │   ├── components/             # React UI views & controls
@@ -128,7 +137,7 @@ Glaunch/
 ## Security & Architecture Notes
 - Renderer runs with `contextIsolation: true`, `nodeIntegration: false`, and strict `Content-Security-Policy` headers in `index.html`.
 - Microsoft OAuth tokens and refresh tokens are encrypted at rest via Electron `safeStorage` when available on the OS.
-- User launcher configuration is stored outside the repository in Electron's OS `userData` folder (`glaunch-config.json`).
+- User launcher configuration is stored outside the repository in Electron's OS `userData` folder (`glaunch-config.json`); default Minecraft directories follow OS conventions (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
 
 ---
 

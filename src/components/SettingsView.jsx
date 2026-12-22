@@ -177,7 +177,7 @@ export default function SettingsView({
                 className="px-2.5 py-1 rounded-[4px] border border-white/[0.08] text-[11.5px] text-zinc-300 hover:bg-white/[0.04] flex items-center gap-1.5"
               >
                 <Plus className="w-3 h-3" />
-                <span>Add java.exe</span>
+                <span>{window.glaunch?.platform === 'win32' || !window.glaunch?.platform ? 'Add java.exe' : 'Add java'}</span>
               </button>
             </div>
           </div>
@@ -342,22 +342,41 @@ export default function SettingsView({
         {/* Shortcuts */}
         <section className="space-y-4">
           <div className="font-mono text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
-            Desktop & Start Menu
+            {window.glaunch?.platform === 'darwin'
+              ? 'Desktop & Applications'
+              : window.glaunch?.platform === 'linux'
+                ? 'Desktop & App Menu'
+                : 'Desktop & Start Menu'}
           </div>
 
           <div className="p-4 rounded-[6px] bg-[#111113] border border-white/[0.08] flex items-center justify-between gap-4">
             <div>
-              <div className="text-[13px] font-medium text-zinc-100">Windows Shortcuts</div>
+              <div className="text-[13px] font-medium text-zinc-100">
+                {window.glaunch?.platform === 'darwin'
+                  ? 'macOS Shortcuts'
+                  : window.glaunch?.platform === 'linux'
+                    ? 'Linux Desktop Entry'
+                    : 'Windows Shortcuts'}
+              </div>
               <div className="text-[11.5px] text-zinc-500">
-                {shortcutNotice || 'Pin GLaunch with its icon to your Desktop or Start Menu'}
+                {shortcutNotice ||
+                  (window.glaunch?.platform === 'darwin'
+                    ? 'Add a GLaunch shortcut to your Desktop or Applications folder'
+                    : window.glaunch?.platform === 'linux'
+                      ? 'Create a .desktop launcher icon on your Desktop or App Menu'
+                      : 'Pin GLaunch with its icon to your Desktop or Start Menu')}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={async () => {
-                  const p = await onCreateShortcut('desktop');
-                  if (p) setShortcutNotice('Desktop shortcut created.');
+                  try {
+                    const p = await onCreateShortcut('desktop');
+                    if (p) setShortcutNotice('Desktop shortcut created.');
+                  } catch (err) {
+                    setShortcutNotice(err?.message || 'Could not create shortcut.');
+                  }
                 }}
                 className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05]"
               >
@@ -366,12 +385,28 @@ export default function SettingsView({
               <button
                 type="button"
                 onClick={async () => {
-                  const p = await onCreateShortcut('startmenu');
-                  if (p) setShortcutNotice('Start Menu shortcut created.');
+                  try {
+                    const p = await onCreateShortcut('startmenu');
+                    if (p) {
+                      setShortcutNotice(
+                        window.glaunch?.platform === 'darwin'
+                          ? 'Applications shortcut created.'
+                          : window.glaunch?.platform === 'linux'
+                            ? 'App Menu entry created.'
+                            : 'Start Menu shortcut created.'
+                      );
+                    }
+                  } catch (err) {
+                    setShortcutNotice(err?.message || 'Could not create shortcut.');
+                  }
                 }}
                 className="px-3 py-1.5 rounded-[4px] border border-white/10 text-[11.5px] text-zinc-200 hover:bg-white/[0.05]"
               >
-                Start Menu
+                {window.glaunch?.platform === 'darwin'
+                  ? 'Applications'
+                  : window.glaunch?.platform === 'linux'
+                    ? 'App Menu'
+                    : 'Start Menu'}
               </button>
             </div>
           </div>
@@ -421,7 +456,7 @@ export default function SettingsView({
                           : updateInfo.asset?.isSetup
                             ? 'Install Update'
                             : updateInfo.asset
-                              ? 'Download .exe'
+                              ? `Download ${updateInfo.asset.name?.match(/\.(dmg|zip|AppImage|deb|exe)$/i)?.[0] || 'Update'}`
                               : 'Open Release'}
                       </span>
                     </button>
